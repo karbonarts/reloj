@@ -290,6 +290,15 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 .resumen .sgo{display:block;margin:1.6em auto 0;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--natal);color:#14110a;border:0;border-radius:999px;padding:13px 28px;min-height:48px;cursor:pointer}
 #tabs button{flex:1;max-width:220px}
 
+.tip{color:var(--gold)}
+.track{margin-top:18px!important}
+.todaym{position:absolute;top:-13px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1}
+.todaym span{order:-1;font-family:"Space Grotesk",sans-serif;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--natal);line-height:1;margin-bottom:2px}
+.todaym i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--natal)}
+.btoday{display:inline-block;margin-top:5px;font-family:"Space Grotesk",sans-serif;font-size:.7rem;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px;cursor:pointer}
+.barrow .btoday{display:inline-flex;align-items:center;justify-content:center;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;flex:none;margin:5px auto 0;font-family:"Space Grotesk",sans-serif;font-size:.7rem;line-height:1.2;white-space:nowrap;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px}
+.barrow .btoday[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -332,7 +341,7 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
    <div class="bar">
      <div class="barrow">
        <button id="bPrevE" aria-label="evento anterior">«</button><button id="bPrev" aria-label="día anterior">‹</button>
-       <div class="mid"><div class="date" id="date"></div><div class="mstat" id="mstat"></div></div>
+       <div class="mid"><div class="date" id="date"></div><div class="mstat" id="mstat"></div><button type="button" class="btoday" id="bToday" hidden></button></div>
        <button id="bNext" aria-label="día siguiente">›</button><button id="bNextE" aria-label="evento siguiente">»</button>
      </div>
      <div class="track" id="track"><div class="rail"></div><input type="range" id="slider" min="0" value="0" aria-label="fecha"></div>
@@ -514,21 +523,27 @@ D.events.forEach((e,i)=>e._i=i);
 function evColor(e){return e.kind=='asp'?COL[e.a]:e.kind=='luna'?(e.ecl?'#5fd4a8':'#a9cfe0'):e.t=='Marte'?'#ff7a5c':'#c9a45c'}
 function tagStr(e){return e.tags.map(x=>(/^[IVX]+$/.test(x)||x=='R'||x=='D'||x=='→')?x:x+VS).join(' ')}
 function card(e,ref){const t=e[L];let w=dShort(e.date);if(ref){const d=diff(e.date,ref);w+=' · '+(d==0?`<span class="ex">${UI[L].exact}</span>`:d>0?UI[L].inD(d):UI[L].agoD(-d))}if(t.sub)w+=' · '+esc(t.sub);
-  return `<div class="card" style="--c:${evColor(e)}" data-i="${e._i}"><div class="top"><span class="when">${w}</span><span class="tags g">${esc(tagStr(e))}</span></div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div>`}
+  return `<div class="card" style="--c:${evColor(e)}" data-i="${e._i}"><div class="top"><span class="when">${w}</span><span class="tags g">${esc(tagStr(e))}</span></div><h3>${esc(t.title)}</h3><p>${tipHTML(t.text)}</p></div>`}
 const win=e=>e.pr==3?4:e.pr==2?5:1;
 function findEvent(k,n,a,ds){let best=null,bd=Infinity;D.events.forEach(e=>{if(e.kind=='asp'&&e.t==k&&e.n==n&&e.a==a){const d=Math.abs(diff(e.date,ds));if(d<bd){bd=d;best=e}}});return best}
 let lastAct=[];
 function isExact(x,ds){const e=findEvent(x.k,x.n,x.a,ds);return e&&Math.abs(diff(e.date,ds))<=1}
 function status(x,ds){return isExact(x,ds)?UI[L].exact:x.o<=1?UI[L].close:x.app?UI[L].app:UI[L].sep}
 function renderSumm(){const ps=window.KSUMM?window.KSUMM(L):D.summary[L];const S=L=='es'?['Tu temporada en resumen','Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock'];
-  const box=document.getElementById('summ');if(!box||!ps)return;box.innerHTML=`<span class="eye">${S[0]}</span><h2 class="sec">${S[1]}</h2>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}<button type="button" class="sgo">${S[2]}</button>`;
+  const box=document.getElementById('summ');if(!box||!ps)return;box.innerHTML=`<span class="eye">${S[0]}</span><h2 class="sec">${S[1]}</h2>${ps.map(p=>`<p>${tipHTML(p)}</p>`).join('')}<button type="button" class="sgo">${S[2]}</button>`;
   box.querySelector('.sgo').onclick=()=>document.querySelector('#tabs button[data-v=reloj]').click()}
+const KTODAY=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+function todayUI(i){const TI=dayIndex(KTODAY);const tr=document.getElementById('track');let m=tr.querySelector('.todaym');
+  if(TI>=0&&!m){m=document.createElement('div');m.className='todaym';m.innerHTML='<i></i><span></span>';tr.appendChild(m)}
+  if(m){m.style.left=(TI/(days.length-1)*100)+'%';m.querySelector('span').textContent=L=='es'?'hoy':'today'}
+  const b=document.getElementById('bToday');b.hidden=!(TI>=0&&i!==TI);b.textContent=L=='es'?'↺ Volver a hoy':'↺ Back to today';b.onclick=()=>go(TI)}
+function tipHTML(s){return esc(s).replace(/((?:Por tanto, |So this |So it is )[\s\S]*?)(?=( Por su movimiento| Como el planeta| Because of its retrograde| Since the planet|$))/,'<span class="tip">$1</span>')}
 const WN={Sol:1,Luna:1,ASC:1,MC:1,Mercurio:.85,Venus:.85,Marte:.85,'Júpiter':.7,Saturno:.7,Urano:.6,Neptuno:.6,'Plutón':.6,Nodo:.6,'Quirón':.55,Lilith:.55};
 const WA_={conj:1,opp:.95,sq:.9,tri:.75,sext:.6};
 function pila(x){const c=Math.max(0,1-x.o/x.orb);const wt=SLOW.includes(x.k)||x.k=='Marte'?1:.65;return Math.max(1,Math.min(100,Math.round(100*Math.pow(c,.8)*(WN[x.n]||.6)*wt*WA_[x.a])))}
 function bat(x){const v=pila(x);return `<span class="bat" title="${v}%"><i style="width:${v}%"></i></span><b class="pct">${v}%</b>`}
 function update(){const i=+slider.value,ds=days[i].d,p=days[i].p;
-  document.getElementById('date').textContent=dLong(ds);
+  document.getElementById('date').textContent=dLong(ds);todayUI(i);
   const mh=houseOf(p.Marte[0]);
   document.getElementById('mstat').innerHTML=`<b>♂${VS} ${fmt(p.Marte[0])}${p.Marte[1]?' ℞':''}</b> · ${UI[L].house} ${ROM[mh]}`;
   const act=drawDyn(i);lastAct=act;
@@ -549,7 +564,7 @@ function update(){const i=+slider.value,ds=days[i].d,p=days[i].p;
   document.getElementById('now').innerHTML=near.length?near.map(e=>card(e,ds)).join(''):`<p class="empty">${UI[L].noneSide}</p>`;
 }
 const dlg=document.getElementById('dlg');
-function openEv(e){dlg.style.setProperty('--c',evColor(e));document.getElementById('dWhen').textContent=dFull(e.date)+(e[L].sub?' · '+e[L].sub:'');document.getElementById('dTitle').textContent=e[L].title;document.getElementById('dText').textContent=e[L].text;dlg.showModal()}
+function openEv(e){dlg.style.setProperty('--c',evColor(e));document.getElementById('dWhen').textContent=dFull(e.date)+(e[L].sub?' · '+e[L].sub:'');document.getElementById('dTitle').textContent=e[L].title;document.getElementById('dText').innerHTML=tipHTML(e[L].text);dlg.showModal()}
 function liveText(x){const T=D.tpl,i=+slider.value,h=houseOf(days[i].p[x.k][0]),hn=D.natal[x.n].h,H=T.house[L];
   let t=`${T.tr[L][x.k]} ${T.na[L][x.n]}. ${T.feel[L][x.a]} `;
   t+= L=='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${PN[L][x.n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${PN[L][x.n]} in house ${ROM[hn]}, the house of ${H[hn]}.`;
@@ -563,7 +578,7 @@ function openLive(x,e){const c=COL[x.a];dlg.style.setProperty('--c',c);
   if(near)when+=` · ${UI[L].exactOn} ${dFull(e.date)}${e[L].sub?' ('+e[L].sub+')':''}`;
   document.getElementById('dWhen').textContent=when;
   document.getElementById('dTitle').textContent=near?e[L].title:UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]);
-  document.getElementById('dText').textContent=near?e[L].text:liveText(x);dlg.showModal()}
+  document.getElementById('dText').innerHTML=tipHTML(near?e[L].text:liveText(x));dlg.showModal()}
 dlg.querySelector('.x').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 function drawTrack(){const tr=document.getElementById('track');tr.querySelectorAll('.band,.tick').forEach(n=>n.remove());const N=days.length-1;const pos=ds=>(dayIndex(ds)/N*100);
   const st=D.events.filter(e=>e.kind=='station'&&e.t=='Marte').map(e=>e.date);
@@ -1181,7 +1196,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA='525537170296';
 // Liga de pago de Mercado Pago ($500 MXN). Mientras esté vacía, el botón abre WhatsApp.
-const PAY='';
+const PAY='https://mpago.la/1V4QCzL';
 // Cupones (guardados como huella, no como texto). Para agregar más, pídelo a Claude.
 const CUP=["o01pzn3jc5","5o4atl5syy","11g57m3c1kl","21a2orltan2","1y4oruxcj1d","kg0yuag5hx","1382v8ii4d9","b6i25zyk15","16us78geczh","1y675og8j2b"];
 const cyrb=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};

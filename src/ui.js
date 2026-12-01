@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA='525537170296';
 // Liga de pago de Mercado Pago ($500 MXN). Mientras esté vacía, el botón abre WhatsApp.
-const PAY='';
+const PAY='https://mpago.la/1V4QCzL';
 // Cupones (guardados como huella, no como texto). Para agregar más, pídelo a Claude.
 const CUP=["o01pzn3jc5","5o4atl5syy","11g57m3c1kl","21a2orltan2","1y4oruxcj1d","kg0yuag5hx","1382v8ii4d9","b6i25zyk15","16us78geczh","1y675og8j2b"];
 const cyrb=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};

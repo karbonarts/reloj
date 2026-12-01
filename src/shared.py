@@ -49,3 +49,32 @@ CSS += """
 .resumen .sgo{display:block;margin:1.6em auto 0;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--natal);color:#14110a;border:0;border-radius:999px;padding:13px 28px;min-height:48px;cursor:pointer}
 #tabs button{flex:1;max-width:220px}
 """
+
+def today_and_tips(t, rep):
+    # botón "Hoy" y marca de hoy sobre la línea de tiempo
+    t = rep('<div class="mstat" id="mstat"></div></div>', '<div class="mstat" id="mstat"></div><button type="button" class="btoday" id="bToday" hidden></button></div>', t)
+    t = rep('function update(){const i=+slider.value', """const KTODAY=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+function todayUI(i){const TI=dayIndex(KTODAY);const tr=document.getElementById('track');let m=tr.querySelector('.todaym');
+  if(TI>=0&&!m){m=document.createElement('div');m.className='todaym';m.innerHTML='<i></i><span></span>';tr.appendChild(m)}
+  if(m){m.style.left=(TI/(days.length-1)*100)+'%';m.querySelector('span').textContent=L=='es'?'hoy':'today'}
+  const b=document.getElementById('bToday');b.hidden=!(TI>=0&&i!==TI);b.textContent=L=='es'?'↺ Volver a hoy':'↺ Back to today';b.onclick=()=>go(TI)}
+function tipHTML(s){return esc(s).replace(/((?:Por tanto, |So this |So it is )[\\s\\S]*?)(?=( Por su movimiento| Como el planeta| Because of its retrograde| Since the planet|$))/,'<span class="tip">$1</span>')}
+function update(){const i=+slider.value""", t)
+    t = rep("  document.getElementById('date').textContent=dLong(ds);", "  document.getElementById('date').textContent=dLong(ds);todayUI(i);", t)
+    # consejos en dorado
+    t = rep('<h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>', '<h3>${esc(t.title)}</h3><p>${tipHTML(t.text)}</p>', t)
+    t = rep("document.getElementById('dText').textContent=e[L].text;", "document.getElementById('dText').innerHTML=tipHTML(e[L].text);", t)
+    t = rep("document.getElementById('dText').textContent=near?e[L].text:liveText(x);", "document.getElementById('dText').innerHTML=tipHTML(near?e[L].text:liveText(x));", t)
+    t = rep("${ps.map(p=>`<p>${esc(p)}</p>`).join('')}", "${ps.map(p=>`<p>${tipHTML(p)}</p>`).join('')}", t)
+    return t
+
+CSS += """
+.tip{color:var(--gold)}
+.track{margin-top:18px!important}
+.todaym{position:absolute;top:-13px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:1}
+.todaym span{order:-1;font-family:"Space Grotesk",sans-serif;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--natal);line-height:1;margin-bottom:2px}
+.todaym i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--natal)}
+.btoday{display:inline-block;margin-top:5px;font-family:"Space Grotesk",sans-serif;font-size:.7rem;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px;cursor:pointer}
+.barrow .btoday{display:inline-flex;align-items:center;justify-content:center;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;flex:none;margin:5px auto 0;font-family:"Space Grotesk",sans-serif;font-size:.7rem;line-height:1.2;white-space:nowrap;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px}
+.barrow .btoday[hidden]{display:none}
+"""

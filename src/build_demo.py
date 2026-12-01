@@ -38,6 +38,7 @@ s = rep("tlP:'A summary for each month. Open one to see its 5 key transits with 
 
 import sys;sys.path.insert(0,'/home/claude/demo');import shared
 s = shared.three_tabs(s, rep)
+s = shared.today_and_tips(s, rep)
 s = rep('drawStatic();drawTrack();update();', 'renderSumm();drawStatic();drawTrack();update();', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)
