@@ -236,6 +236,8 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 .fld input::placeholder{color:rgba(232,226,210,.35)}
 .fld input:disabled{opacity:.4}
 
+section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.8rem;opacity:.7}
+
 #v-historia section.hist:not(.life){display:none}
 </style>
 </head>
@@ -1144,13 +1146,13 @@ function histTexts(D,l){
 }
 function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').textContent=D.inp.name||'';
   $('whoData').textContent=`${fmtD(D.inp.date,L)} · ${D.inp.noTime?(L==='es'?'hora desconocida':'time unknown'):D.inp.time} · ${r[0]}, ${C.cn[r[1]][L]}`}
-function renderCta(){const D=window.KD;if(!D)return;const t=T[L];const r=D.city;
-  const msg=(L==='es'?`Hola JC, probé el reloj de Marte en Virgo y quiero mi versión completa. Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I tried the Mars in Virgo clock and I want my full version. My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
-  $('cta').innerHTML=`<h2>${esc(t.ctaH)}</h2><p>${esc(t.ctaP)}</p><a href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(t.ctaB)}</a>`+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
-function renderPay(){const D=window.KD,box=$('paywall');if(!D||!box)return;const t=T[L];const r=D.city;
+function payHref(){const D=window.KD;const r=D.city;
   const msg=(L==='es'?`Hola JC, quiero mi reloj completo de Marte en Virgo ($500). Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I want my full Mars in Virgo clock ($500). My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
-  const href=PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-  box.innerHTML=`<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t.payB)}</a><small>${esc(PAY?t.payNote:t.payNoteWa)}</small>`}
+  return PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
+function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(payHref())}" target="_blank" rel="noopener">${esc(t.payB)}</a><small class="pnote">${esc(PAY?t.payNote:t.payNoteWa)}</small>`}
+function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
+  $('cta').innerHTML=payBox()+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
+function renderPay(){const box=$('paywall');if(!window.KD||!box)return;box.innerHTML=payBox()}
 window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;

@@ -49,3 +49,5 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 .fld .hint{font-style:normal;font-size:.72rem;letter-spacing:.02em;color:var(--muted);opacity:.8}
 .fld input::placeholder{color:rgba(232,226,210,.35)}
 .fld input:disabled{opacity:.4}
+
+section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.8rem;opacity:.7}
