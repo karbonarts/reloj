@@ -21,7 +21,7 @@ const T={
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
   eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
-  tab1:'Tu reloj',tab2:'Tus temporadas',
+  tab1:'Reloj',tab2:'Temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
   sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
   payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
@@ -32,7 +32,7 @@ const T={
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
   eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
-  tab1:'Your clock',tab2:'Your seasons',
+  tab1:'Clock',tab2:'Seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
   sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'See my clock',sumBtn:'✦ See your season summary',
   payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
@@ -55,7 +55,7 @@ function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=
   $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
-  if(window.KD){renderCta();renderSumm();updWho()}}
+  if(window.KD){renderCta();updWho()}}
 function setL(l){L=l;window.KL=l;try{localStorage.setItem('kb-lang',l)}catch(e){}texts();if(window.KD){buildExtras(window.KD);window.KsetLang(l)}}
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setL(b.dataset.l));
 $('iCity').addEventListener('input',()=>{chosen=null;showSug()});
@@ -135,11 +135,7 @@ function afterUnlock(){if(window.KrenderMonths)window.KrenderMonths();if(window.
 document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){const f=b.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return}
   const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.cupF')){ev.preventDefault();ev.target.closest('.cupF').querySelector('.cupGo').click()}});
-function renderSumm(){const D=window.KD,box=$('summ');if(!D||!box)return;const t=T[L];const S=KApp.seasons(D.inp.date,KST);
-  box.innerHTML=`<span class="eye">${esc(t.sumEye)}</span><h2>${esc(t.sumH)}</h2><p>${esc(KApp.summary(D,S.best,D.inp.date,L,KTX))}</p><button type="button" class="sgo">${esc(t.sumGo)}</button>`;
-  box.querySelector('.sgo').onclick=()=>$('sdlg').close();$('bSumm').textContent=t.sumBtn;$('bSumm').hidden=false}
-function openSumm(){const d=$('sdlg');if(d&&!d.open)d.showModal()}
-$('bSumm').onclick=openSumm;$('sdlg').querySelector('.x').onclick=()=>$('sdlg').close();$('sdlg').addEventListener('click',e=>{if(e.target===$('sdlg'))$('sdlg').close()});
+window.KSUMM=l=>{const D=window.KD;if(!D)return null;const S=KApp.seasons(D.inp.date,KST);return KApp.summary(D,S.best,D.inp.date,l,KTX)};
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
   if(UNL){$('cta').hidden=true;return}
   $('cta').innerHTML=payBox()+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
@@ -148,7 +144,7 @@ window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
-  updWho();renderCta();boot(D);renderSumm();let seen=false;try{seen=sessionStorage.getItem('kb-summ')==='1';sessionStorage.setItem('kb-summ','1')}catch(e){}if(!seen)setTimeout(openSumm,350);window.scrollTo(0,0);
+  updWho();renderCta();boot(D);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};

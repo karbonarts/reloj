@@ -25,4 +25,27 @@ CSS = '''
 .sumrow{display:flex;justify-content:center;margin:4px 0 -4px}
 .bsumm{font-family:"Space Grotesk",sans-serif;font-size:.72rem;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 '''
-DIALOG = '<dialog id="sdlg" class="sdlg"><button class="x" aria-label="cerrar">×</button><div id="summ"></div></dialog>\n'
+DIALOG_OLD = '<dialog id="sdlg" class="sdlg"><button class="x" aria-label="cerrar">×</button><div id="summ"></div></dialog>\n'
+
+def three_tabs(t, rep):
+    t = rep('<button data-v="reloj"></button><button data-v="historia"></button></nav>', '<button data-v="resumen"></button><button data-v="reloj"></button><button data-v="historia"></button></nav>', t)
+    t = rep(' <div id="v-reloj">\n', ' <div id="v-resumen" hidden><section class="resumen" id="summ"></section></div>\n <div id="v-reloj">\n', t)
+    t = rep("let VIEW=(location.hash=='#historia')?'historia':'reloj';", "const VMAP={'#historia':'historia','#reloj':'reloj','#resumen':'resumen'};let VIEW=VMAP[location.hash]||'resumen';", t)
+    t = rep("function showView(){const v=VIEW;", "function showView(){const v=VIEW;document.getElementById('v-resumen').hidden=v!='resumen';", t)
+    t = rep("VIEW=b.dataset.v;try{if(VIEW=='historia'){if(location.hash!='#historia')location.hash='historia'}else if(location.hash=='#historia')location.hash='reloj'}catch(e){}", "VIEW=b.dataset.v;try{if(location.hash!='#'+VIEW)location.hash=VIEW}catch(e){}", t)
+    t = rep("VIEW=(location.hash=='#historia')?'historia':'reloj';showView()", "VIEW=VMAP[location.hash]||'resumen';showView()", t)
+    t = rep("t[0].textContent=H.tab1;t[1].textContent=H.tab2;", "t[0].textContent=L=='es'?'Resumen':'Summary';t[1].textContent=H.tab1;t[2].textContent=H.tab2;", t)
+    t = rep('function update(){const i=+slider.value', """function renderSumm(){const ps=window.KSUMM?window.KSUMM(L):D.summary[L];const S=L=='es'?['Tu temporada en resumen','Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock'];
+  const box=document.getElementById('summ');if(!box||!ps)return;box.innerHTML=`<span class="eye">${S[0]}</span><h2 class="sec">${S[1]}</h2>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}<button type="button" class="sgo">${S[2]}</button>`;
+  box.querySelector('.sgo').onclick=()=>document.querySelector('#tabs button[data-v=reloj]').click()}
+function update(){const i=+slider.value""", t)
+    return t
+
+CSS += """
+.resumen{max-width:680px;margin:5svh auto 0;padding:0 4px}
+.resumen .eye{display:block;font-family:"Space Grotesk",sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.resumen h2{color:var(--natal);margin:.3em 0 .7em}
+.resumen p{line-height:1.7;margin:0 0 1.05em;font-size:1.02rem}
+.resumen .sgo{display:block;margin:1.6em auto 0;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--natal);color:#14110a;border:0;border-radius:999px;padding:13px 28px;min-height:48px;cursor:pointer}
+#tabs button{flex:1;max-width:220px}
+"""

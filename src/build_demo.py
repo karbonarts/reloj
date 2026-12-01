@@ -37,8 +37,8 @@ s = rep("tlP:'Un resumen por mes. Abre cada uno para ver sus 5 tránsitos clave 
 s = rep("tlP:'A summary for each month. Open one to see its 5 key transits with their meaning; tap one to move the clock to that date.'", "tlP:'In the full version, each month comes with a plain-language summary and its 5 key transits with their\\u00a0meaning.'", s)
 
 import sys;sys.path.insert(0,'/home/claude/demo');import shared
-s = rep('<dialog id="dlg">', shared.DIALOG+'<dialog id="dlg">', s)
-s = rep(' <div id="v-reloj">\n', ' <div id="v-reloj">\n <div class="sumrow"><button class="bsumm" id="bSumm" hidden></button></div>\n', s)
+s = shared.three_tabs(s, rep)
+s = rep('drawStatic();drawTrack();update();', 'renderSumm();drawStatic();drawTrack();update();', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)
 s = rep('   </div>\n   <div class="toastrow">', '   </div>\n   <div class="legend" id="legend"></div>\n   <div class="toastrow">', s)

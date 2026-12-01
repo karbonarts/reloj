@@ -148,40 +148,47 @@ function monthSummary(m,evs,days,hOf,L,TX){
   return {title:`${MES[L][mm-1][0].toUpperCase()+MES[L][mm-1].slice(1)} ${y}`,text:s};
 }
 
-// Análisis gratuito de toda la temporada (máx. 1000 caracteres)
+// Análisis gratuito de toda la temporada en párrafos (máx. 2000 caracteres)
 function summary(D,best,birthISO,L,TX){
-  const P=PNAME[L];const n=D.natal,hOf=l=>houseOf(D.cusps,l);const HT=TX.tpl.house[L];
-  const hv=hOf(165),hr=hOf(150),hl=hOf(140.93);const S=[];
-  const MON=ds=>MES[L][+ds.slice(5,7)-1];
-  const join=a=>a.length>1?a.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+a[a.length-1]:a[0];
+  const P=PNAME[L],n=D.natal,hOf=l=>houseOf(D.cusps,l),HT=TX.tpl.house[L],NA=TX.tpl.na[L],TR=TX.tpl.tr[L];
+  const es=L==='es';const MON=ds=>MES[L][+ds.slice(5,7)-1];
+  const join=a=>a.length>1?a.slice(0,-1).join(', ')+(es?' y ':' and ')+a[a.length-1]:a[0];
+  const hv=hOf(165),hs=hOf(150),hr=hOf(160.43),hl=hOf(140.93),hli=hOf(180);const S=[];
   // 1. dónde trabaja Marte
-  S.push({p:10,t:L==='es'?`Del 25 de noviembre de 2026 al 14 de julio de 2027, Marte en Virgo trabaja en tu casa ${ROM[hv]}, la de ${HT[hv]}: ahí vas a poner tu energía y ahí también puede asomar la prisa.`:`From November 25, 2026 to July 14, 2027, Mars in Virgo works in your house ${ROM[hv]}, the house of ${HT[hv]}: that is where your energy goes, and where haste may show up too.`});
-  // 2. planetas natales en Virgo
   const inV=Object.keys(n).filter(k=>n[k]&&n[k].lon>=150&&n[k].lon<180&&!['Nodo','Quirón','Lilith'].includes(k));
-  if(inV.length)S.push({p:9,t:L==='es'?`Naciste con ${join(inV.map(k=>P[k]))} en Virgo, así que esta temporada te habla de forma muy directa.`:`You were born with your ${join(inV.map(k=>P[k]))} in Virgo, so this season speaks to you very directly.`});
+  let p1=es?`Del 25 de noviembre de 2026 al 14 de julio de 2027, Marte en Virgo trabaja en tu casa ${ROM[hv]}, la de ${HT[hv]}. Ahí vas a poner tu energía estos ocho meses, y ahí también puede asomar la prisa.`:`From November 25, 2026 to July 14, 2027, Mars in Virgo works in your house ${ROM[hv]}, the house of ${HT[hv]}. That is where your energy goes for these eight months, and where haste may show up too.`;
+  if(inV.length)p1+=es?` Naciste con ${join(inV.map((k,i)=>(i===0&&k==='Sol'?'el ':i===0&&k==='Luna'?'la ':'')+P[k]))} en Virgo, así que esta temporada te habla de forma muy directa.`:` You were born with your ${join(inV.map(k=>P[k]))} in Virgo, so this season speaks to you very directly.`;
+  S.push({p:10,t:p1});
+  // 2. los tres tiempos en tu carta
+  S.push({p:8,t:es?`Avanzar, del 25 de noviembre al 10 de enero: Marte arranca en tu casa ${ROM[hs]} y empuja proyectos de ${HT[hs]}. Revisar, del 10 de enero al 1 de abril: Marte retrocede${hl!==hr?` hasta tu casa ${ROM[hl]}`:''} y te pide repasar ${HT[hl]}. Integrar, del 1 de abril al 14 de julio: retoma su marcha, vuelve a Virgo el 14 de mayo y cierra entrando en Libra por tu casa ${ROM[hli]}, la de ${HT[hli]}.`:`Move forward, November 25 to January 10: Mars starts in your house ${ROM[hs]} and pushes matters of ${HT[hs]}. Review, January 10 to April 1: Mars moves backward${hl!==hr?` into your house ${ROM[hl]}`:''} and asks you to revisit ${HT[hl]}. Integrate, April 1 to July 14: it moves forward again, returns to Virgo on May 14 and closes by entering Libra through your house ${ROM[hli]}, the house of ${HT[hli]}.`});
   // 3. cruces fuertes de Marte con puntos personales
   const PERS=['Sol','Luna','ASC','MC','Mercurio','Venus','Marte'];
   const SH={es:{conj:'se une a',opp:'se opone a',sq:'tensa'},en:{conj:'joins',opp:'opposes',sq:'squares'}}[L];
   const g={};D.events.filter(e=>e.kind==='asp'&&e.t==='Marte'&&PERS.includes(e.n)&&['conj','opp','sq'].includes(e.a)).forEach(e=>{const k=e.n+'|'+e.a;(g[k]=g[k]||[]).push(e)});
   const W={Sol:7,Luna:7,ASC:6,MC:6,Marte:5,Venus:4,Mercurio:4},WA={conj:3,opp:2,sq:1};
-  const top=Object.keys(g).sort((a,b)=>{const[x,y]=a.split('|'),[u,v]=b.split('|');return (W[u]+WA[v]+g[b].length)-(W[x]+WA[y]+g[a].length)}).slice(0,2);
-  if(top.length){const parts=top.map(k=>{const[nn,a]=k.split('|');const ms=[...new Set(g[k].map(e=>MON(e.date)))];
-      return (nn==='Marte'&&a==='conj')?(L==='es'?`vuelve a tu Marte natal y arranca tu retorno de Marte (${join(ms)})`:`returns to your natal Mars for your Mars return (${join(ms)})`):(L==='es'?`${SH[a]} tu ${P[nn]} natal (${join(ms)})`:`${SH[a]} your natal ${P[nn]} (${join(ms)})`)});
-    S.push({p:8,t:(L==='es'?'Los momentos más intensos llegan cuando Marte ':'The most intense moments come when Mars ')+join(parts)+'.'})}
-  // 4. retrógrado
-  S.push({p:7,t:L==='es'?(hr===hl?`Entre el 10 de enero y el 1 de abril Marte va en retroceso por tu casa ${ROM[hl]}: toca revisar y corregir antes de avanzar en ${HT[hl]}.`:`Entre el 10 de enero y el 1 de abril Marte retrocede hasta tu casa ${ROM[hl]}: vuelven pendientes de ${HT[hl]} para revisarlos y corregirlos.`):(hr===hl?`Between January 10 and April 1 Mars moves backward through your house ${ROM[hl]}: time to review and correct before pushing ahead in ${HT[hl]}.`:`Between January 10 and April 1 Mars moves back into your house ${ROM[hl]}: unfinished business around ${HT[hl]} returns to be reviewed and corrected.`)});
-  // 5. eclipses que tocan la carta
-  const ecl=D.events.filter(e=>e.kind==='luna'&&e.ecl);const hit=[];
-  ecl.forEach(e=>{for(const k of ['Sol','Luna','ASC','MC','Mercurio','Venus','Marte','Júpiter','Saturno','Nodo']){if(!n[k])continue;const d=Math.abs(((e.lon-n[k].lon+540)%360)-180);if(d<=4||Math.abs(d-180)<=4){hit.push(L==='es'?`el del ${+e.date.slice(8)} de ${MON(e.date)} ${d<=4?'cae sobre':'cae frente a'} tu ${P[k]} natal`:`the one on ${MON(e.date)} ${+e.date.slice(8)} falls ${d<=4?'on':'opposite'} your natal ${P[k]}`);break}}});
-  if(hit.length)S.push({p:6,t:(L==='es'?'Ojo con los eclipses: ':'Watch the eclipses: ')+join(hit)+(L==='es'?'; ahí algo se abre o se cierra rápido.':'; something there opens or closes quickly.')});
+  const top=Object.keys(g).sort((a,b)=>{const[x,y]=a.split('|'),[u,v]=b.split('|');return (W[u]+WA[v]+g[b].length)-(W[x]+WA[y]+g[a].length)}).slice(0,3);
+  if(top.length){const parts=top.map(k=>{const[nn,a]=k.split('|');const ms=join([...new Set(g[k].map(e=>MON(e.date)))]);
+      if(nn==='Marte'&&a==='conj')return es?`En ${ms} Marte vuelve a tu Marte natal: es tu retorno de Marte, el arranque de un ciclo de dos años para tu deseo y tu manera de actuar.`:`In ${ms} Mars returns to your natal Mars: your Mars return, the start of a two-year cycle for your desire and the way you act.`;
+      return es?`En ${ms} Marte ${SH[a]} tu ${P[nn]} natal y pone en juego ${NA[nn]}.`:`In ${ms} Mars ${SH[a]} your natal ${P[nn]} and puts ${NA[nn]} in play.`});
+    parts[0]=parts[0][0].toLowerCase()+parts[0].slice(1);S.push({p:9,t:(es?'Los momentos más intensos: ':'The most intense moments: ')+parts.join(' ')})}
+  // 4. de fondo: planetas lentos
+  const SL=['Plutón','Neptuno','Urano','Saturno','Júpiter'];const seen=new Set();const byT={};
+  D.events.filter(e=>e.kind==='asp'&&SL.includes(e.t)&&['Sol','Luna','ASC','MC'].includes(e.n)&&['conj','opp','sq'].includes(e.a)).forEach(e=>{const k=e.t+e.n;if(seen.has(k))return;seen.add(k);(byT[e.t]=byT[e.t]||[]).push(`${NA[e.n]} (${MON(e.date)})`)});
+  const bg=SL.filter(t=>byT[t]).slice(0,2).map(t=>`${TR[t]} ${join(byT[t].slice(0,2))}.`);
+  if(bg.length)S.push({p:6,t:(es?'De fondo, el cielo lento también se mueve en tu carta. ':'In the background, the slow planets are also moving in your chart. ')+bg.join(' ')});
+  // 5. eclipses
+  const ecl=D.events.filter(e=>e.kind==='luna'&&e.ecl);
+  if(ecl.length){const parts=ecl.map(e=>{let s=es?`el ${e.ecl==='sol'?'solar':'lunar'} del ${+e.date.slice(8)} de ${MON(e.date)} cae en tu casa ${ROM[e.h]}`:`the ${e.ecl==='sol'?'solar':'lunar'} one on ${MON(e.date)} ${+e.date.slice(8)} falls in your house ${ROM[e.h]}`;
+      for(const k of ['Sol','Luna','ASC','MC','Mercurio','Venus','Marte','Júpiter','Saturno','Nodo']){if(!n[k])continue;const d=Math.abs(((e.lon-n[k].lon+540)%360)-180);if(d<=4||Math.abs(d-180)<=4){s+=es?`, ${d<=4?'sobre':'frente a'} tu ${P[k]} natal`:`, ${d<=4?'on':'opposite'} your natal ${P[k]}`;break}}return s});
+    S.push({p:7,t:(es?'Los eclipses aceleran capítulos: ':'Eclipses speed up chapters: ')+join(parts)+(es?'. Ahí algo puede abrirse o cerrarse rápido.':'. Something there may open or close quickly.')})}
   // 6. temporada parecida
   if(best){const y=best.a.slice(0,4),y2=best.e.slice(0,4);const yr=y===y2?y:`${y}-${y2.slice(2)}`;const born=birthISO>=best.a&&birthISO<=best.e;
-    S.push({p:5,t:born?(L==='es'?`Naciste durante una temporada de Marte en Virgo muy parecida a esta: es un regreso a tu origen.`:`You were born during a Mars in Virgo season very similar to this one: it is a return to your origins.`):(L==='es'?`La vez que Marte hizo un camino más parecido en tu vida fue en ${yr}; recordar qué vivías entonces te da pistas.`:`The time Mars took the most similar path in your life was ${yr}; remembering what you lived then gives you clues.`)})}
+    S.push({p:5,t:born?(es?'Naciste durante una temporada de Marte en Virgo muy parecida a esta: es un regreso a tu origen y a la manera en que aprendiste a actuar.':'You were born during a Mars in Virgo season very similar to this one: it is a return to your origins and to the way you learned to act.'):(es?`La vez que Marte hizo un camino más parecido en tu vida fue en ${yr}. Recordar qué vivías entonces te da pistas de lo que puede volver ahora.`:`The time Mars took the most similar path in your life was ${yr}. Remembering what you lived then gives you clues about what may come back now.`)})}
   // 7. cierre
-  S.push({p:9.5,t:(L==='es'?'Por tanto, la temporada te invita a ':'So this season invites you to ')+ACT[L][hv]+(L==='es'?', con método y paciencia.':', with method and patience.')});
-  let out=S.slice();const len=a=>a.map(x=>x.t).join(' ').length;
-  while(len(out)>1000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
-  return out.map(x=>x.t).join(' ');
+  S.push({p:9.5,t:(es?'Por tanto, la temporada te invita a ':'So this season invites you to ')+ACT[L][hv]+(es?'. Tu mejor aliado es el método: rutinas claras, pasos pequeños y cuidado del cuerpo.':'. Your best ally is method: clear routines, small steps and care for your body.')});
+  const out=S.slice();const len=a=>a.map(x=>x.t).join(' ').length;
+  while(len(out)>2000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
+  return out.map(x=>x.t);
 }
 
 // temporadas pasadas de Marte en Virgo y la más parecida
