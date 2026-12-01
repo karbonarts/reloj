@@ -3,6 +3,8 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA='525537170296';
+// Liga de pago de Mercado Pago ($500 MXN). Mientras esté vacía, el botón abre WhatsApp.
+const PAY='';
 const ROM=KApp.ROM, PN=KApp.PNAME, MES=KApp.MES;
 let L=((navigator.language||'es').slice(0,2)==='en')?'en':'es';
 try{const s=localStorage.getItem('kb-lang');if(s)L=s}catch(e){}
@@ -16,6 +18,7 @@ const T={
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Tu reloj',tab2:'Tus temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
+  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
@@ -25,6 +28,7 @@ const T={
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Your clock',tab2:'Your seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
+  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -109,6 +113,11 @@ function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').tex
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];const r=D.city;
   const msg=(L==='es'?`Hola JC, probé el reloj de Marte en Virgo y quiero mi versión completa. Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I tried the Mars in Virgo clock and I want my full version. My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
   $('cta').innerHTML=`<h2>${esc(t.ctaH)}</h2><p>${esc(t.ctaP)}</p><a href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(t.ctaB)}</a>`+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
+function renderPay(){const D=window.KD,box=$('paywall');if(!D||!box)return;const t=T[L];const r=D.city;
+  const msg=(L==='es'?`Hola JC, quiero mi reloj completo de Marte en Virgo ($500). Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I want my full Mars in Virgo clock ($500). My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
+  const href=PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  box.innerHTML=`<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t.payB)}</a><small>${esc(PAY?t.payNote:t.payNoteWa)}</small>`}
+window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;

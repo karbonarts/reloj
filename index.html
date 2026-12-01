@@ -223,6 +223,15 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 .foot{text-align:center;font-family:"Space Grotesk",sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9a968c;line-height:2;padding:34px 20px 7svh;border-top:1px solid rgba(236,231,218,.08);margin-top:6svh}
 @media(max-width:420px){.row2{grid-template-columns:1fr}}
 
+.lockedm{display:flex;flex-direction:column;gap:8px;margin-top:1em}
+.lockedm .lm{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:1px solid rgba(245,215,110,.18);border-radius:14px;background:rgba(255,255,255,.02);color:var(--natal);font-family:"Lora",serif;font-size:1.05rem;opacity:.55;filter:blur(.4px);user-select:none}
+.lockedm .lm i{font-style:normal;font-size:.9rem;filter:grayscale(1)}
+.paywall{margin-top:18px;padding:26px 22px;border-radius:20px;border:1px solid var(--mars);text-align:center;background:linear-gradient(160deg,#221a15,#141210)}
+.paywall h2{font-size:clamp(1.6rem,5vw,2.2rem);color:var(--natal);margin-bottom:.4em;font-weight:400}
+.paywall p{max-width:34em;margin:0 auto 1.2em}
+.paywall a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--mars);color:#1a0b07;text-decoration:none;padding:14px 30px;border-radius:999px;min-height:48px}
+.paywall small{display:block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.8rem;opacity:.7}
+
 #v-historia section.hist:not(.life){display:none}
 </style>
 </head>
@@ -319,7 +328,7 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 function boot(D){
 const UI={
  es:{h1:'Marte en Virgo',sideEye:'En esta fecha',sideH:'Lo que se cruza',tlEye:'Mes por mes',tlH:'El recorrido de Marte',
-  tlP:'Un resumen por mes. Abre cada uno para ver sus 5 tránsitos clave con su significado; toca uno para llevar el reloj a esa fecha.',
+  tlP:'En la versión completa, cada mes trae un resumen en lenguaje sencillo y sus 5 tránsitos clave con su\u00a0significado.',
   natH:'Tu carta natal',natP:'El punto de partida: así estaba el cielo cuando naciste. Es el anillo amarillo del reloj.',
   foot:'Casas Placidus · zodiaco tropical · fechas en hora del centro de México',
   f:{all:'Todo',mars:'Marte',slow:'Lentos',fast:'Rápidos',moon:'Eclipses y lunas'},
@@ -333,7 +342,7 @@ const UI={
   chipHelp:'Cada ficha es un aspecto activo hoy. La barra de color se llena conforme el aspecto se acerca a su perfeccionamiento. Tócala para leer qué significa.',
   trackHelp:'Línea de tiempo del tránsito. La franja sombreada es el periodo de Marte retrógrado. Cada rayita es un día en que Marte en tránsito perfecciona un aspecto, es decir, llega al grado exacto de un punto de tu carta natal (con el color del aspecto), o un eclipse.',key5:'tránsitos clave'},
  en:{h1:'Mars in Virgo',sideEye:'On this date',sideH:'What crosses',tlEye:'Month by month',tlH:'The path of Mars',
-  tlP:'A summary for each month. Open one to see its 5 key transits with their meaning; tap one to move the clock to that date.',
+  tlP:'In the full version, each month comes with a plain-language summary and its 5 key transits with their\u00a0meaning.',
   natH:'Your natal chart',natP:'The starting point: the sky when you were born. It is the yellow ring of the clock.',
   foot:'Placidus houses · tropical zodiac · dates in Central Mexico time',
   f:{all:'All',mars:'Mars',slow:'Slow',fast:'Fast',moon:'Eclipses & moons'},
@@ -494,10 +503,8 @@ function drawTrack(){const tr=document.getElementById('track');tr.querySelectorA
   document.getElementById('legend').innerHTML=`<span><i style="background:#f5d76e"></i>${UI[L].natal}</span><span><i style="background:#a9cfe0"></i>${UI[L].transit}</span>`+Object.keys(COL).filter(a=>a!='sext').map(a=>`<span><i style="background:${COL[a]}"></i>${AG[a]+VS} ${UI[L].asp[a]}</span>`).join('')}
 let filt={};
 function pass(e,f){if(!f||f=='all')return true;if(f=='mars')return e.t=='Marte';if(f=='slow')return e.kind=='asp'&&SLOW.includes(e.t);if(f=='fast')return e.kind=='asp'&&FAST.includes(e.t);if(f=='moon')return e.kind=='luna'}
-function renderMonths(){const box=document.getElementById('months');const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.m);
-  box.innerHTML=Object.keys(D.months).map(m=>{const s=D.months[m][L];const evs=D.events.filter(e=>e.date.startsWith(m)&&e.top);
-   return `<details class="month" data-m="${m}"${open.includes(m)?' open':''}><summary><h3>${esc(s.title)}</h3><span class="n">${evs.length} ${UI[L].key5}</span><p>${esc(s.text)}</p></summary>
-    <div class="mbody"><div class="cards">${evs.map(e=>card(e)).join('')}</div></div></details>`}).join('')}
+function renderMonths(){const box=document.getElementById('months');
+  box.innerHTML=`<div class="lockedm">${Object.keys(D.months).map(m=>`<div class="lm"><span>${esc(D.months[m][L].title)}</span><i aria-hidden="true">🔒</i></div>`).join('')}</div><div class="paywall" id="paywall"></div>`;if(window.KrenderPay)window.KrenderPay()}
 document.getElementById('months').addEventListener('click',ev=>{const fb=ev.target.closest('.filters button');if(fb){const m=fb.closest('details').dataset.m;filt[m]=fb.dataset.f;renderMonths();return}
   const c=ev.target.closest('.card');if(!c)return;const e=D.events[+c.dataset.i];const k=dayIndex(e.date);if(k>=0){go(k);window.scrollTo({top:0,behavior:'smooth'})}});
 document.getElementById('now').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c)openEv(D.events[+c.dataset.i])});
@@ -1019,6 +1026,8 @@ if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA='525537170296';
+// Liga de pago de Mercado Pago ($500 MXN). Mientras esté vacía, el botón abre WhatsApp.
+const PAY='';
 const ROM=KApp.ROM, PN=KApp.PNAME, MES=KApp.MES;
 let L=((navigator.language||'es').slice(0,2)==='en')?'en':'es';
 try{const s=localStorage.getItem('kb-lang');if(s)L=s}catch(e){}
@@ -1032,6 +1041,7 @@ const T={
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Tu reloj',tab2:'Tus temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
+  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
@@ -1041,6 +1051,7 @@ const T={
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Your clock',tab2:'Your seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
+  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -1125,6 +1136,11 @@ function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').tex
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];const r=D.city;
   const msg=(L==='es'?`Hola JC, probé el reloj de Marte en Virgo y quiero mi versión completa. Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I tried the Mars in Virgo clock and I want my full version. My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
   $('cta').innerHTML=`<h2>${esc(t.ctaH)}</h2><p>${esc(t.ctaP)}</p><a href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(t.ctaB)}</a>`+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
+function renderPay(){const D=window.KD,box=$('paywall');if(!D||!box)return;const t=T[L];const r=D.city;
+  const msg=(L==='es'?`Hola JC, quiero mi reloj completo de Marte en Virgo ($500). Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I want my full Mars in Virgo clock ($500). My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
+  const href=PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  box.innerHTML=`<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(href)}" target="_blank" rel="noopener">${esc(t.payB)}</a><small>${esc(PAY?t.payNote:t.payNoteWa)}</small>`}
+window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
