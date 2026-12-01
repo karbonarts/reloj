@@ -45,3 +45,7 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 .paywall p{max-width:34em;margin:0 auto 1.2em}
 .paywall a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--mars);color:#1a0b07;text-decoration:none;padding:14px 30px;border-radius:999px;min-height:48px}
 .paywall small{display:block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.8rem;opacity:.7}
+
+.fld .hint{font-style:normal;font-size:.72rem;letter-spacing:.02em;color:var(--muted);opacity:.8}
+.fld input::placeholder{color:rgba(232,226,210,.35)}
+.fld input:disabled{opacity:.4}

@@ -6,8 +6,8 @@
   <form id="f" autocomplete="off" novalidate>
    <label class="fld"><span id="lName"></span><input id="iName" maxlength="40"></label>
    <div class="row2">
-    <label class="fld"><span id="lDate"></span><input type="date" id="iDate" min="1920-01-01" max="2026-12-31"></label>
-    <label class="fld"><span id="lTime"></span><input type="time" id="iTime"></label>
+    <label class="fld"><span id="lDate"></span><input type="text" id="iDate" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="00/00/0000"><em class="hint" id="hDate"></em></label>
+    <label class="fld"><span id="lTime"></span><input type="text" id="iTime" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00"><em class="hint" id="hTime"></em></label>
    </div>
    <label class="chk"><input type="checkbox" id="iNoTime"><span id="lNoTime"></span></label>
    <div class="fld city"><span id="lCity"></span><input id="iCity" role="combobox" aria-autocomplete="list" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>

@@ -232,6 +232,10 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 .paywall a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--mars);color:#1a0b07;text-decoration:none;padding:14px 30px;border-radius:999px;min-height:48px}
 .paywall small{display:block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.8rem;opacity:.7}
 
+.fld .hint{font-style:normal;font-size:.72rem;letter-spacing:.02em;color:var(--muted);opacity:.8}
+.fld input::placeholder{color:rgba(232,226,210,.35)}
+.fld input:disabled{opacity:.4}
+
 #v-historia section.hist:not(.life){display:none}
 </style>
 </head>
@@ -248,8 +252,8 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
   <form id="f" autocomplete="off" novalidate>
    <label class="fld"><span id="lName"></span><input id="iName" maxlength="40"></label>
    <div class="row2">
-    <label class="fld"><span id="lDate"></span><input type="date" id="iDate" min="1920-01-01" max="2026-12-31"></label>
-    <label class="fld"><span id="lTime"></span><input type="time" id="iTime"></label>
+    <label class="fld"><span id="lDate"></span><input type="text" id="iDate" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="00/00/0000"><em class="hint" id="hDate"></em></label>
+    <label class="fld"><span id="lTime"></span><input type="text" id="iTime" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00"><em class="hint" id="hTime"></em></label>
    </div>
    <label class="chk"><input type="checkbox" id="iNoTime"><span id="lNoTime"></span></label>
    <div class="fld city"><span id="lCity"></span><input id="iCity" role="combobox" aria-autocomplete="list" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>
@@ -1037,7 +1041,7 @@ const T={
   lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
   name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',cityPh:'Escribe y elige de la lista',
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
-  eDate:'Escribe tu fecha de nacimiento.',eTime:'Escribe tu hora o marca que no la sabes.',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
+  eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Tu reloj',tab2:'Tus temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
@@ -1047,7 +1051,7 @@ const T={
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
   name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',cityPh:'Type and pick from the list',
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
-  eDate:'Enter your date of birth.',eTime:'Enter your time or tick that you don\'t know it.',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
+  eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Your clock',tab2:'Your seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
@@ -1067,7 +1071,7 @@ function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
   box.innerHTML=list.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');
   box.classList.toggle('on',list.length>0)}
 function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
-function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;
+function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('hTime').textContent=t.hTime;
   $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
@@ -1080,6 +1084,13 @@ $('iCity').addEventListener('keydown',e=>{const b=$('sug').querySelectorAll('but
   b.forEach((x,k)=>x.classList.toggle('hl',k===hl))});
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)});
 document.addEventListener('click',e=>{if(!e.target.closest('.city'))$('sug').classList.remove('on')});
+function maskDate(v){const d=v.replace(/\D/g,'').slice(0,8);return d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d}
+function maskTime(v){const d=v.replace(/\D/g,'').slice(0,4);return d.length>2?d.slice(0,2)+':'+d.slice(2):d}
+$('iDate').addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;e.target.value=maskDate(e.target.value)});
+$('iTime').addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;e.target.value=maskTime(e.target.value)});
+function isoDate(v){const m=v.trim().match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/);if(!m)return'';const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return'';return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function isoTime(v){const m=v.trim().match(/^(\d{1,2})\D?(\d{2})$/);if(!m)return'';const h=+m[1],mi=+m[2];if(h>23||mi>59)return'';return `${String(h).padStart(2,'0')}:${m[2]}`}
+function showDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`}
 $('iNoTime').addEventListener('change',()=>{$('iTime').disabled=$('iNoTime').checked});
 
 function compute(inp){
@@ -1147,7 +1158,7 @@ function start(inp){
   updWho();renderCta();boot(D);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
-  const inp={name:$('iName').value.trim().slice(0,40),date:$('iDate').value,time:$('iTime').value,noTime:$('iNoTime').checked,city:chosen};
+  const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};
   if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
   if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
   if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
@@ -1161,7 +1172,7 @@ texts();
 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch(e){}
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
-  $('iName').value=saved.name||'';$('iDate').value=saved.date;$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
+  $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
   if(!edit)start(saved);
 }
 })();
