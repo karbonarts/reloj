@@ -1,0 +1,135 @@
+// Formulario del demo: ciudad, cálculo y arranque del reloj
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WA='525537170296';
+const ROM=KApp.ROM, PN=KApp.PNAME, MES=KApp.MES;
+let L=((navigator.language||'es').slice(0,2)==='en')?'en':'es';
+try{const s=localStorage.getItem('kb-lang');if(s)L=s}catch(e){}
+window.KL=L;
+const T={
+ es:{eye:'Karbonarts · reloj de tránsitos',title:'Marte en Virgo <em>en tu carta</em>',
+  lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
+  name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',cityPh:'Escribe y elige de la lista',
+  go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
+  eDate:'Escribe tu fecha de nacimiento.',eTime:'Escribe tu hora o marca que no la sabes.',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
+  edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
+  tab1:'Tu reloj',tab2:'Tus temporadas',
+  ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
+  foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
+ en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
+  lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
+  name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',cityPh:'Type and pick from the list',
+  go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
+  eDate:'Enter your date of birth.',eTime:'Enter your time or tick that you don\'t know it.',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
+  edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
+  tab1:'Your clock',tab2:'Your seasons',
+  ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
+  foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
+// ciudades
+const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ALIAS={'ciudad de mexico':'Mexico City','cdmx':'Mexico City','df':'Mexico City','nueva york':'New York City','new york':'New York City','londres':'London','paris':'Paris','roma':'Rome','munich':'Munich','múnich':'Munich','moscu':'Moscow','pekin':'Beijing','tokio':'Tokyo','ginebra':'Geneva','lisboa':'Lisbon','varsovia':'Warsaw','atenas':'Athens','estambul':'Istanbul','el cairo':'Cairo','berlin':'Berlin','viena':'Vienna','bruselas':'Brussels','copenhague':'Copenhagen','estocolmo':'Stockholm','toronto':'Toronto','montreal':'Montréal','los angeles':'Los Angeles','san francisco':'San Francisco','guadalajara':'Guadalajara','monterrey':'Monterrey'};
+const IDX=C.c.map(r=>norm(r[0]));
+let chosen=null, hl=-1, list=[];
+function search(q){q=norm(q.trim());if(q.length<2)return[];const al=ALIAS[q];const out=[];
+  C.c.forEach((r,i)=>{const n=IDX[i];if((al&&r[0]===al)||n.startsWith(q))out.push(i)});
+  if(out.length<8)C.c.forEach((r,i)=>{if(!out.includes(i)&&IDX[i].includes(q))out.push(i)});
+  return out.slice(0,8)}
+function label(i){const r=C.c[i];return `${r[0]}, ${C.cn[r[1]][L]}`}
+function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
+  box.innerHTML=list.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');
+  box.classList.toggle('on',list.length>0)}
+function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
+function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;
+  $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+  if(chosen!=null)$('iCity').value=label(chosen);
+  if(window.KD){renderCta();updWho()}}
+function setL(l){L=l;window.KL=l;try{localStorage.setItem('kb-lang',l)}catch(e){}texts();if(window.KD){buildExtras(window.KD);window.KsetLang(l)}}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setL(b.dataset.l));
+$('iCity').addEventListener('input',()=>{chosen=null;showSug()});
+$('iCity').addEventListener('keydown',e=>{const b=$('sug').querySelectorAll('button');if(!b.length)return;
+  if(e.key==='ArrowDown'){hl=Math.min(b.length-1,hl+1);e.preventDefault()}else if(e.key==='ArrowUp'){hl=Math.max(0,hl-1);e.preventDefault()}else if(e.key==='Enter'&&hl>=0){pick(hl);e.preventDefault();return}else return;
+  b.forEach((x,k)=>x.classList.toggle('hl',k===hl))});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)});
+document.addEventListener('click',e=>{if(!e.target.closest('.city'))$('sug').classList.remove('on')});
+$('iNoTime').addEventListener('change',()=>{$('iTime').disabled=$('iNoTime').checked});
+
+function compute(inp){
+  const r=C.c[inp.city];const tz=C.tz[r[4]];
+  const [y,m,d]=inp.date.split('-').map(Number);const [hh,mi]=(inp.noTime?'12:00':inp.time).split(':').map(Number);
+  const utc=KEngine.zonedToUtc(y,m,d,hh,mi,tz);
+  const N=KEngine.natal(utc,r[2],r[3],KTABS);
+  const B=KApp.build(N.natal,N.cusps,KST,KTX);
+  const D={natal:B.natal,cusps:B.cusps,days:B.days,events:B.events,months:B.months,tpl:KTX.tpl,inp,city:r};
+  buildExtras(D);return D}
+function houseOf(D,l){return KApp.houseOf(D.cusps,l)}
+function buildExtras(D){
+  // sección de Marte en Virgo con la casa de cada quien
+  const hv=houseOf(D,165),inV=Object.keys(D.natal).filter(k=>k!=='ASC'&&k!=='MC'&&Math.floor(D.natal[k].lon/30)===5);
+  const H=KTX.tpl.house;D.info={};
+  ['es','en'].forEach(l=>{const P=PN[l];const list=inV.map(k=>P[k]);const j=list.length>1?list.slice(0,-1).join(', ')+(l==='es'?' y ':' and ')+list[list.length-1]:list[0];
+    const line=(l==='es'?`En tu carta, Virgo cae en tu casa ${ROM[hv]}, la de ${H.es[hv]}. Ahí es donde Marte se pone a trabajar estos meses.`:`In your chart, Virgo falls in your house ${ROM[hv]}, the house of ${H.en[hv]}. That is where Mars gets to work these months.`)+(list.length?(l==='es'?` Ahí naciste con ${j} en Virgo, así que este tránsito te habla de forma muy directa.`:` You were born with ${j} in Virgo, so this transit speaks to you very directly.`):'');
+    const I=KTX.info[l];D.info[l]={eye:I.eye,title:I.title,lead:I.lead,items:I.items.map(([t,h])=>[t,h.replace('{{VIRGOHOUSE}}',esc(line))])}});
+  D.hist={es:histTexts(D,'es'),en:histTexts(D,'en')};
+}
+function fmtD(ds,l){const d=new Date(ds+'T12:00:00Z');const m=MES[l][d.getUTCMonth()];return l==='es'?`${d.getUTCDate()} ${m.slice(0,3)} ${d.getUTCFullYear()}`:`${m.slice(0,3)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`}
+function shortD(ds,l){const d=new Date(ds+'T12:00:00Z');const m=MES[l][d.getUTCMonth()];return l==='es'?`${d.getUTCDate()} ${m.slice(0,3)}`:`${m.slice(0,3)} ${d.getUTCDate()}`}
+function histTexts(D,l){
+  const birth=D.inp.date, S=KApp.seasons(birth,KST), hv=houseOf(D,165), H=KTX.tpl.house[l], P=PN[l];
+  const ageAt=ds=>{const [by,bm,bd]=birth.split('-').map(Number);const [y,m,d]=ds.split('-').map(Number);return Math.max(0,y-by-((m<bm||(m===bm&&d<bd))?1:0))};
+  const rows=S.life.map(w=>({a:fmtD(w.a<birth?birth:w.a,l),e:fmtD(w.e,l),age:ageAt(w.a<birth?birth:w.a),r:w.rx,y:w.a.slice(0,4)===w.e.slice(0,4)?w.a.slice(0,4):w.a.slice(0,4)+'–'+w.e.slice(2,4),key:w.a}));
+  const inV=Object.keys(D.natal).filter(k=>k!=='ASC'&&k!=='MC'&&Math.floor(D.natal[k].lon/30)===5).map(k=>P[k]);
+  const longnote={};let match=null;const b=S.best;
+  if(b){const bornIn=b.a<=birth&&birth<=b.e;const yrs=b.a.slice(0,4)+(l==='es'?' a ':' to ')+b.e.slice(0,4);const gap=2027-+b.rd.slice(0,4);
+    longnote[b.a.slice(0,4)]=bornIn?(l==='es'?'El cielo con el que naciste, y la más parecida a este tránsito.':'The sky you were born under, and the closest match to this transit.'):(l==='es'?'La más parecida a este tránsito.':'The closest match to this transit.');
+    const SG=KApp.SIGNS[l],deg=x=>`${Math.floor(x%30)}° ${SG[Math.floor(x/30)]}`;
+    const cr=[[l==='es'?'Entra en Virgo':'Enters Virgo',fmtD(b.a,l),fmtD('2026-11-25',l)],[l==='es'?'Se pone retrógrado':'Turns retrograde',shortD(b.rd,l)+' · '+deg(b.rl),shortD('2027-01-10',l)+' · '+deg(160.43)]];
+    if(b.leo)cr.push([l==='es'?'Regresa a Leo':'Back to Leo',shortD(b.back,l),shortD('2027-02-21',l)]);
+    cr.push([l==='es'?'Retoma su paso directo':'Turns direct',shortD(b.dd,l)+' · '+deg(b.dl),shortD('2027-04-01',l)+' · '+deg(140.93)]);
+    if(b.leo&&b.ret)cr.push([l==='es'?'Vuelve a Virgo':'Returns to Virgo',shortD(b.ret,l),shortD('2027-05-14',l)]);
+    cr.push([l==='es'?'Sale de Virgo':'Leaves Virgo',shortD(b.e,l),shortD('2027-07-15',l)]);
+    match={eye:l==='es'?'La más parecida':'The closest match',title:(bornIn?(l==='es'?'El cielo con el que naciste, ':'The sky you were born under, '):'')+yrs,
+      text:(l==='es'?`De todas tus temporadas, la que más se parece a este tránsito es la de ${yrs}. Marte repite recorridos muy parecidos cada cierto número de años; esta vez el eco llega ${gap} años después.`:`Of all your seasons, the one that most resembles this transit is ${yrs}. Mars repeats very similar paths every so many years; this time the echo arrives ${gap} years later.`)+(bornIn?(l==='es'?' Y naciste justo en ella: este tránsito repite el cielo de tu nacimiento.':' And you were born right in it: this transit repeats the sky of your birth.'):''),
+      cols:['',yrs,'2026'+(l==='es'?' a ':' to ')+'2027'],rows:cr,
+      why:l==='es'?`Por eso esta temporada funciona como un eco: lo que se movió entonces en tu casa ${ROM[hv]}, la de ${H[hv]}, puede volver a aparecer, ahora con la experiencia que tienes hoy.`:`That is why this season works as an echo: what moved back then in your house ${ROM[hv]}, the house of ${H[hv]}, may come back, now with the experience you have today.`};}
+  if(rows.length&&rows[0].key<=birth&&!longnote[rows[0].key.slice(0,4)])longnote[rows[0].key.slice(0,4)]=l==='es'?'El cielo con el que naciste.':'The sky you were born under.';
+  const n=rows.length;
+  return {tab1:T[l].tab1,tab2:T[l].tab2,eye:'',title:'',lead:'',labels:{},cards:[],
+   life:{eye:l==='es'?'En tu propia vida':'In your own life',title:l==='es'?'Tus temporadas de Marte en Virgo':'Your Mars in Virgo seasons',
+    lead:(l==='es'?`Desde que naciste, Marte ha pasado ${n} ${n===1?'vez':'veces'} por Virgo, más o menos cada dos años. Cada paso cruzó tu casa ${ROM[hv]}, la de ${H[hv]}.`:`Since you were born, Mars has moved through Virgo ${n} ${n===1?'time':'times'}, about every two years. Each pass crossed your house ${ROM[hv]}, the house of ${H[hv]}.`)+(inV.length?(l==='es'?` Y como naciste con ${inV.join(', ')} en Virgo, casi todos esos pasos tocaron también esos puntos de tu carta.`:` And since you were born with ${inV.join(', ')} in Virgo, most of those passes also touched those points of your chart.`):'')+(l==='es'?' Mira hacia atrás: ¿qué recuerdas que se movió en tu vida?':' Look back: what do you remember moving in your life?'),
+    qs:l==='es'?[`¿Qué pasó en los temas de tu casa ${ROM[hv]}: ${H[hv]}?`,'¿Empezaste un trabajo, una rutina o una disciplina nueva?','¿Tu cuerpo pidió atención: salud, ejercicio, descanso?','¿Hubo un conflicto o una decisión que tuviste que enfrentar?','¿Qué ordenaste, corregiste o dejaste atrás?']:[`What happened in the themes of your house ${ROM[hv]}: ${H[hv]}?`,'Did you start a new job, routine or discipline?','Did your body ask for attention: health, training, rest?','Was there a conflict or a decision you had to face?','What did you organize, correct or leave behind?'],
+    qtitle:l==='es'?'Preguntas para recordar':'Questions to help you remember',long:l==='es'?'Estancias largas, con Marte retrógrado':'Long stays, with Mars retrograde',longnote,
+    all:l==='es'?`Todos los pasos (${n})`:`All ${n} passes`,age:l==='es'?'edad':'age',retro:l==='es'?'retrógrado':'retrograde',
+    close:n?(l==='es'?'El tránsito actual, de noviembre de 2026 a julio de 2027, es el siguiente de esta lista.':'The current transit, from November 2026 to July 2027, is the next one on this list.'):(l==='es'?'Este es tu primer Marte en Virgo largo: lo que empieces ahora marca el tono de los siguientes.':'This is your first long Mars in Virgo: what you start now sets the tone for the next ones.'),
+    match,rows}};
+}
+function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').textContent=D.inp.name||'';
+  $('whoData').textContent=`${fmtD(D.inp.date,L)} · ${D.inp.noTime?(L==='es'?'hora desconocida':'time unknown'):D.inp.time} · ${r[0]}, ${C.cn[r[1]][L]}`}
+function renderCta(){const D=window.KD;if(!D)return;const t=T[L];const r=D.city;
+  const msg=(L==='es'?`Hola JC, probé el reloj de Marte en Virgo y quiero mi versión completa. Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I tried the Mars in Virgo clock and I want my full version. My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
+  $('cta').innerHTML=`<h2>${esc(t.ctaH)}</h2><p>${esc(t.ctaP)}</p><a href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(t.ctaB)}</a>`+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
+function start(inp){
+  const D=compute(inp);window.KD=D;
+  $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
+  updWho();renderCta();boot(D);window.scrollTo(0,0);
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
+  const inp={name:$('iName').value.trim().slice(0,40),date:$('iDate').value,time:$('iTime').value,noTime:$('iNoTime').checked,city:chosen};
+  if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
+  if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
+  if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
+  $('err').textContent='';
+  try{sessionStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
+  if(window.KD){location.reload();return}
+  start(inp)});
+$('bEdit').onclick=()=>{try{sessionStorage.setItem('kedit','1')}catch(e){}location.reload()};
+texts();
+// recuperar datos de esta sesión
+let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch(e){}
+let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
+if(saved&&saved.city!=null&&C.c[saved.city]){
+  $('iName').value=saved.name||'';$('iDate').value=saved.date;$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
+  if(!edit)start(saved);
+}
+})();

@@ -1,0 +1,19 @@
+<section class="intro" id="intro">
+ <div class="introwrap">
+  <span class="eye ui" id="fEye"></span>
+  <h1 id="fTitle"></h1>
+  <p class="lead" id="fLead"></p>
+  <form id="f" autocomplete="off" novalidate>
+   <label class="fld"><span id="lName"></span><input id="iName" maxlength="40"></label>
+   <div class="row2">
+    <label class="fld"><span id="lDate"></span><input type="date" id="iDate" min="1920-01-01" max="2026-12-31"></label>
+    <label class="fld"><span id="lTime"></span><input type="time" id="iTime"></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="iNoTime"><span id="lNoTime"></span></label>
+   <div class="fld city"><span id="lCity"></span><input id="iCity" role="combobox" aria-autocomplete="list" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>
+   <p class="err" id="err" role="alert"></p>
+   <button type="submit" class="go" id="bGo"></button>
+   <p class="priv" id="fPriv"></p>
+  </form>
+ </div>
+</section>

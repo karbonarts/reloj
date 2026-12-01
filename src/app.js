@@ -1,0 +1,127 @@
+// Cálculo de cruces, textos y temporadas para cualquier carta
+(function(root){
+const n360=x=>((x%360)+360)%360, norm=x=>((x+540)%360)-180;
+const SIGNS={es:['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'],en:['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']};
+const PNAME={es:{Sol:'Sol',Luna:'Luna',Mercurio:'Mercurio',Venus:'Venus',Marte:'Marte','Júpiter':'Júpiter',Saturno:'Saturno',Urano:'Urano',Neptuno:'Neptuno','Plutón':'Plutón',Nodo:'Nodo Norte','Quirón':'Quirón',Lilith:'Lilith',ASC:'Ascendente',MC:'Medio Cielo'},
+ en:{Sol:'Sun',Luna:'Moon',Mercurio:'Mercury',Venus:'Venus',Marte:'Mars','Júpiter':'Jupiter',Saturno:'Saturn',Urano:'Uranus',Neptuno:'Neptune','Plutón':'Pluto',Nodo:'North Node','Quirón':'Chiron',Lilith:'Lilith',ASC:'Ascendant',MC:'Midheaven'}};
+const GLYPH={Sol:'☉',Luna:'☽',Mercurio:'☿',Venus:'♀',Marte:'♂','Júpiter':'♃',Saturno:'♄',Urano:'♅',Neptuno:'♆','Plutón':'♇',Nodo:'☊','Quirón':'⚷',Lilith:'⚸',ASC:'AC',MC:'MC'};
+const SG=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const AGL={conj:'☌',opp:'☍',sq:'□',tri:'△',sext:'⚹'}, ANG={conj:0,opp:180,sq:90,tri:120,sext:60};
+const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const TP=['Sol','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón','Nodo'];
+const DAYKEYS=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón','Nodo'];
+const FAST=['Sol','Mercurio','Venus'], SLOW=['Júpiter','Saturno','Urano','Neptuno','Plutón','Nodo'];
+const MES={es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+
+function fmt(lon,L){lon=Math.round(lon*60)/60;const s=Math.floor(lon/30)%12;const d=Math.floor(lon%30),m=Math.round((lon%1)*60)%60;return `${d}°${String(m).padStart(2,'0')}′ ${SIGNS[L][s]}`}
+function houseOf(cusps,l){for(let i=0;i<12;i++){const a=cusps[i],b=cusps[(i+1)%12];if(n360(l-a)<n360(b-a))return i+1}return 12}
+function addDays(ds,f){const t=Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10))+f*864e5;return new Date(t).toISOString().slice(0,10)}
+
+function build(natal,cusps,ST,TX){
+  const days=ST.days.map(r=>{const p={};DAYKEYS.forEach((k,i)=>p[k]=r[i+1]);return {d:r[0],p}});
+  const NP=Object.keys(natal).filter(k=>natal[k]);
+  const hOf=l=>houseOf(cusps,l);
+  const raw=[];
+  // aspectos exactos
+  TP.forEach(t=>{const asps=FAST.includes(t)?['conj','opp','sq']:['conj','opp','sq','tri','sext'];
+    NP.forEach(n=>{ if(t==='Nodo'&&!['Sol','Luna','ASC','MC','Nodo'].includes(n))return;
+      asps.forEach(a=>{ if(t==='Nodo'&&!['conj','opp'].includes(a))return;
+        const angs=(a==='conj'||a==='opp')?[ANG[a]]:[ANG[a],-ANG[a]];
+        angs.forEach(ang=>{ const target=n360(natal[n].lon+ang); let hits=[];
+          for(let i=0;i<days.length-1;i++){ const f0=norm(days[i].p[t][0]-target), f1=norm(days[i+1].p[t][0]-target);
+            if(((f0<=0&&f1>0)||(f0>=0&&f1<0))&&Math.abs(f0)<10&&Math.abs(f1)<10){ const fr=f0/(f0-f1); hits.push({i,fr}); } }
+          if(t==='Nodo'&&hits.length>1){ const span=(hits[hits.length-1].i-hits[0].i); if(span<30) hits=[hits[Math.floor(hits.length/2)]]; }
+          hits.forEach((h,k)=>{ const p0=days[h.i].p[t]; raw.push({date:addDays(days[h.i].d,h.fr>0.5?1:0),kind:'asp',t,n,a,lon:n360(p0[0]+norm(days[h.i+1].p[t][0]-p0[0])*h.fr),r:!!p0[1],pass:hits.length>1?k+1:0,npass:hits.length}); });
+        });});});});
+  // entradas a casas
+  ['Marte','Júpiter','Saturno','Urano','Neptuno','Plutón','Nodo'].forEach(t=>{
+    cusps.forEach((c,ci)=>{ for(let i=0;i<days.length-1;i++){ const f0=norm(days[i].p[t][0]-c), f1=norm(days[i+1].p[t][0]-c);
+      if(((f0<=0&&f1>0)||(f0>=0&&f1<0))&&Math.abs(f0)<10){ const r=!!days[i].p[t][1]; const hh=(r&&t!=='Nodo')?(ci===0?12:ci):ci+1;
+        raw.push({date:days[i+1].d,kind:'house',t,h:hh,lon:c,r}); } } }); });
+  // eventos generales del cielo
+  ST.gen.forEach(g=>raw.push(Object.assign({t:g.kind==='luna'?null:'Marte'},g)));
+  // textos
+  const out=raw.filter(e=>e.date>=days[0].d&&e.date<=days[days.length-1].d).map(e=>{
+    const it={date:e.date,kind:e.kind,t:e.t||null,n:e.n||null,a:e.a||null,lon:e.lon,h:hOf(e.lon),ecl:e.ecl||null,ph:e.ph||null,r:e.r,pass:e.pass,npass:e.npass,dir:e.dir,sign:e.sign,etype:e.etype};
+    ['es','en'].forEach(L=>{const b=texts(it,L,natal,hOf,TX);it[L]={title:b[0],text:b[1],sub:b[2]};it.tags=b[3]});
+    let pr=1; if(e.t==='Marte'||(e.kind==='luna'&&e.ecl))pr=3; else if(SLOW.includes(e.t)||e.kind==='station')pr=2; if(e.kind==='luna'&&!e.ecl)pr=1; it.pr=pr;
+    let sc=10; const t=e.t,a=e.a,k=e.kind;
+    if(k==='luna'&&e.ecl)sc=100; else if(k==='asp'&&t==='Marte'&&['conj','opp','sq'].includes(a))sc=90+(e.n==='Marte'?5:0);
+    else if((k==='station'||k==='ingress')&&t==='Marte')sc=85; else if(k==='house'&&t==='Marte')sc=80;
+    else if(k==='asp'&&SLOW.includes(t)&&['conj','opp','sq'].includes(a))sc=70; else if(k==='luna')sc=60;
+    else if(k==='asp'&&t==='Marte')sc=50; else if(k==='house')sc=40; else if(k==='asp'&&['conj','opp','sq'].includes(a))sc=30;
+    it.sc=sc; return it; });
+  out.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:y.pr-x.pr);
+  const bym={}; out.forEach(o=>(bym[o.date.slice(0,7)]=bym[o.date.slice(0,7)]||[]).push(o));
+  Object.values(bym).forEach(l=>{const seen=new Set();let n=0;l.slice().sort((x,y)=>y.sc-x.sc).forEach(o=>{if(n>=5)return;const key=[o.kind,o.t,o.n,o.a].join('|');if(o.kind==='asp'&&seen.has(key))return;seen.add(key);o.top=true;n++})});
+  const months={}; Object.keys(bym).forEach(m=>{months[m]={es:monthSummary(m,bym[m],days,hOf,'es',TX),en:monthSummary(m,bym[m],days,hOf,'en',TX)}});
+  return {days,events:out,months,cusps,natal};
+}
+
+function texts(e,L,natal,hOf,TX){
+  const P=PNAME[L],H=TX.tpl.house[L],h=e.h;
+  if(e.kind==='asp'){const t=e.t,a=e.a,n=e.n,an=TX.tpl.asp[a][L];
+    let title=L==='es'?`${P[t]} en tránsito en ${an} con tu ${P[n]} natal`:`Transiting ${P[t]} ${an} your natal ${P[n]}`;
+    const hn=natal[n].h;
+    let txt=`${TX.tpl.tr[L][t]} ${TX.tpl.na[L][n]}. ${TX.tpl.feel[L][a]} `+(L==='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${P[n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${P[n]} in house ${ROM[hn]}, the house of ${H[hn]}.`);
+    if(t==='Marte'&&n==='Marte'&&a==='conj'){title=L==='es'?'Tu retorno de Marte: Marte en tránsito sobre tu Marte natal':'Your Mars return: transiting Mars on your natal Mars';
+      txt=(L==='es'?'Marte vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo de unos dos años para tu deseo, tu fuerza y tu manera de actuar. ':'Mars returns to the exact degree it held when you were born: a new cycle of about two years begins for your desire, your strength and the way you act. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)}
+    if(e.npass>1){const ord={es:{1:'el primero',2:'el segundo',3:'el tercero'},en:{1:'the first',2:'the second',3:'the third'}}[L][e.pass]||'';
+      txt+=L==='es'?` Por su movimiento retrógrado, ${P[t]} toca este punto ${e.npass} veces; este paso es ${ord}.`:` Because of its retrograde motion, ${P[t]} touches this point ${e.npass} times; this pass is ${ord}.`}
+    if(e.r)txt+=' '+TX.tpl.retro[L];
+    const sub=e.pass?(TX.tpl.pass[L][e.pass]||'')+(L==='es'?` de ${e.npass}`:` of ${e.npass}`):'';
+    return [title,txt,sub,[GLYPH[t],AGL[a],GLYPH[n]]]}
+  if(e.kind==='house'){const t=e.t,hh=e.h;e.h=hh;
+    const es={'Marte':'Ahí se concentra tu energía y tu impulso de hacer; también ahí puede aparecer la prisa o la fricción. Ponle método, que Virgo lo agradece.','Júpiter':'Ahí se abren oportunidades y crece la confianza.','Saturno':'Ahí toca construir con paciencia y asumir responsabilidades.','Urano':'Ahí llegan cambios repentinos y ganas de libertad.','Neptuno':'Ahí se afina la intuición y conviene cuidar la claridad.','Plutón':'Ahí empieza un proceso profundo de transformación.','Nodo':'Ahí se marca el rumbo de crecimiento de los próximos meses.'};
+    const en={'Marte':'Your energy and drive gather there; haste or friction may show up there too. Give it method, Virgo will thank you.','Júpiter':'Opportunities open and confidence grows there.','Saturno':'It is time to build patiently and take on responsibility there.','Urano':'Sudden changes and a thirst for freedom arrive there.','Neptuno':'Intuition sharpens there; protect your clarity.','Plutón':'A deep process of transformation begins there.','Nodo':'It marks the direction of growth for the coming months.'};
+    const title=L==='es'?`${P[t]} entra en tu casa ${ROM[hh]}`:`${P[t]} enters your house ${ROM[hh]}`;
+    let txt=(L==='es'?`${P[t]} empieza a recorrer tu casa ${ROM[hh]}: ${H[hh]}. `:`${P[t]} begins moving through your house ${ROM[hh]}: ${H[hh]}. `)+(L==='es'?es:en)[t];
+    if(e.r)txt+=L==='es'?' Entra en retrógrado, así que es un regreso a temas que ya habías tocado.':' It enters retrograde, so it is a return to themes you already touched.';
+    return [title,txt,'',[GLYPH[t],'→',ROM[hh]]]}
+  if(e.kind==='station'){const R=e.dir==='R';
+    const title=L==='es'?`Marte ${R?'se pone retrógrado':'retoma su marcha directa'}`:`Mars ${R?'stations retrograde':'stations direct'}`;
+    let txt=(L==='es'?`Marte se detiene en tu casa ${ROM[h]} (${H[h]}). `:`Mars stands still in your house ${ROM[h]} (${H[h]}). `)+(R?(L==='es'?'Empieza una etapa de revisión en esos temas: conviene repasar, corregir y bajar el ritmo.':'A review period begins in those areas: revisit, correct and slow down.'):(L==='es'?'Lo que estaba en pausa en esos temas vuelve a avanzar, ahora con lo aprendido en el repaso.':'What was paused in those areas starts moving again, now with the lessons of the review.'));
+    const np=near(e.lon,natal,3); if(np.length){const parts=np.map(([n,a])=>L==='es'?`${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal`:`${a==='conj'?'on':'opposite'} your natal ${P[n]}`);
+      txt+=L==='es'?` Se detiene ${parts.join(' y ')}, así que ${parts.length>1?'esos puntos se activan':'ese punto se activa'} con fuerza.`:` It stations ${parts.join(' and ')}, so ${parts.length>1?'those points are':'that point is'} strongly activated.`}
+    return [title,txt,'',['♂',R?'R':'D']]}
+  if(e.kind==='ingress'){const s=e.sign,sg=SIGNS[L][s];const first=s===5&&e.date<'2027-01-01';
+    const verb=(first||s===6)?(L==='es'?'entra en':'enters'):(L==='es'?'regresa a':'returns to');
+    const T={es:{4:'Con el retro, Marte vuelve a Leo: regresa el impulso de brillar, crear y expresarte, ahora para revisar lo que dejaste pendiente.',5:first?'Marte entra en Virgo: la fuerza se vuelve oficio. Pide orden, método, cuidado del cuerpo y ganas de hacer las cosas bien.':'Marte vuelve a Virgo para terminar lo que empezó en noviembre: ahora con dirección clara, ordena y concreta.',6:'Marte sale de Virgo y entra en Libra: termina el ciclo de trabajo y salud y la energía se mueve hacia los vínculos y los acuerdos.'},
+      en:{4:'With the retrograde, Mars goes back to Leo: the urge to shine, create and express yourself returns, now to review what was left pending.',5:first?'Mars enters Virgo: strength becomes craft. It asks for order, method, care for the body and the will to do things well.':'Mars returns to Virgo to finish what began in November: now with clear direction, organize and deliver.',6:'Mars leaves Virgo and enters Libra: the cycle of work and health ends and energy moves toward relationships and agreements.'}};
+    return [L==='es'?`Marte ${verb} ${sg}`:`Mars ${verb} ${sg}`,T[L][s]+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`),'',['♂','→',SG[s]]]}
+  if(e.kind==='luna'){const nw=e.ph==='new',sg=SIGNS[L][Math.floor(e.lon/30)%12];
+    const et={es:{annular:'anular',total:'total',partial:'parcial',penumbral:'penumbral'},en:{annular:'annular',total:'total',partial:'partial',penumbral:'penumbral'}}[L][e.etype]||'';
+    let title=e.ecl?(L==='es'?`Eclipse ${e.ecl==='sol'?'solar':'lunar'} ${et} en ${sg}`:`${e.ecl==='sol'?'Solar':'Lunar'} eclipse (${et}) in ${sg}`):(L==='es'?`Luna ${nw?'nueva':'llena'} en ${sg}`:`${nw?'New':'Full'} Moon in ${sg}`);
+    let txt=L==='es'?`Cae en tu casa ${ROM[h]}, la de ${H[h]}. `:`It falls in your house ${ROM[h]}, the house of ${H[h]}. `;
+    txt+=e.ecl?(L==='es'?'Los eclipses abren y cierran capítulos con rapidez: '+(nw?'lo que empieza ahora en estos temas tiene más fuerza de lo normal.':'algo en estos temas llega a su punto final o se revela.'):'Eclipses open and close chapters quickly: '+(nw?'what starts now in these areas carries extra force.':'something in these areas reaches its end or comes to light.')):(L==='es'?(nw?'Buen momento para sembrar intenciones en estos temas.':'Se ilumina y culmina lo que venías trabajando en estos temas.'):(nw?'A good moment to set intentions in these areas.':'What you have been working on in these areas comes to light and culminates.'));
+    near(e.lon,natal,e.ecl?4:3).forEach(([n,a])=>{txt+=L==='es'?` Cae ${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal, así que activa ${TX.tpl.na[L][n]}.`:` It falls ${a==='conj'?'on':'opposite'} your natal ${P[n]}, activating ${TX.tpl.na[L][n]}.`});
+    return [title,txt,'',[nw?'●':'○']]}
+}
+function near(lon,natal,orb){const o=[];for(const n in natal){const d=Math.abs(norm(lon-natal[n].lon));if(d<=orb)o.push([n,'conj']);else if(Math.abs(d-180)<=orb)o.push([n,'opp'])}return o}
+
+function monthSummary(m,evs,days,hOf,L,TX){
+  const P=PNAME[L],H=TX.tpl.house[L];const [y,mm]=m.split('-').map(Number);
+  const dm=days.filter(d=>d.d.startsWith(m));const a=dm[0].p.Marte,b=dm[dm.length-1].p.Marte;const ha=hOf(a[0]),hb=hOf(b[0]);
+  const SH={es:{conj:'se une a',opp:'se opone a',sq:'tensa a',tri:'fluye con',sext:'apoya a'},en:{conj:'joins',opp:'opposes',sq:'squares',tri:'flows with',sext:'supports'}}[L];
+  let s=ha===hb?(L==='es'?`Marte recorre tu casa ${ROM[ha]}, la de ${H[ha]}.`:`Mars moves through your house ${ROM[ha]}, the house of ${H[ha]}.`):(L==='es'?`Marte pasa de tu casa ${ROM[ha]} (${H[ha]}) a tu casa ${ROM[hb]} (${H[hb]}).`:`Mars moves from your house ${ROM[ha]} (${H[ha]}) into your house ${ROM[hb]} (${H[hb]}).`);
+  evs.filter(e=>e.t==='Marte'&&(e.kind==='station'||e.kind==='ingress')).forEach(e=>{s+=' '+e[L].title+(L==='es'?` el ${+e.date.slice(8)}.`:` on the ${+e.date.slice(8)}th.`)});
+  const ma=evs.filter(e=>e.kind==='asp'&&e.t==='Marte'&&e.a!=='sext');
+  if(ma.length){const parts=ma.map(e=>(e.n==='Marte'&&e.a==='conj')?(L==='es'?`vuelve a su punto natal, tu retorno de Marte (${+e.date.slice(8)})`:`returns to its natal point, your Mars return (${+e.date.slice(8)})`):(L==='es'?`${SH[e.a]} tu ${P[e.n]} natal (${+e.date.slice(8)})`:`${SH[e.a]} your natal ${P[e.n]} (${+e.date.slice(8)})`));
+    const j=parts.length>1?parts.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+parts[parts.length-1]:parts[0]; s+=(L==='es'?' Marte en tránsito ':' Transiting Mars ')+j+'.'}
+  evs.filter(e=>e.kind==='luna'&&e.ecl).forEach(e=>{s+=' '+e[L].title+(L==='es'?` el ${+e.date.slice(8)}, en tu casa ${ROM[e.h]}.`:` on the ${+e.date.slice(8)}th, in your house ${ROM[e.h]}.`)});
+  return {title:`${MES[L][mm-1][0].toUpperCase()+MES[L][mm-1].slice(1)} ${y}`,text:s};
+}
+
+// temporadas pasadas de Marte en Virgo y la más parecida
+function seasons(birthISO,ST){
+  const doy=ds=>{const d=new Date(ds+'T12:00:00Z');return Math.round((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)};
+  const cd=(a,b)=>{const x=Math.abs(doy(a)-doy(b));return Math.min(x,365-x)};
+  const cur={a:'2026-11-25',rd:'2027-01-10',rl:160.43,back:'2027-02-21',dd:'2027-04-01',dl:140.93,ret:'2027-05-14',e:'2027-07-15'};
+  const life=ST.wins.filter(w=>w.e>birthISO);
+  let best=null,bs=1e9;
+  life.forEach(w=>{ if(!w.r)return; let s=cd(w.a,cur.a)+cd(w.rd,cur.rd)+Math.abs(w.rl-cur.rl)*2+cd(w.dd,cur.dd)+cd(w.e,cur.e); s+=w.leo?0:60; if(s<bs){bs=s;best=w} });
+  return {life,best};
+}
+const api={build,seasons,fmt,houseOf,PNAME,GLYPH,SIGNS,ROM,SG,MES};
+if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
+})(typeof window!=='undefined'?window:globalThis);
