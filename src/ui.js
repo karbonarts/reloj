@@ -23,7 +23,7 @@ const T={
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Tu reloj',tab2:'Tus temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
-  sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ahora explora tránsito por tránsito en el reloj',
+  sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
   payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
@@ -34,7 +34,7 @@ const T={
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Your clock',tab2:'Your seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
-  sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'Now explore transit by transit on the clock',
+  sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'See my clock',sumBtn:'✦ See your season summary',
   payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
@@ -136,8 +136,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){
   const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.cupF')){ev.preventDefault();ev.target.closest('.cupF').querySelector('.cupGo').click()}});
 function renderSumm(){const D=window.KD,box=$('summ');if(!D||!box)return;const t=T[L];const S=KApp.seasons(D.inp.date,KST);
-  box.innerHTML=`<span class="eye">${esc(t.sumEye)}</span><h2>${esc(t.sumH)}</h2><p>${esc(KApp.summary(D,S.best,D.inp.date,L,KTX))}</p><a href="#wheel" class="sgo">${esc(t.sumGo)} ↓</a>`;
-  box.querySelector('.sgo').onclick=e=>{e.preventDefault();document.querySelector('.stage').scrollIntoView({behavior:'smooth'})}}
+  box.innerHTML=`<span class="eye">${esc(t.sumEye)}</span><h2>${esc(t.sumH)}</h2><p>${esc(KApp.summary(D,S.best,D.inp.date,L,KTX))}</p><button type="button" class="sgo">${esc(t.sumGo)}</button>`;
+  box.querySelector('.sgo').onclick=()=>$('sdlg').close();$('bSumm').textContent=t.sumBtn;$('bSumm').hidden=false}
+function openSumm(){const d=$('sdlg');if(d&&!d.open)d.showModal()}
+$('bSumm').onclick=openSumm;$('sdlg').querySelector('.x').onclick=()=>$('sdlg').close();$('sdlg').addEventListener('click',e=>{if(e.target===$('sdlg'))$('sdlg').close()});
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
   if(UNL){$('cta').hidden=true;return}
   $('cta').innerHTML=payBox()+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
@@ -146,7 +148,7 @@ window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
-  updWho();renderCta();boot(D);renderSumm();window.scrollTo(0,0);
+  updWho();renderCta();boot(D);renderSumm();let seen=false;try{seen=sessionStorage.getItem('kb-summ')==='1';sessionStorage.setItem('kb-summ','1')}catch(e){}if(!seen)setTimeout(openSumm,350);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};

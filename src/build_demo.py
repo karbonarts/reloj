@@ -36,7 +36,9 @@ s = rep(OLD_M, NEW_M, s)
 s = rep("tlP:'Un resumen por mes. Abre cada uno para ver sus 5 tránsitos clave con su significado; toca uno para llevar el reloj a esa fecha.'", "tlP:'En la versión completa, cada mes trae un resumen en lenguaje sencillo y sus 5 tránsitos clave con su\\u00a0significado.'", s)
 s = rep("tlP:'A summary for each month. Open one to see its 5 key transits with their meaning; tap one to move the clock to that date.'", "tlP:'In the full version, each month comes with a plain-language summary and its 5 key transits with their\\u00a0meaning.'", s)
 
-s = rep(' <div id="v-reloj">\n', ' <div id="v-reloj">\n <section class="summ" id="summ"></section>\n', s)
+import sys;sys.path.insert(0,'/home/claude/demo');import shared
+s = rep('<dialog id="dlg">', shared.DIALOG+'<dialog id="dlg">', s)
+s = rep(' <div id="v-reloj">\n', ' <div id="v-reloj">\n <div class="sumrow"><button class="bsumm" id="bSumm" hidden></button></div>\n', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)
 s = rep('   </div>\n   <div class="toastrow">', '   </div>\n   <div class="legend" id="legend"></div>\n   <div class="toastrow">', s)
@@ -52,12 +54,14 @@ s = rep("chipHelp:'Cada ficha es un aspecto activo hoy. La barra de color se lle
         "chipHelp:'Cada ficha es un aspecto activo hoy. La pila muestra qué tanto te mueve: se llena conforme el aspecto se acerca a su perfeccionamiento y según qué tan importante es el punto de tu carta que toca. Tócala para leer qué significa.'", s)
 s = rep("chipHelp:'Each chip is an aspect active today. The colour bar fills as the aspect approaches perfection. Tap it to read what it means.'",
         "chipHelp:'Each chip is an aspect active today. The battery shows how strongly it moves you: it fills as the aspect approaches perfection and according to how important the point it touches in your chart is. Tap it to read what it means.'", s)
+s = shared.chips_cols(s, rep)
+CSS2 = shared.CSS
 # interpretación también en los aspectos que no llegan a exactos
 s = rep("  if(x.r)t+=' '+T.retro[L];\n", "  if(window.KApp&&KApp.interp)t+=' '+KApp.interp(x.k,x.n,x.a,hn,L);\n  if(x.r)t+=' '+T.retro[L];\n", s)
 # el bloque termina con '}' antes de </script>: lo dejamos como cierre de boot
 CSS = open('/home/claude/demo/form.css').read()+"\n#v-historia section.hist:not(.life){display:none}"
 s = rep('<p class="second">${esc(F.match.second)}</p>', '${F.match.second?`<p class="second">${esc(F.match.second)}</p>`:\'\'}', s)
-s = rep('</style>', CSS + '\n</style>', s)
+s = rep('</style>', CSS + CSS2 + '\n</style>', s)
 LIB = open('/home/claude/demo/node_modules/astronomy-engine/astronomy.browser.min.js').read()
 ENG = open('/home/claude/demo/engine.js').read()
 APP = open('/home/claude/demo/app.js').read()

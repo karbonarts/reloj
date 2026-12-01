@@ -268,6 +268,21 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 .wheelwrap+.legend{margin:0 0 6px;gap:4px 12px}
 
 #v-historia section.hist:not(.life){display:none}
+.live{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;overflow:visible!important;scroll-snap-type:none;align-items:start}
+.live .empty{grid-column:1/-1}
+.lcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lcol h4{font-family:"Space Grotesk",sans-serif;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 2px;text-align:center}
+.lcol .chip{width:100%}
+.lnone{font-family:"Space Grotesk",sans-serif;font-size:.74rem;color:var(--muted);text-align:center;padding:10px 0;border:1px dashed var(--line);border-radius:14px}
+.sdlg{--c:var(--natal)}
+.sdlg .eye{display:block;font-family:"Space Grotesk",sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.sdlg h2{font-size:clamp(1.4rem,4.6vw,1.9rem);color:var(--natal);font-weight:400;margin:.25em 30px .5em 0}
+.sdlg p{line-height:1.6;font-size:.98rem}
+.sdlg .sgo{display:block;margin:1.2em auto 0;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--natal);color:#14110a;border:0;border-radius:999px;padding:12px 24px;min-height:46px;cursor:pointer}
+.sdlg{max-height:calc(100svh - 40px);overflow:auto}
+.sumrow{display:flex;justify-content:center;margin:4px 0 -4px}
+.bsumm{font-family:"Space Grotesk",sans-serif;font-size:.72rem;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -299,7 +314,7 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 <nav class="tabs" id="tabs" hidden><button data-v="reloj"></button><button data-v="historia"></button></nav>
 <main id="app" hidden>
  <div id="v-reloj">
- <section class="summ" id="summ"></section>
+ <div class="sumrow"><button class="bsumm" id="bSumm" hidden></button></div>
  <div class="stage">
   <div>
    <div class="wheelwrap">
@@ -359,6 +374,7 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 <section class="cta" id="cta"></section>
 </main>
 <footer class="foot"><span id="footTxt"></span></footer>
+<dialog id="sdlg" class="sdlg"><button class="x" aria-label="cerrar">×</button><div id="summ"></div></dialog>
 <dialog id="dlg"><button class="x" aria-label="cerrar">×</button><div class="when" id="dWhen"></div><h3 id="dTitle"></h3><p id="dText"></p></dialog>
 
 <script>
@@ -508,8 +524,11 @@ function update(){const i=+slider.value,ds=days[i].d,p=days[i].p;
   document.getElementById('mstat').innerHTML=`<b>♂${VS} ${fmt(p.Marte[0])}${p.Marte[1]?' ℞':''}</b> · ${UI[L].house} ${ROM[mh]}`;
   const act=drawDyn(i);lastAct=act;
   const lv=act.filter(x=>x.k=='Marte'||x.o<=x.orb*.6).slice(0,5);
-  document.getElementById('live').innerHTML=lv.length?lv.map((x,j)=>{const c=COL[x.a];const st=status(x,ds);
-    return `<button class="chip${x.o<=1?' ex':''}" style="--c:${c}" data-j="${j}"><span class="g">${GL[x.k]+VS} ${AG[x.a]+VS} ${GL[x.n]+VS}</span><span class="ct">${esc(UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]))}</span><small>${dm(x.o)} · ${st}</small><span class="batrow">${bat(x)}</span></button>`}).join(''):`<p class="empty">${UI[L].none}</p>`;
+  const chipH=(x,j)=>{const c=COL[x.a];const st=status(x,ds);
+    return `<button class="chip${x.o<=1?' ex':''}" style="--c:${c}" data-j="${j}"><span class="g">${GL[x.k]+VS} ${AG[x.a]+VS} ${GL[x.n]+VS}</span><span class="ct">${esc(UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]))}</span><small>${dm(x.o)} · ${st}</small><span class="batrow">${bat(x)}</span></button>`};
+  const GOOD=['conj','tri','sext'];const gi=lv.map((x,j)=>[x,j]).filter(([x])=>GOOD.includes(x.a)),bi=lv.map((x,j)=>[x,j]).filter(([x])=>!GOOD.includes(x.a));
+  const CH=L=='es'?['Aspectos favorables','Aspectos retadores','Ninguno hoy']:['Supportive aspects','Challenging aspects','None today'];
+  document.getElementById('live').innerHTML=lv.length?`<div class="lcol"><h4>${CH[0]}</h4>${gi.length?gi.map(([x,j])=>chipH(x,j)).join(''):`<p class="lnone">${CH[2]}</p>`}</div><div class="lcol"><h4>${CH[1]}</h4>${bi.length?bi.map(([x,j])=>chipH(x,j)).join(''):`<p class="lnone">${CH[2]}</p>`}</div>`:`<p class="empty">${UI[L].none}</p>`;
   document.getElementById('live').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const x=lv[+b.dataset.j];const e=findEvent(x.k,x.n,x.a,ds);openLive(x,e)});
   const tm=act.find(x=>(x.k=='Marte'&&x.o<=1.5)||(SLOW.includes(x.k)&&x.o<=.5));
   const toast=document.getElementById('toast');
@@ -1165,7 +1184,7 @@ const T={
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Tu reloj',tab2:'Tus temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
-  sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ahora explora tránsito por tránsito en el reloj',
+  sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
   payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
@@ -1176,7 +1195,7 @@ const T={
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Your clock',tab2:'Your seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
-  sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'Now explore transit by transit on the clock',
+  sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'See my clock',sumBtn:'✦ See your season summary',
   payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
@@ -1278,8 +1297,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){
   const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.cupF')){ev.preventDefault();ev.target.closest('.cupF').querySelector('.cupGo').click()}});
 function renderSumm(){const D=window.KD,box=$('summ');if(!D||!box)return;const t=T[L];const S=KApp.seasons(D.inp.date,KST);
-  box.innerHTML=`<span class="eye">${esc(t.sumEye)}</span><h2>${esc(t.sumH)}</h2><p>${esc(KApp.summary(D,S.best,D.inp.date,L,KTX))}</p><a href="#wheel" class="sgo">${esc(t.sumGo)} ↓</a>`;
-  box.querySelector('.sgo').onclick=e=>{e.preventDefault();document.querySelector('.stage').scrollIntoView({behavior:'smooth'})}}
+  box.innerHTML=`<span class="eye">${esc(t.sumEye)}</span><h2>${esc(t.sumH)}</h2><p>${esc(KApp.summary(D,S.best,D.inp.date,L,KTX))}</p><button type="button" class="sgo">${esc(t.sumGo)}</button>`;
+  box.querySelector('.sgo').onclick=()=>$('sdlg').close();$('bSumm').textContent=t.sumBtn;$('bSumm').hidden=false}
+function openSumm(){const d=$('sdlg');if(d&&!d.open)d.showModal()}
+$('bSumm').onclick=openSumm;$('sdlg').querySelector('.x').onclick=()=>$('sdlg').close();$('sdlg').addEventListener('click',e=>{if(e.target===$('sdlg'))$('sdlg').close()});
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
   if(UNL){$('cta').hidden=true;return}
   $('cta').innerHTML=payBox()+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
@@ -1288,7 +1309,7 @@ window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
-  updWho();renderCta();boot(D);renderSumm();window.scrollTo(0,0);
+  updWho();renderCta();boot(D);renderSumm();let seen=false;try{seen=sessionStorage.getItem('kb-summ')==='1';sessionStorage.setItem('kb-summ','1')}catch(e){}if(!seen)setTimeout(openSumm,350);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};
