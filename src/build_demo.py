@@ -28,12 +28,32 @@ s = rep("setLang('en');showView();", "window.KsetLang=setLang;setLang(L);showVie
 
 # sección mes por mes bloqueada (de paga): solo nombres de mes + recuadro de pago; los resúmenes no entran al DOM
 OLD_M = s[s.index('function renderMonths(){'):s.index("document.getElementById('months').addEventListener")]
-NEW_M = """function renderMonths(){const box=document.getElementById('months');
+NEW_M = OLD_M.replace('function renderMonths(){','function renderMonthsFull(){',1) + """function renderMonths(){if(window.KUnlocked&&window.KUnlocked())return renderMonthsFull();const box=document.getElementById('months');
   box.innerHTML=`<div class="lockedm">${Object.keys(D.months).map(m=>`<div class="lm"><span>${esc(D.months[m][L].title)}</span><i aria-hidden="true">🔒</i></div>`).join('')}</div><div class="paywall" id="paywall"></div>`;if(window.KrenderPay)window.KrenderPay()}
+window.KrenderMonths=renderMonths;
 """
 s = rep(OLD_M, NEW_M, s)
 s = rep("tlP:'Un resumen por mes. Abre cada uno para ver sus 5 tránsitos clave con su significado; toca uno para llevar el reloj a esa fecha.'", "tlP:'En la versión completa, cada mes trae un resumen en lenguaje sencillo y sus 5 tránsitos clave con su\\u00a0significado.'", s)
 s = rep("tlP:'A summary for each month. Open one to see its 5 key transits with their meaning; tap one to move the clock to that date.'", "tlP:'In the full version, each month comes with a plain-language summary and its 5 key transits with their\\u00a0meaning.'", s)
+
+s = rep(' <div id="v-reloj">\n', ' <div id="v-reloj">\n <section class="summ" id="summ"></section>\n', s)
+# leyenda de colores justo debajo del mandala
+s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)
+s = rep('   </div>\n   <div class="toastrow">', '   </div>\n   <div class="legend" id="legend"></div>\n   <div class="toastrow">', s)
+# pila de intensidad: qué tanto te mueve hoy cada aspecto
+s = rep('function update(){const i=+slider.value', """const WN={Sol:1,Luna:1,ASC:1,MC:1,Mercurio:.85,Venus:.85,Marte:.85,'Júpiter':.7,Saturno:.7,Urano:.6,Neptuno:.6,'Plutón':.6,Nodo:.6,'Quirón':.55,Lilith:.55};
+const WA_={conj:1,opp:.95,sq:.9,tri:.75,sext:.6};
+function pila(x){const c=Math.max(0,1-x.o/x.orb);const wt=SLOW.includes(x.k)||x.k=='Marte'?1:.65;return Math.max(1,Math.min(100,Math.round(100*Math.pow(c,.8)*(WN[x.n]||.6)*wt*WA_[x.a])))}
+function bat(x){const v=pila(x);return `<span class="bat" title="${v}%"><i style="width:${v}%"></i></span><b class="pct">${v}%</b>`}
+function update(){const i=+slider.value""", s)
+s = rep('<small>${dm(x.o)} · ${st}</small><span class="meter" style="width:${Math.round((1-x.o/x.orb)*100)}%"></span>', '<small>${dm(x.o)} · ${st}</small><span class="batrow">${bat(x)}</span>', s)
+s = rep('<small style="color:var(--muted)">· ${status(tm,ds)}</small>', '<small style="color:var(--muted)">· ${status(tm,ds)}</small><span class="batrow">${bat(tm)}</span>', s)
+s = rep("chipHelp:'Cada ficha es un aspecto activo hoy. La barra de color se llena conforme el aspecto se acerca a su perfeccionamiento. Tócala para leer qué significa.'",
+        "chipHelp:'Cada ficha es un aspecto activo hoy. La pila muestra qué tanto te mueve: se llena conforme el aspecto se acerca a su perfeccionamiento y según qué tan importante es el punto de tu carta que toca. Tócala para leer qué significa.'", s)
+s = rep("chipHelp:'Each chip is an aspect active today. The colour bar fills as the aspect approaches perfection. Tap it to read what it means.'",
+        "chipHelp:'Each chip is an aspect active today. The battery shows how strongly it moves you: it fills as the aspect approaches perfection and according to how important the point it touches in your chart is. Tap it to read what it means.'", s)
+# interpretación también en los aspectos que no llegan a exactos
+s = rep("  if(x.r)t+=' '+T.retro[L];\n", "  if(window.KApp&&KApp.interp)t+=' '+KApp.interp(x.k,x.n,x.a,hn,L);\n  if(x.r)t+=' '+T.retro[L];\n", s)
 # el bloque termina con '}' antes de </script>: lo dejamos como cierre de boot
 CSS = open('/home/claude/demo/form.css').read()+"\n#v-historia section.hist:not(.life){display:none}"
 s = rep('<p class="second">${esc(F.match.second)}</p>', '${F.match.second?`<p class="second">${esc(F.match.second)}</p>`:\'\'}', s)

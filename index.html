@@ -238,6 +238,35 @@ section.cta a{display:inline-block;font-family:"Space Grotesk",sans-serif;font-w
 
 section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.8rem;opacity:.7}
 
+.batrow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.bat{position:relative;width:34px;height:12px;border:1.5px solid var(--c);border-radius:3px;flex:none;padding:1px}
+.bat::after{content:"";position:absolute;right:-4px;top:3px;width:2.5px;height:5px;border-radius:0 1px 1px 0;background:var(--c)}
+.bat i{display:block;height:100%;background:var(--c);border-radius:1px}
+.pct{font-family:"Space Grotesk",sans-serif;font-weight:500;font-size:.72rem;color:var(--c)}
+.toast .batrow{margin:0 0 0 2px}
+.wheelwrap+.legend{margin:2px 0 4px}
+
+.cup{margin-top:1.1em;text-align:center}
+.cupT{background:none;border:none;color:var(--natal);font-family:"Space Grotesk",sans-serif;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.cupF{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.cupF[hidden]{display:none!important}
+.cupF input{flex:1;max-width:220px;font-family:"Space Grotesk",sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:rgba(7,16,13,.7);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+.cupF input::placeholder{text-transform:none;letter-spacing:0;color:rgba(232,226,210,.4)}
+.cupGo{font-family:"Space Grotesk",sans-serif;font-weight:500;background:transparent;color:var(--natal);border:1px solid var(--natal);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.cupMsg{font-family:"Space Grotesk",sans-serif;font-size:.8rem;margin-top:.6em;min-height:1em}
+.cupMsg.ok{color:#5fd4a8}.cupMsg.bad{color:#ff8a7a}
+
+.summ{max-width:640px;margin:2px auto 22px;padding:20px 20px 18px;border:1px solid rgba(245,215,110,.28);border-radius:20px;background:linear-gradient(160deg,rgba(245,215,110,.06),rgba(7,16,13,.5))}
+.summ .eye{display:block;font-family:"Space Grotesk",sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.summ h2{font-size:clamp(1.4rem,4.6vw,1.9rem);color:var(--natal);font-weight:400;margin:.25em 0 .5em}
+.summ p{line-height:1.6}
+.summ .sgo{display:inline-block;margin-top:.9em;font-family:"Space Grotesk",sans-serif;font-size:.85rem;color:var(--natal);text-decoration:underline;text-underline-offset:3px}
+.toastrow{height:auto;min-height:40px;margin:2px 0 6px}
+.toast{max-width:min(100%,560px)}
+.toast .batrow,.toast small{flex:none}
+.toast .batrow{flex-direction:column;gap:2px;align-items:center}
+.wheelwrap+.legend{margin:0 0 6px;gap:4px 12px}
+
 #v-historia section.hist:not(.life){display:none}
 </style>
 </head>
@@ -261,6 +290,7 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
    <div class="fld city"><span id="lCity"></span><input id="iCity" role="combobox" aria-autocomplete="list" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>
    <p class="err" id="err" role="alert"></p>
    <button type="submit" class="go" id="bGo"></button>
+   <div id="fCup"></div>
    <p class="priv" id="fPriv"></p>
   </form>
  </div>
@@ -269,11 +299,13 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 <nav class="tabs" id="tabs" hidden><button data-v="reloj"></button><button data-v="historia"></button></nav>
 <main id="app" hidden>
  <div id="v-reloj">
+ <section class="summ" id="summ"></section>
  <div class="stage">
   <div>
    <div class="wheelwrap">
      <svg id="wheel" class="wheel" viewBox="-46 -46 812 812" role="img"></svg>
    </div>
+   <div class="legend" id="legend"></div>
    <div class="toastrow"><button class="toast" id="toast"></button></div>
    <div class="bar">
      <div class="barrow">
@@ -287,7 +319,6 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
    </div>
    <div class="live" id="live"></div>
    <p class="help" id="chipHelp"></p>
-   <div class="legend" id="legend"></div>
   </div>
   <div class="side">
    <span class="eye" data-t="sideEye"></span>
@@ -345,7 +376,7 @@ const UI={
   months:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],wd:['dom','lun','mar','mié','jue','vie','sáb'],
   asp:{conj:'conjunción',opp:'oposición',sq:'cuadratura',tri:'trígono',sext:'sextil'},
   live:(t,a,n)=>`${t} en tránsito en ${a} con tu ${n} natal`,chipT:(t,n)=>`${t} → tu ${n} natal`,now:'Ahora a',exactOn:'Exacto el',never:(o,d)=>`En este periodo no llega a ser exacto: lo más cerca que queda es a ${o}, el ${d}.`,
-  chipHelp:'Cada ficha es un aspecto activo hoy. La barra de color se llena conforme el aspecto se acerca a su perfeccionamiento. Tócala para leer qué significa.',
+  chipHelp:'Cada ficha es un aspecto activo hoy. La pila muestra qué tanto te mueve: se llena conforme el aspecto se acerca a su perfeccionamiento y según qué tan importante es el punto de tu carta que toca. Tócala para leer qué significa.',
   trackHelp:'Línea de tiempo del tránsito. La franja sombreada es el periodo de Marte retrógrado. Cada rayita es un día en que Marte en tránsito perfecciona un aspecto, es decir, llega al grado exacto de un punto de tu carta natal (con el color del aspecto), o un eclipse.',key5:'tránsitos clave'},
  en:{h1:'Mars in Virgo',sideEye:'On this date',sideH:'What crosses',tlEye:'Month by month',tlH:'The path of Mars',
   tlP:'In the full version, each month comes with a plain-language summary and its 5 key transits with their\u00a0meaning.',
@@ -359,7 +390,7 @@ const UI={
   months:['January','February','March','April','May','June','July','August','September','October','November','December'],wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
   asp:{conj:'conjunction',opp:'opposition',sq:'square',tri:'trine',sext:'sextile'},
   live:(t,a,n)=>`Transiting ${t} ${a} your natal ${n}`,chipT:(t,n)=>`${t} → your natal ${n}`,now:'Now at',exactOn:'Exact on',never:(o,d)=>`It does not become exact in this period: the closest it gets is ${o}, on ${d}.`,
-  chipHelp:'Each chip is an aspect active today. The colour bar fills as the aspect approaches perfection. Tap it to read what it means.',
+  chipHelp:'Each chip is an aspect active today. The battery shows how strongly it moves you: it fills as the aspect approaches perfection and according to how important the point it touches in your chart is. Tap it to read what it means.',
   trackHelp:'Timeline of the transit. The shaded band is the Mars retrograde period. Each tick is a day when transiting Mars perfects an aspect, that is, reaches the exact degree of a point in your natal chart (in the colour of the aspect), or an eclipse.',key5:'key transits'}
 };
 const SIGNS={es:['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis'],en:['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']};
@@ -467,6 +498,10 @@ function findEvent(k,n,a,ds){let best=null,bd=Infinity;D.events.forEach(e=>{if(e
 let lastAct=[];
 function isExact(x,ds){const e=findEvent(x.k,x.n,x.a,ds);return e&&Math.abs(diff(e.date,ds))<=1}
 function status(x,ds){return isExact(x,ds)?UI[L].exact:x.o<=1?UI[L].close:x.app?UI[L].app:UI[L].sep}
+const WN={Sol:1,Luna:1,ASC:1,MC:1,Mercurio:.85,Venus:.85,Marte:.85,'Júpiter':.7,Saturno:.7,Urano:.6,Neptuno:.6,'Plutón':.6,Nodo:.6,'Quirón':.55,Lilith:.55};
+const WA_={conj:1,opp:.95,sq:.9,tri:.75,sext:.6};
+function pila(x){const c=Math.max(0,1-x.o/x.orb);const wt=SLOW.includes(x.k)||x.k=='Marte'?1:.65;return Math.max(1,Math.min(100,Math.round(100*Math.pow(c,.8)*(WN[x.n]||.6)*wt*WA_[x.a])))}
+function bat(x){const v=pila(x);return `<span class="bat" title="${v}%"><i style="width:${v}%"></i></span><b class="pct">${v}%</b>`}
 function update(){const i=+slider.value,ds=days[i].d,p=days[i].p;
   document.getElementById('date').textContent=dLong(ds);
   const mh=houseOf(p.Marte[0]);
@@ -474,12 +509,12 @@ function update(){const i=+slider.value,ds=days[i].d,p=days[i].p;
   const act=drawDyn(i);lastAct=act;
   const lv=act.filter(x=>x.k=='Marte'||x.o<=x.orb*.6).slice(0,5);
   document.getElementById('live').innerHTML=lv.length?lv.map((x,j)=>{const c=COL[x.a];const st=status(x,ds);
-    return `<button class="chip${x.o<=1?' ex':''}" style="--c:${c}" data-j="${j}"><span class="g">${GL[x.k]+VS} ${AG[x.a]+VS} ${GL[x.n]+VS}</span><span class="ct">${esc(UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]))}</span><small>${dm(x.o)} · ${st}</small><span class="meter" style="width:${Math.round((1-x.o/x.orb)*100)}%"></span></button>`}).join(''):`<p class="empty">${UI[L].none}</p>`;
+    return `<button class="chip${x.o<=1?' ex':''}" style="--c:${c}" data-j="${j}"><span class="g">${GL[x.k]+VS} ${AG[x.a]+VS} ${GL[x.n]+VS}</span><span class="ct">${esc(UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]))}</span><small>${dm(x.o)} · ${st}</small><span class="batrow">${bat(x)}</span></button>`}).join(''):`<p class="empty">${UI[L].none}</p>`;
   document.getElementById('live').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const x=lv[+b.dataset.j];const e=findEvent(x.k,x.n,x.a,ds);openLive(x,e)});
   const tm=act.find(x=>(x.k=='Marte'&&x.o<=1.5)||(SLOW.includes(x.k)&&x.o<=.5));
   const toast=document.getElementById('toast');
   const exEv=D.events.find(e=>e.date==ds&&e.pr>=2&&e.kind!='asp');
-  if(tm){const c=COL[tm.a];toast.style.setProperty('--c',c);toast.innerHTML=`<span class="g">${GL[tm.k]+VS}${AG[tm.a]+VS}${GL[tm.n]+VS}</span><b>${esc(UI[L].live(PN[L][tm.k],UI[L].asp[tm.a],PN[L][tm.n]))}</b><small style="color:var(--muted)">· ${status(tm,ds)}</small>`;toast.classList.add('on');toast.onclick=()=>openLive(tm,findEvent(tm.k,tm.n,tm.a,ds))}
+  if(tm){const c=COL[tm.a];toast.style.setProperty('--c',c);toast.innerHTML=`<span class="g">${GL[tm.k]+VS}${AG[tm.a]+VS}${GL[tm.n]+VS}</span><b>${esc(UI[L].live(PN[L][tm.k],UI[L].asp[tm.a],PN[L][tm.n]))}</b><small style="color:var(--muted)">· ${status(tm,ds)}</small><span class="batrow">${bat(tm)}</span>`;toast.classList.add('on');toast.onclick=()=>openLive(tm,findEvent(tm.k,tm.n,tm.a,ds))}
   else if(exEv){const c=evColor(exEv);toast.style.setProperty('--c',c);toast.innerHTML=`<span class="g">${esc(tagStr(exEv))}</span><b>${esc(exEv[L].title)}</b>`;toast.classList.add('on');toast.onclick=()=>openEv(exEv)}
   else toast.classList.remove('on');
   const near=D.events.filter(e=>Math.abs(diff(e.date,ds))<=win(e)).sort((a,b)=>Math.abs(diff(a.date,ds))-Math.abs(diff(b.date,ds))||b.pr-a.pr).slice(0,6);
@@ -490,6 +525,7 @@ function openEv(e){dlg.style.setProperty('--c',evColor(e));document.getElementBy
 function liveText(x){const T=D.tpl,i=+slider.value,h=houseOf(days[i].p[x.k][0]),hn=D.natal[x.n].h,H=T.house[L];
   let t=`${T.tr[L][x.k]} ${T.na[L][x.n]}. ${T.feel[L][x.a]} `;
   t+= L=='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${PN[L][x.n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${PN[L][x.n]} in house ${ROM[hn]}, the house of ${H[hn]}.`;
+  if(window.KApp&&KApp.interp)t+=' '+KApp.interp(x.k,x.n,x.a,hn,L);
   if(x.r)t+=' '+T.retro[L];
   let best=99,bd=null;days.forEach(d=>{const o=Math.abs(sep(d.p[x.k][0],D.natal[x.n].lon)-ANG[x.a]);if(o<best){best=o;bd=d.d}});
   return t+' '+UI[L].never(dm(best),dFull(bd))}
@@ -509,8 +545,13 @@ function drawTrack(){const tr=document.getElementById('track');tr.querySelectorA
   document.getElementById('legend').innerHTML=`<span><i style="background:#f5d76e"></i>${UI[L].natal}</span><span><i style="background:#a9cfe0"></i>${UI[L].transit}</span>`+Object.keys(COL).filter(a=>a!='sext').map(a=>`<span><i style="background:${COL[a]}"></i>${AG[a]+VS} ${UI[L].asp[a]}</span>`).join('')}
 let filt={};
 function pass(e,f){if(!f||f=='all')return true;if(f=='mars')return e.t=='Marte';if(f=='slow')return e.kind=='asp'&&SLOW.includes(e.t);if(f=='fast')return e.kind=='asp'&&FAST.includes(e.t);if(f=='moon')return e.kind=='luna'}
-function renderMonths(){const box=document.getElementById('months');
+function renderMonthsFull(){const box=document.getElementById('months');const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.m);
+  box.innerHTML=Object.keys(D.months).map(m=>{const s=D.months[m][L];const evs=D.events.filter(e=>e.date.startsWith(m)&&e.top);
+   return `<details class="month" data-m="${m}"${open.includes(m)?' open':''}><summary><h3>${esc(s.title)}</h3><span class="n">${evs.length} ${UI[L].key5}</span><p>${esc(s.text)}</p></summary>
+    <div class="mbody"><div class="cards">${evs.map(e=>card(e)).join('')}</div></div></details>`}).join('')}
+function renderMonths(){if(window.KUnlocked&&window.KUnlocked())return renderMonthsFull();const box=document.getElementById('months');
   box.innerHTML=`<div class="lockedm">${Object.keys(D.months).map(m=>`<div class="lm"><span>${esc(D.months[m][L].title)}</span><i aria-hidden="true">🔒</i></div>`).join('')}</div><div class="paywall" id="paywall"></div>`;if(window.KrenderPay)window.KrenderPay()}
+window.KrenderMonths=renderMonths;
 document.getElementById('months').addEventListener('click',ev=>{const fb=ev.target.closest('.filters button');if(fb){const m=fb.closest('details').dataset.m;filt[m]=fb.dataset.f;renderMonths();return}
   const c=ev.target.closest('.card');if(!c)return;const e=D.events[+c.dataset.i];const k=dayIndex(e.date);if(k>=0){go(k);window.scrollTo({top:0,behavior:'smooth'})}});
 document.getElementById('now').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c)openEv(D.events[+c.dataset.i])});
@@ -958,14 +999,50 @@ function build(natal,cusps,ST,TX){
   return {days,events:out,months,cusps,natal};
 }
 
+// Interpretación "por tanto" para cada aspecto
+const ACT={es:['', 'tomar la iniciativa con tu propia vida, cuidar tu cuerpo y mostrarte como eres',
+ 'ordenar tu dinero, valorar lo que sabes hacer y cobrar lo justo por ello',
+ 'relacionarte con valentía con tu entorno, emprender un viaje corto o decir eso que tienes pendiente',
+ 'poner en orden tu casa, sanar algo con tu familia o volver a tus raíces',
+ 'crear, disfrutar, enamorarte o jugarte por un proyecto propio',
+ 'ajustar tu rutina, cuidar tu salud y mejorar tu manera de trabajar',
+ 'fortalecer tus vínculos, cerrar acuerdos o aclarar lo que esperas de tu pareja y tus socios',
+ 'soltar lo que ya no te sirve, revisar recursos compartidos y vivir la intimidad con honestidad',
+ 'planear un viaje largo, estudiar algo nuevo o ampliar tu manera de ver el mundo',
+ 'dar un paso visible en tu carrera, asumir un liderazgo o ir por una meta profesional',
+ 'acercarte a tus amistades y comunidades, sumar aliados o impulsar un proyecto colectivo',
+ 'descansar, cerrar ciclos en silencio y escuchar lo que te dice tu intuición'],
+ en:['', 'take the initiative in your own life, care for your body and show yourself as you are',
+ 'put your money in order, value what you know how to do and charge fairly for it',
+ 'engage your surroundings with courage, take a short trip or say what you have been holding back',
+ 'put your home in order, heal something with your family or go back to your roots',
+ 'create, enjoy, fall in love or bet on a project of your own',
+ 'adjust your routine, look after your health and improve the way you work',
+ 'strengthen your bonds, close agreements or clarify what you expect from your partner and associates',
+ 'let go of what no longer serves you, review shared resources and live intimacy honestly',
+ 'plan a long trip, study something new or widen the way you see the world',
+ 'take a visible step in your career, take on leadership or go after a professional goal',
+ 'get closer to your friends and communities, gather allies or push a collective project',
+ 'rest, close cycles quietly and listen to what your intuition is telling you']};
+const FRAME={es:{conj:'este tránsito te invita a',opp:'este tránsito te pide, en diálogo con los demás,',sq:'la tensión de este tránsito te empuja a',tri:'este tránsito te da viento a favor para',sext:'este tránsito te abre la puerta para'},
+ en:{conj:'this transit invites you to',opp:'this transit asks you, in dialogue with others, to',sq:'the tension of this transit pushes you to',tri:'this transit gives you a tailwind to',sext:'this transit opens the door for you to'}};
+const MODE={es:{Marte:'con coraje y sin dejarlo para después','Júpiter':'con confianza y generosidad',Saturno:'con paciencia y compromiso',Urano:'atreviéndote a hacerlo distinto',Neptuno:'dejándote guiar por la intuición','Plutón':'a fondo y sin miedo a transformarte',Nodo:'porque ahí está tu rumbo de crecimiento',Sol:'con presencia y claridad',Mercurio:'poniéndolo en palabras',Venus:'con gusto y cariño'},
+ en:{Marte:'with courage and without putting it off','Júpiter':'with confidence and generosity',Saturno:'with patience and commitment',Urano:'daring to do it differently',Neptuno:'letting your intuition guide you','Plutón':'deeply and without fear of transforming',Nodo:'because that is where your growth lies',Sol:'with presence and clarity',Mercurio:'by putting it into words',Venus:'with pleasure and care'}};
+const HARD={es:{Marte:'Cuida que la prisa o el enojo no decidan por ti.',Saturno:'Si algo se siente pesado, avanza paso a paso.',Urano:'Si algo cambia de golpe, dale espacio antes de reaccionar.',Neptuno:'Si algo se ve confuso, espera a tener claridad antes de decidir.','Plutón':'Si surge una lucha de poder, elige qué soltar.','Júpiter':'Cuida no prometer más de lo que puedes cumplir.'},
+ en:{Marte:'Make sure haste or anger do not decide for you.',Saturno:'If something feels heavy, move one step at a time.',Urano:'If something changes suddenly, give it room before reacting.',Neptuno:'If something looks unclear, wait for clarity before deciding.','Plutón':'If a power struggle arises, choose what to let go of.','Júpiter':'Be careful not to promise more than you can deliver.'}};
+function interp(t,n,a,hn,L){const h=n==='ASC'?1:n==='MC'?10:hn;const pre=L==='es'?'Por tanto, ':'So ';
+  let s=`${pre}${FRAME[L][a]} ${ACT[L][h]}, ${MODE[L][t]||''}.`.replace(', .','.');
+  if((a==='sq'||a==='opp')&&HARD[L][t])s+=' '+HARD[L][t];return s}
+
 function texts(e,L,natal,hOf,TX){
   const P=PNAME[L],H=TX.tpl.house[L],h=e.h;
   if(e.kind==='asp'){const t=e.t,a=e.a,n=e.n,an=TX.tpl.asp[a][L];
     let title=L==='es'?`${P[t]} en tránsito en ${an} con tu ${P[n]} natal`:`Transiting ${P[t]} ${an} your natal ${P[n]}`;
     const hn=natal[n].h;
     let txt=`${TX.tpl.tr[L][t]} ${TX.tpl.na[L][n]}. ${TX.tpl.feel[L][a]} `+(L==='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${P[n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${P[n]} in house ${ROM[hn]}, the house of ${H[hn]}.`);
+    txt+=' '+interp(t,n,a,hn,L);
     if(t==='Marte'&&n==='Marte'&&a==='conj'){title=L==='es'?'Tu retorno de Marte: Marte en tránsito sobre tu Marte natal':'Your Mars return: transiting Mars on your natal Mars';
-      txt=(L==='es'?'Marte vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo de unos dos años para tu deseo, tu fuerza y tu manera de actuar. ':'Mars returns to the exact degree it held when you were born: a new cycle of about two years begins for your desire, your strength and the way you act. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)}
+      txt=(L==='es'?'Marte vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo de unos dos años para tu deseo, tu fuerza y tu manera de actuar. ':'Mars returns to the exact degree it held when you were born: a new cycle of about two years begins for your desire, your strength and the way you act. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+(L==='es'?`Por tanto, es un buen momento para arrancar de nuevo con lo que deseas: ${ACT.es[h]}.`:`So it is a good moment to restart what you desire: ${ACT.en[h]}.`)}
     if(e.npass>1){const ord={es:{1:'el primero',2:'el segundo',3:'el tercero'},en:{1:'the first',2:'the second',3:'the third'}}[L][e.pass]||'';
       txt+=L==='es'?` Por su movimiento retrógrado, ${P[t]} toca este punto ${e.npass} veces; este paso es ${ord}.`:` Because of its retrograde motion, ${P[t]} touches this point ${e.npass} times; this pass is ${ord}.`}
     if(e.r)txt+=' '+TX.tpl.retro[L];
@@ -1012,6 +1089,42 @@ function monthSummary(m,evs,days,hOf,L,TX){
   return {title:`${MES[L][mm-1][0].toUpperCase()+MES[L][mm-1].slice(1)} ${y}`,text:s};
 }
 
+// Análisis gratuito de toda la temporada (máx. 1000 caracteres)
+function summary(D,best,birthISO,L,TX){
+  const P=PNAME[L];const n=D.natal,hOf=l=>houseOf(D.cusps,l);const HT=TX.tpl.house[L];
+  const hv=hOf(165),hr=hOf(150),hl=hOf(140.93);const S=[];
+  const MON=ds=>MES[L][+ds.slice(5,7)-1];
+  const join=a=>a.length>1?a.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+a[a.length-1]:a[0];
+  // 1. dónde trabaja Marte
+  S.push({p:10,t:L==='es'?`Del 25 de noviembre de 2026 al 14 de julio de 2027, Marte en Virgo trabaja en tu casa ${ROM[hv]}, la de ${HT[hv]}: ahí vas a poner tu energía y ahí también puede asomar la prisa.`:`From November 25, 2026 to July 14, 2027, Mars in Virgo works in your house ${ROM[hv]}, the house of ${HT[hv]}: that is where your energy goes, and where haste may show up too.`});
+  // 2. planetas natales en Virgo
+  const inV=Object.keys(n).filter(k=>n[k]&&n[k].lon>=150&&n[k].lon<180&&!['Nodo','Quirón','Lilith'].includes(k));
+  if(inV.length)S.push({p:9,t:L==='es'?`Naciste con ${join(inV.map(k=>P[k]))} en Virgo, así que esta temporada te habla de forma muy directa.`:`You were born with your ${join(inV.map(k=>P[k]))} in Virgo, so this season speaks to you very directly.`});
+  // 3. cruces fuertes de Marte con puntos personales
+  const PERS=['Sol','Luna','ASC','MC','Mercurio','Venus','Marte'];
+  const SH={es:{conj:'se une a',opp:'se opone a',sq:'tensa'},en:{conj:'joins',opp:'opposes',sq:'squares'}}[L];
+  const g={};D.events.filter(e=>e.kind==='asp'&&e.t==='Marte'&&PERS.includes(e.n)&&['conj','opp','sq'].includes(e.a)).forEach(e=>{const k=e.n+'|'+e.a;(g[k]=g[k]||[]).push(e)});
+  const W={Sol:7,Luna:7,ASC:6,MC:6,Marte:5,Venus:4,Mercurio:4},WA={conj:3,opp:2,sq:1};
+  const top=Object.keys(g).sort((a,b)=>{const[x,y]=a.split('|'),[u,v]=b.split('|');return (W[u]+WA[v]+g[b].length)-(W[x]+WA[y]+g[a].length)}).slice(0,2);
+  if(top.length){const parts=top.map(k=>{const[nn,a]=k.split('|');const ms=[...new Set(g[k].map(e=>MON(e.date)))];
+      return (nn==='Marte'&&a==='conj')?(L==='es'?`vuelve a tu Marte natal y arranca tu retorno de Marte (${join(ms)})`:`returns to your natal Mars for your Mars return (${join(ms)})`):(L==='es'?`${SH[a]} tu ${P[nn]} natal (${join(ms)})`:`${SH[a]} your natal ${P[nn]} (${join(ms)})`)});
+    S.push({p:8,t:(L==='es'?'Los momentos más intensos llegan cuando Marte ':'The most intense moments come when Mars ')+join(parts)+'.'})}
+  // 4. retrógrado
+  S.push({p:7,t:L==='es'?(hr===hl?`Entre el 10 de enero y el 1 de abril Marte va en retroceso por tu casa ${ROM[hl]}: toca revisar y corregir antes de avanzar en ${HT[hl]}.`:`Entre el 10 de enero y el 1 de abril Marte retrocede hasta tu casa ${ROM[hl]}: vuelven pendientes de ${HT[hl]} para revisarlos y corregirlos.`):(hr===hl?`Between January 10 and April 1 Mars moves backward through your house ${ROM[hl]}: time to review and correct before pushing ahead in ${HT[hl]}.`:`Between January 10 and April 1 Mars moves back into your house ${ROM[hl]}: unfinished business around ${HT[hl]} returns to be reviewed and corrected.`)});
+  // 5. eclipses que tocan la carta
+  const ecl=D.events.filter(e=>e.kind==='luna'&&e.ecl);const hit=[];
+  ecl.forEach(e=>{for(const k of ['Sol','Luna','ASC','MC','Mercurio','Venus','Marte','Júpiter','Saturno','Nodo']){if(!n[k])continue;const d=Math.abs(((e.lon-n[k].lon+540)%360)-180);if(d<=4||Math.abs(d-180)<=4){hit.push(L==='es'?`el del ${+e.date.slice(8)} de ${MON(e.date)} ${d<=4?'cae sobre':'cae frente a'} tu ${P[k]} natal`:`the one on ${MON(e.date)} ${+e.date.slice(8)} falls ${d<=4?'on':'opposite'} your natal ${P[k]}`);break}}});
+  if(hit.length)S.push({p:6,t:(L==='es'?'Ojo con los eclipses: ':'Watch the eclipses: ')+join(hit)+(L==='es'?'; ahí algo se abre o se cierra rápido.':'; something there opens or closes quickly.')});
+  // 6. temporada parecida
+  if(best){const y=best.a.slice(0,4),y2=best.e.slice(0,4);const yr=y===y2?y:`${y}-${y2.slice(2)}`;const born=birthISO>=best.a&&birthISO<=best.e;
+    S.push({p:5,t:born?(L==='es'?`Naciste durante una temporada de Marte en Virgo muy parecida a esta: es un regreso a tu origen.`:`You were born during a Mars in Virgo season very similar to this one: it is a return to your origins.`):(L==='es'?`La vez que Marte hizo un camino más parecido en tu vida fue en ${yr}; recordar qué vivías entonces te da pistas.`:`The time Mars took the most similar path in your life was ${yr}; remembering what you lived then gives you clues.`)})}
+  // 7. cierre
+  S.push({p:9.5,t:(L==='es'?'Por tanto, la temporada te invita a ':'So this season invites you to ')+ACT[L][hv]+(L==='es'?', con método y paciencia.':', with method and patience.')});
+  let out=S.slice();const len=a=>a.map(x=>x.t).join(' ').length;
+  while(len(out)>1000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
+  return out.map(x=>x.t).join(' ');
+}
+
 // temporadas pasadas de Marte en Virgo y la más parecida
 function seasons(birthISO,ST){
   const doy=ds=>{const d=new Date(ds+'T12:00:00Z');return Math.round((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)};
@@ -1022,7 +1135,7 @@ function seasons(birthISO,ST){
   life.forEach(w=>{ if(!w.r)return; let s=cd(w.a,cur.a)+cd(w.rd,cur.rd)+Math.abs(w.rl-cur.rl)*2+cd(w.dd,cur.dd)+cd(w.e,cur.e); s+=w.leo?0:60; if(s<bs){bs=s;best=w} });
   return {life,best};
 }
-const api={build,seasons,fmt,houseOf,PNAME,GLYPH,SIGNS,ROM,SG,MES};
+const api={summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
 if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -1034,6 +1147,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const WA='525537170296';
 // Liga de pago de Mercado Pago ($500 MXN). Mientras esté vacía, el botón abre WhatsApp.
 const PAY='';
+// Cupones (guardados como huella, no como texto). Para agregar más, pídelo a Claude.
+const CUP=["o01pzn3jc5","5o4atl5syy","11g57m3c1kl","21a2orltan2","1y4oruxcj1d","kg0yuag5hx","1382v8ii4d9","b6i25zyk15","16us78geczh","1y675og8j2b"];
+const cyrb=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+let UNL=false;try{UNL=localStorage.getItem('kb-cupon')==='1'}catch(e){}
+window.KUnlocked=()=>UNL;
 const ROM=KApp.ROM, PN=KApp.PNAME, MES=KApp.MES;
 let L=((navigator.language||'es').slice(0,2)==='en')?'en':'es';
 try{const s=localStorage.getItem('kb-lang');if(s)L=s}catch(e){}
@@ -1047,7 +1165,8 @@ const T={
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Tu reloj',tab2:'Tus temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
-  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',
+  sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ahora explora tránsito por tránsito en el reloj',
+  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
@@ -1057,7 +1176,8 @@ const T={
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Your clock',tab2:'Your seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
-  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',
+  sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'Now explore transit by transit on the clock',
+  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -1073,11 +1193,11 @@ function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
   box.innerHTML=list.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');
   box.classList.toggle('on',list.length>0)}
 function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
-function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('hTime').textContent=t.hTime;
+function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOk)}</p>`:cupBox();$('hTime').textContent=t.hTime;
   $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
-  if(window.KD){renderCta();updWho()}}
+  if(window.KD){renderCta();renderSumm();updWho()}}
 function setL(l){L=l;window.KL=l;try{localStorage.setItem('kb-lang',l)}catch(e){}texts();if(window.KD){buildExtras(window.KD);window.KsetLang(l)}}
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setL(b.dataset.l));
 $('iCity').addEventListener('input',()=>{chosen=null;showSug()});
@@ -1149,15 +1269,26 @@ function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').tex
 function payHref(){const D=window.KD;const r=D.city;
   const msg=(L==='es'?`Hola JC, quiero mi reloj completo de Marte en Virgo ($500). Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I want my full Mars in Virgo clock ($500). My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
   return PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
-function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(payHref())}" target="_blank" rel="noopener">${esc(t.payB)}</a><small class="pnote">${esc(PAY?t.payNote:t.payNoteWa)}</small>`}
+function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(payHref())}" target="_blank" rel="noopener">${esc(t.payB)}</a><small class="pnote">${esc(PAY?t.payNote:t.payNoteWa)}</small>${cupBox()}`}
+function cupBox(){const t=T[L];return `<div class="cup"><button type="button" class="cupT">${esc(t.cupB)}</button><div class="cupF" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(t.cupPh)}"><button type="button" class="cupGo">${esc(t.cupGo)}</button></div><p class="cupMsg" aria-live="polite"></p></div>`}
+function tryCup(code){const c=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return false;if(!CUP.includes(cyrb('kb:'+c)))return false;
+  UNL=true;try{localStorage.setItem('kb-cupon','1')}catch(e){}return true}
+function afterUnlock(){if(window.KrenderMonths)window.KrenderMonths();if(window.KD)renderCta()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){const f=b.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return}
+  const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.cupF')){ev.preventDefault();ev.target.closest('.cupF').querySelector('.cupGo').click()}});
+function renderSumm(){const D=window.KD,box=$('summ');if(!D||!box)return;const t=T[L];const S=KApp.seasons(D.inp.date,KST);
+  box.innerHTML=`<span class="eye">${esc(t.sumEye)}</span><h2>${esc(t.sumH)}</h2><p>${esc(KApp.summary(D,S.best,D.inp.date,L,KTX))}</p><a href="#wheel" class="sgo">${esc(t.sumGo)} ↓</a>`;
+  box.querySelector('.sgo').onclick=e=>{e.preventDefault();document.querySelector('.stage').scrollIntoView({behavior:'smooth'})}}
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
+  if(UNL){$('cta').hidden=true;return}
   $('cta').innerHTML=payBox()+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}
 function renderPay(){const box=$('paywall');if(!window.KD||!box)return;box.innerHTML=payBox()}
 window.KrenderPay=renderPay;
 function start(inp){
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
-  updWho();renderCta();boot(D);window.scrollTo(0,0);
+  updWho();renderCta();boot(D);renderSumm();window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};
