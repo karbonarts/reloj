@@ -55,6 +55,7 @@ function build(natal,cusps,ST,TX){
   const bym={}; out.forEach(o=>(bym[o.date.slice(0,7)]=bym[o.date.slice(0,7)]||[]).push(o));
   Object.values(bym).forEach(l=>{const seen=new Set();let n=0;l.slice().sort((x,y)=>y.sc-x.sc).forEach(o=>{if(n>=5)return;const key=[o.kind,o.t,o.n,o.a].join('|');if(o.kind==='asp'&&seen.has(key))return;seen.add(key);o.top=true;n++})});
   const months={}; Object.keys(bym).forEach(m=>{months[m]={es:monthSummary(m,bym[m],days,hOf,'es',TX),en:monthSummary(m,bym[m],days,hOf,'en',TX)}});
+  addPassDates(raw,out);
   return {days,events:out,months,cusps,natal};
 }
 
@@ -93,6 +94,28 @@ function interp(t,n,a,hn,L){const h=n==='ASC'?1:n==='MC'?10:hn;const pre=L==='es
   let s=`${pre}${FRAME[L][a]} ${ACT[L][h]}, ${MODE[L][t]||''}.`.replace(', .','.');
   if((a==='sq'||a==='opp')&&HARD[L][t])s+=' '+HARD[L][t];return s}
 
+
+// Consejo "por tanto" para lunaciones, eclipses, estaciones, cambios de signo y de casa
+
+// En los aspectos que se repiten por el retrógrado, nombrar la fecha de cada paso
+function addPassDates(raw,evs){const g={};raw.filter(e=>e.kind==='asp'&&e.npass>1).forEach(e=>{const k=e.t+'|'+e.n+'|'+e.a;(g[k]=g[k]||[]).push(e.date)});
+  const fmt=(ds,L)=>{const d=+ds.slice(8),m=MES[L][+ds.slice(5,7)-1],y=ds.slice(0,4);return L==='es'?`el ${d} de ${m} de ${y}`:`${m[0].toUpperCase()+m.slice(1)} ${d}, ${y}`};
+  const jn=(a,L)=>a.length>1?a.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+a[a.length-1]:a[0];
+  evs.forEach(e=>{if(e.kind!=='asp'||!(e.npass>1))return;const ds=[...new Set(g[e.t+'|'+e.n+'|'+e.a]||[])].sort();if(ds.length<2)return;
+    e.es.text=e.es.text.replace('veces; este paso es',`veces: ${jn(ds.map(d=>fmt(d,'es')),'es')}; este paso es`);
+    e.en.text=e.en.text.replace('times; this pass is',`times: ${jn(ds.map(d=>fmt(d,'en')),'en')}; this pass is`)});
+  return evs}
+function tipOther(e,h,L){const A=ACT[L][h];const es=L==='es';
+  if(e.kind==='house')return (es?'Por tanto, es momento de ':'So it is time to ')+A+(MODE[L][e.t]?', '+MODE[L][e.t]:'')+'.';
+  if(e.kind==='station')return e.dir==='R'?(es?`Por tanto, baja el ritmo y revisa tus planes antes de ${A}.`:`So slow down and review your plans before you ${A}.`):(es?`Por tanto, retoma con decisión lo que pausaste: es momento de ${A}.`:`So pick up what you paused with decision: it is time to ${A}.`);
+  if(e.kind==='ingress'){const s=e.sign;
+    if(s===4)return es?`Por tanto, vuelve sobre lo que dejaste a medias y date permiso de ${A}.`:`So go back to what you left half-done and give yourself permission to ${A}.`;
+    if(s===6)return es?`Por tanto, cierra lo que empezaste y prepárate para ${A}.`:`So close what you started and get ready to ${A}.`;
+    return es?`Por tanto, es momento de ${A}, con método y constancia.`:`So it is time to ${A}, with method and consistency.`}
+  if(e.kind==='luna'){const nw=e.ph==='new';
+    if(e.ecl)return nw?(es?`Por tanto, abre la puerta a algo nuevo: es momento de ${A}.`:`So open the door to something new: it is time to ${A}.`):(es?`Por tanto, deja ir lo que ya se terminó y haz espacio para ${A}.`:`So let go of what has ended and make room to ${A}.`);
+    return nw?(es?`Por tanto, escribe una intención concreta: ${A}.`:`So write down a concrete intention: ${A}.`):(es?`Por tanto, reconoce lo que ya cosechaste y date permiso de ${A}.`:`So acknowledge what you have harvested and give yourself permission to ${A}.`)}
+  return ''}
 function texts(e,L,natal,hOf,TX){
   const P=PNAME[L],H=TX.tpl.house[L],h=e.h;
   if(e.kind==='asp'){const t=e.t,a=e.a,n=e.n,an=TX.tpl.asp[a][L];
@@ -113,24 +136,27 @@ function texts(e,L,natal,hOf,TX){
     const title=L==='es'?`${P[t]} entra en tu casa ${ROM[hh]}`:`${P[t]} enters your house ${ROM[hh]}`;
     let txt=(L==='es'?`${P[t]} empieza a recorrer tu casa ${ROM[hh]}: ${H[hh]}. `:`${P[t]} begins moving through your house ${ROM[hh]}: ${H[hh]}. `)+(L==='es'?es:en)[t];
     if(e.r)txt+=L==='es'?' Entra en retrógrado, así que es un regreso a temas que ya habías tocado.':' It enters retrograde, so it is a return to themes you already touched.';
+    txt+=' '+tipOther(e,hh,L);
     return [title,txt,'',[GLYPH[t],'→',ROM[hh]]]}
   if(e.kind==='station'){const R=e.dir==='R';
     const title=L==='es'?`Marte ${R?'se pone retrógrado':'retoma su marcha directa'}`:`Mars ${R?'stations retrograde':'stations direct'}`;
     let txt=(L==='es'?`Marte se detiene en tu casa ${ROM[h]} (${H[h]}). `:`Mars stands still in your house ${ROM[h]} (${H[h]}). `)+(R?(L==='es'?'Empieza una etapa de revisión en esos temas: conviene repasar, corregir y bajar el ritmo.':'A review period begins in those areas: revisit, correct and slow down.'):(L==='es'?'Lo que estaba en pausa en esos temas vuelve a avanzar, ahora con lo aprendido en el repaso.':'What was paused in those areas starts moving again, now with the lessons of the review.'));
     const np=near(e.lon,natal,3); if(np.length){const parts=np.map(([n,a])=>L==='es'?`${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal`:`${a==='conj'?'on':'opposite'} your natal ${P[n]}`);
       txt+=L==='es'?` Se detiene ${parts.join(' y ')}, así que ${parts.length>1?'esos puntos se activan':'ese punto se activa'} con fuerza.`:` It stations ${parts.join(' and ')}, so ${parts.length>1?'those points are':'that point is'} strongly activated.`}
+    txt+=' '+tipOther(e,h,L);
     return [title,txt,'',['♂',R?'R':'D']]}
   if(e.kind==='ingress'){const s=e.sign,sg=SIGNS[L][s];const first=s===5&&e.date<'2027-01-01';
     const verb=(first||s===6)?(L==='es'?'entra en':'enters'):(L==='es'?'regresa a':'returns to');
     const T={es:{4:'Con el retro, Marte vuelve a Leo: regresa el impulso de brillar, crear y expresarte, ahora para revisar lo que dejaste pendiente.',5:first?'Marte entra en Virgo: la fuerza se vuelve oficio. Pide orden, método, cuidado del cuerpo y ganas de hacer las cosas bien.':'Marte vuelve a Virgo para terminar lo que empezó en noviembre: ahora con dirección clara, ordena y concreta.',6:'Marte sale de Virgo y entra en Libra: termina el ciclo de trabajo y salud y la energía se mueve hacia los vínculos y los acuerdos.'},
       en:{4:'With the retrograde, Mars goes back to Leo: the urge to shine, create and express yourself returns, now to review what was left pending.',5:first?'Mars enters Virgo: strength becomes craft. It asks for order, method, care for the body and the will to do things well.':'Mars returns to Virgo to finish what began in November: now with clear direction, organize and deliver.',6:'Mars leaves Virgo and enters Libra: the cycle of work and health ends and energy moves toward relationships and agreements.'}};
-    return [L==='es'?`Marte ${verb} ${sg}`:`Mars ${verb} ${sg}`,T[L][s]+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`),'',['♂','→',SG[s]]]}
+    return [L==='es'?`Marte ${verb} ${sg}`:`Mars ${verb} ${sg}`,T[L][s]+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+tipOther(e,h,L),'',['♂','→',SG[s]]]}
   if(e.kind==='luna'){const nw=e.ph==='new',sg=SIGNS[L][Math.floor(e.lon/30)%12];
     const et={es:{annular:'anular',total:'total',partial:'parcial',penumbral:'penumbral'},en:{annular:'annular',total:'total',partial:'partial',penumbral:'penumbral'}}[L][e.etype]||'';
     let title=e.ecl?(L==='es'?`Eclipse ${e.ecl==='sol'?'solar':'lunar'} ${et} en ${sg}`:`${e.ecl==='sol'?'Solar':'Lunar'} eclipse (${et}) in ${sg}`):(L==='es'?`Luna ${nw?'nueva':'llena'} en ${sg}`:`${nw?'New':'Full'} Moon in ${sg}`);
     let txt=L==='es'?`Cae en tu casa ${ROM[h]}, la de ${H[h]}. `:`It falls in your house ${ROM[h]}, the house of ${H[h]}. `;
     txt+=e.ecl?(L==='es'?'Los eclipses abren y cierran capítulos con rapidez: '+(nw?'lo que empieza ahora en estos temas tiene más fuerza de lo normal.':'algo en estos temas llega a su punto final o se revela.'):'Eclipses open and close chapters quickly: '+(nw?'what starts now in these areas carries extra force.':'something in these areas reaches its end or comes to light.')):(L==='es'?(nw?'Buen momento para sembrar intenciones en estos temas.':'Se ilumina y culmina lo que venías trabajando en estos temas.'):(nw?'A good moment to set intentions in these areas.':'What you have been working on in these areas comes to light and culminates.'));
     near(e.lon,natal,e.ecl?4:3).forEach(([n,a])=>{txt+=L==='es'?` Cae ${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal, así que activa ${TX.tpl.na[L][n]}.`:` It falls ${a==='conj'?'on':'opposite'} your natal ${P[n]}, activating ${TX.tpl.na[L][n]}.`});
+    txt+=' '+tipOther(e,h,L);
     return [title,txt,'',[nw?'●':'○']]}
 }
 function near(lon,natal,orb){const o=[];for(const n in natal){const d=Math.abs(norm(lon-natal[n].lon));if(d<=orb)o.push([n,'conj']);else if(Math.abs(d-180)<=orb)o.push([n,'opp'])}return o}
@@ -201,6 +227,6 @@ function seasons(birthISO,ST){
   life.forEach(w=>{ if(!w.r)return; let s=cd(w.a,cur.a)+cd(w.rd,cur.rd)+Math.abs(w.rl-cur.rl)*2+cd(w.dd,cur.dd)+cd(w.e,cur.e); s+=w.leo?0:60; if(s<bs){bs=s;best=w} });
   return {life,best};
 }
-const api={summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
+const api={addPassDates,tipOther,summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
 if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -24,7 +24,7 @@ const T={
   tab1:'Reloj',tab2:'Temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
   sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
-  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
+  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupL:'Cupón de acceso',cupHint:'Por ahora, el reloj se abre solo con un cupón de Karbonarts.',cupNeed:'Escribe tu cupón de acceso para generar tu reloj.',cupOn:'✓ Cupón activo',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
@@ -35,7 +35,7 @@ const T={
   tab1:'Clock',tab2:'Seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
   sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'See my clock',sumBtn:'✦ See your season summary',
-  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
+  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupL:'Access coupon',cupHint:'For now, the clock opens only with a Karbonarts coupon.',cupNeed:'Enter your access coupon to generate your clock.',cupOn:'✓ Coupon active',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -51,7 +51,7 @@ function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
   box.innerHTML=list.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');
   box.classList.toggle('on',list.length>0)}
 function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
-function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOk)}</p>`:cupBox();$('hTime').textContent=t.hTime;
+function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOn)}</p>`:`<label class="fld"><span>${esc(t.cupL)}</span><input type="text" id="iCup" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MARTE-XXXXX"><em class="hint">${esc(t.cupHint)}</em></label>`;$('hTime').textContent=t.hTime;
   $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
@@ -127,7 +127,7 @@ function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').tex
 function payHref(){const D=window.KD;const r=D.city;
   const msg=(L==='es'?`Hola JC, quiero mi reloj completo de Marte en Virgo ($500). Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I want my full Mars in Virgo clock ($500). My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
   return PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
-function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(payHref())}" target="_blank" rel="noopener">${esc(t.payB)}</a><small class="pnote">${esc(PAY?t.payNote:t.payNoteWa)}</small>${cupBox()}`}
+function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p>${cupBox()}`}
 function cupBox(){const t=T[L];return `<div class="cup"><button type="button" class="cupT">${esc(t.cupB)}</button><div class="cupF" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(t.cupPh)}"><button type="button" class="cupGo">${esc(t.cupGo)}</button></div><p class="cupMsg" aria-live="polite"></p></div>`}
 function tryCup(code){const c=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return false;if(!CUP.includes(cyrb('kb:'+c)))return false;
   UNL=true;try{localStorage.setItem('kb-cupon','1')}catch(e){}return true}
@@ -142,6 +142,7 @@ function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
 function renderPay(){const box=$('paywall');if(!window.KD||!box)return;box.innerHTML=payBox()}
 window.KrenderPay=renderPay;
 function start(inp){
+  window.KPERSON=[inp.date,inp.noTime?'':inp.time,inp.city].join('|');
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
   updWho();renderCta();boot(D);window.scrollTo(0,0);
@@ -151,6 +152,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
   if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
   if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
+  if(!UNL){if(!tryCup(($('iCup')||{}).value||'')){$('err').textContent=($('iCup')&&$('iCup').value.trim())?t.cupBad:t.cupNeed;return}texts()}
   $('err').textContent='';
   try{sessionStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
   if(window.KD){location.reload();return}
@@ -162,6 +164,6 @@ let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
   $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
-  if(!edit)start(saved);
+  if(!edit&&UNL)start(saved);
 }
 })();

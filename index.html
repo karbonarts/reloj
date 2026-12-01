@@ -299,6 +299,15 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 .barrow .btoday{display:inline-flex;align-items:center;justify-content:center;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;flex:none;margin:5px auto 0;font-family:"Space Grotesk",sans-serif;font-size:.7rem;line-height:1.2;white-space:nowrap;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px}
 .barrow .btoday[hidden]{display:none}
 
+.jnote{font-size:.86rem;color:var(--natal);opacity:.85;margin:.2em 0 .8em}
+.jr{margin-top:8px}
+.jr label{display:block;font-family:"Space Grotesk",sans-serif;font-size:.72rem;color:var(--gold);margin-bottom:4px}
+.jr ul{list-style:none;margin:0 0 6px;padding:0}
+.jr li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:.9rem;line-height:1.45;padding:6px 10px;margin-bottom:4px;border-left:2px solid var(--gold);background:rgba(201,164,92,.07);border-radius:0 8px 8px 0;white-space:pre-wrap}
+.jdel{flex:none;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer;line-height:1;padding:0 2px}
+.jr textarea{width:100%;box-sizing:border-box;resize:vertical;font-family:"Lora",serif;font-size:16px;color:var(--ink);background:rgba(7,16,13,.6);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+.jr textarea::placeholder{color:rgba(232,226,210,.38);font-size:.85rem}
+
 </style>
 </head>
 <body>
@@ -537,7 +546,7 @@ function todayUI(i){const TI=dayIndex(KTODAY);const tr=document.getElementById('
   if(TI>=0&&!m){m=document.createElement('div');m.className='todaym';m.innerHTML='<i></i><span></span>';tr.appendChild(m)}
   if(m){m.style.left=(TI/(days.length-1)*100)+'%';m.querySelector('span').textContent=L=='es'?'hoy':'today'}
   const b=document.getElementById('bToday');b.hidden=!(TI>=0&&i!==TI);b.textContent=L=='es'?'↺ Volver a hoy':'↺ Back to today';b.onclick=()=>go(TI)}
-function tipHTML(s){return esc(s).replace(/((?:Por tanto, |So this |So it is )[\s\S]*?)(?=( Por su movimiento| Como el planeta| Because of its retrograde| Since the planet|$))/,'<span class="tip">$1</span>')}
+function tipHTML(s){return esc(s).replace(/((?:Por tanto, |So (?=[a-z]))[\s\S]*?)(?=( Por su movimiento| Como el planeta| Because of its retrograde| Since the planet|$))/,'<span class="tip">$1</span>')}
 const WN={Sol:1,Luna:1,ASC:1,MC:1,Mercurio:.85,Venus:.85,Marte:.85,'Júpiter':.7,Saturno:.7,Urano:.6,Neptuno:.6,'Plutón':.6,Nodo:.6,'Quirón':.55,Lilith:.55};
 const WA_={conj:1,opp:.95,sq:.9,tri:.75,sext:.6};
 function pila(x){const c=Math.max(0,1-x.o/x.orb);const wt=SLOW.includes(x.k)||x.k=='Marte'?1:.65;return Math.max(1,Math.min(100,Math.round(100*Math.pow(c,.8)*(WN[x.n]||.6)*wt*WA_[x.a])))}
@@ -608,14 +617,25 @@ function renderHist(){const H=D.hist[L];document.getElementById('hEye').textCont
   box.innerHTML=H.cards.map((c,k)=>`<details class="hc" data-k="${k}"${open.includes(String(k))?' open':''}><summary><span class="g">${c.g.split(' ').map(x=>x+VS).join(' ')}</span><b>${esc(c.title)}</b><small>${esc(lb.you)}: ${esc(c.you)}</small></summary>
    <div class="hcbody"><h4>${esc(lb.gen)}</h4><p>${esc(c.gen)}</p><h4>${esc(lb.spec)}</h4><ul>${c.spec.map(s=>`<li><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join('')}</ul><p class="note"><b style="color:var(--natal);font-weight:500">${esc(lb.note)}:</b> ${esc(c.note)}</p></div></details>`).join('')}
 const VMAP={'#historia':'historia','#reloj':'reloj','#resumen':'resumen'};let VIEW=VMAP[location.hash]||'resumen';
-function renderLife(){const F=D.hist[L].life;const row=(r,note)=>`<div class="lrow${r.r?' r':''}"><b>${esc(r.y)}</b><span>${esc(r.a)} to ${esc(r.e)}<small>${F.age} ${r.age}${r.r?' · '+F.retro:''}</small>${note?`<em>${esc(note)}</em>`:''}</span></div>`;
+const JT={es:{q:'¿Recuerdas qué pasó en estas fechas?',ph:'Escribe y pulsa Enter para guardar',note:'✎ Tu diario: anota lo que recuerdes de cada temporada. Se guarda solo en este teléfono o computadora, nadie más lo ve y queda aquí cuando vuelvas.',del:'Borrar',saved:'Guardado'},
+  en:{q:'Do you remember what happened in these dates?',ph:'Type and press Enter to save',note:'✎ Your journal: note what you remember from each season. It is saved only on this phone or computer, nobody else sees it, and it stays here when you come back.',del:'Delete',saved:'Saved'}};
+const JKEY='kb-diario:'+(window.KPERSON||document.title);
+function jLoad(){try{return JSON.parse(localStorage.getItem(JKEY)||'{}')}catch(e){return {}}}
+function jSave(o){try{localStorage.setItem(JKEY,JSON.stringify(o));return true}catch(e){return false}}
+function jEntries(k){const o=jLoad();return (o[k]||[]).map((x,i)=>`<li><span>${esc(x.t)}</span><button type="button" class="jdel" data-k="${esc(k)}" data-i="${i}" aria-label="${JT[L].del}">×</button></li>`).join('')}
+function jrHTML(k){return `<div class="jr" data-k="${esc(k)}"><label>${JT[L].q}</label><ul>${jEntries(k)}</ul><textarea rows="1" placeholder="${JT[L].ph}"></textarea></div>`}
+function jRefresh(k){document.querySelectorAll('.jr').forEach(b=>{if(b.dataset.k===k)b.querySelector('ul').innerHTML=jEntries(k)})}
+document.addEventListener('keydown',ev=>{const ta=ev.target;if(ev.key!=='Enter'||ev.shiftKey||!ta.closest||!ta.closest('.jr'))return;ev.preventDefault();const v=ta.value.trim();if(!v)return;
+  const k=ta.closest('.jr').dataset.k;const o=jLoad();(o[k]=o[k]||[]).push({t:v,d:new Date().toISOString().slice(0,10)});jSave(o);ta.value='';jRefresh(k)});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.jdel');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;const o=jLoad();if(o[k]){o[k].splice(i,1);if(!o[k].length)delete o[k];jSave(o);jRefresh(k)}});
+function renderLife(){const F=D.hist[L].life;const row=(r,note)=>`<div class="lrow${r.r?' r':''}"><b>${esc(r.y)}</b><span>${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}<small>${F.age} ${r.age}${r.r?' · '+F.retro:''}</small>${note?`<em>${esc(note)}</em>`:''}${jrHTML(r.y)}</span></div>`;
   const longs=F.rows.filter(r=>r.r);const keyOf=r=>r.y.slice(0,4);
   document.getElementById('life').innerHTML=`<span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">${esc(F.eye)}</span><h2 class="sec">${esc(F.title)}</h2><p class="lead">${esc(F.lead)}</p>
    <h3 class="sub">${esc(F.qtitle)}</h3><ol>${F.qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
    ${F.match?`<div class="match"><span class="eye ui">${esc(F.match.eye)}</span><h3>${esc(F.match.title)}</h3><p>${esc(F.match.text)}</p>
    <table class="cmp"><thead><tr>${F.match.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${F.match.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>
    <p>${esc(F.match.why)}</p>${F.match.seed?`<h4 class="seedt">${esc(F.match.seed.title)}</h4>${F.match.seed.ps.map(p=>`<p>${esc(p)}</p>`).join('')}`:''}${F.match.second?`<p class="second">${esc(F.match.second)}</p>`:''}</div>`:''}
-   <h3 class="sub">${esc(F.long)}</h3>${longs.map(r=>row(r,F.longnote[keyOf(r)])).join('')}
+   <h3 class="sub">${esc(F.long)}</h3><p class="jnote">${esc(JT[L].note)}</p>${longs.map(r=>row(r,F.longnote[keyOf(r)])).join('')}
    <details class="allrows"><summary>${esc(F.all)}</summary>${F.rows.map(r=>row(r)).join('')}</details>
    <p class="lead" style="margin-top:1em">${esc(F.close)}</p>`}
 function showView(){const v=VIEW;document.getElementById('v-resumen').hidden=v!='resumen';document.getElementById('v-reloj').hidden=v!='reloj';document.getElementById('v-historia').hidden=v!='historia';
@@ -1039,6 +1059,7 @@ function build(natal,cusps,ST,TX){
   const bym={}; out.forEach(o=>(bym[o.date.slice(0,7)]=bym[o.date.slice(0,7)]||[]).push(o));
   Object.values(bym).forEach(l=>{const seen=new Set();let n=0;l.slice().sort((x,y)=>y.sc-x.sc).forEach(o=>{if(n>=5)return;const key=[o.kind,o.t,o.n,o.a].join('|');if(o.kind==='asp'&&seen.has(key))return;seen.add(key);o.top=true;n++})});
   const months={}; Object.keys(bym).forEach(m=>{months[m]={es:monthSummary(m,bym[m],days,hOf,'es',TX),en:monthSummary(m,bym[m],days,hOf,'en',TX)}});
+  addPassDates(raw,out);
   return {days,events:out,months,cusps,natal};
 }
 
@@ -1077,6 +1098,28 @@ function interp(t,n,a,hn,L){const h=n==='ASC'?1:n==='MC'?10:hn;const pre=L==='es
   let s=`${pre}${FRAME[L][a]} ${ACT[L][h]}, ${MODE[L][t]||''}.`.replace(', .','.');
   if((a==='sq'||a==='opp')&&HARD[L][t])s+=' '+HARD[L][t];return s}
 
+
+// Consejo "por tanto" para lunaciones, eclipses, estaciones, cambios de signo y de casa
+
+// En los aspectos que se repiten por el retrógrado, nombrar la fecha de cada paso
+function addPassDates(raw,evs){const g={};raw.filter(e=>e.kind==='asp'&&e.npass>1).forEach(e=>{const k=e.t+'|'+e.n+'|'+e.a;(g[k]=g[k]||[]).push(e.date)});
+  const fmt=(ds,L)=>{const d=+ds.slice(8),m=MES[L][+ds.slice(5,7)-1],y=ds.slice(0,4);return L==='es'?`el ${d} de ${m} de ${y}`:`${m[0].toUpperCase()+m.slice(1)} ${d}, ${y}`};
+  const jn=(a,L)=>a.length>1?a.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+a[a.length-1]:a[0];
+  evs.forEach(e=>{if(e.kind!=='asp'||!(e.npass>1))return;const ds=[...new Set(g[e.t+'|'+e.n+'|'+e.a]||[])].sort();if(ds.length<2)return;
+    e.es.text=e.es.text.replace('veces; este paso es',`veces: ${jn(ds.map(d=>fmt(d,'es')),'es')}; este paso es`);
+    e.en.text=e.en.text.replace('times; this pass is',`times: ${jn(ds.map(d=>fmt(d,'en')),'en')}; this pass is`)});
+  return evs}
+function tipOther(e,h,L){const A=ACT[L][h];const es=L==='es';
+  if(e.kind==='house')return (es?'Por tanto, es momento de ':'So it is time to ')+A+(MODE[L][e.t]?', '+MODE[L][e.t]:'')+'.';
+  if(e.kind==='station')return e.dir==='R'?(es?`Por tanto, baja el ritmo y revisa tus planes antes de ${A}.`:`So slow down and review your plans before you ${A}.`):(es?`Por tanto, retoma con decisión lo que pausaste: es momento de ${A}.`:`So pick up what you paused with decision: it is time to ${A}.`);
+  if(e.kind==='ingress'){const s=e.sign;
+    if(s===4)return es?`Por tanto, vuelve sobre lo que dejaste a medias y date permiso de ${A}.`:`So go back to what you left half-done and give yourself permission to ${A}.`;
+    if(s===6)return es?`Por tanto, cierra lo que empezaste y prepárate para ${A}.`:`So close what you started and get ready to ${A}.`;
+    return es?`Por tanto, es momento de ${A}, con método y constancia.`:`So it is time to ${A}, with method and consistency.`}
+  if(e.kind==='luna'){const nw=e.ph==='new';
+    if(e.ecl)return nw?(es?`Por tanto, abre la puerta a algo nuevo: es momento de ${A}.`:`So open the door to something new: it is time to ${A}.`):(es?`Por tanto, deja ir lo que ya se terminó y haz espacio para ${A}.`:`So let go of what has ended and make room to ${A}.`);
+    return nw?(es?`Por tanto, escribe una intención concreta: ${A}.`:`So write down a concrete intention: ${A}.`):(es?`Por tanto, reconoce lo que ya cosechaste y date permiso de ${A}.`:`So acknowledge what you have harvested and give yourself permission to ${A}.`)}
+  return ''}
 function texts(e,L,natal,hOf,TX){
   const P=PNAME[L],H=TX.tpl.house[L],h=e.h;
   if(e.kind==='asp'){const t=e.t,a=e.a,n=e.n,an=TX.tpl.asp[a][L];
@@ -1097,24 +1140,27 @@ function texts(e,L,natal,hOf,TX){
     const title=L==='es'?`${P[t]} entra en tu casa ${ROM[hh]}`:`${P[t]} enters your house ${ROM[hh]}`;
     let txt=(L==='es'?`${P[t]} empieza a recorrer tu casa ${ROM[hh]}: ${H[hh]}. `:`${P[t]} begins moving through your house ${ROM[hh]}: ${H[hh]}. `)+(L==='es'?es:en)[t];
     if(e.r)txt+=L==='es'?' Entra en retrógrado, así que es un regreso a temas que ya habías tocado.':' It enters retrograde, so it is a return to themes you already touched.';
+    txt+=' '+tipOther(e,hh,L);
     return [title,txt,'',[GLYPH[t],'→',ROM[hh]]]}
   if(e.kind==='station'){const R=e.dir==='R';
     const title=L==='es'?`Marte ${R?'se pone retrógrado':'retoma su marcha directa'}`:`Mars ${R?'stations retrograde':'stations direct'}`;
     let txt=(L==='es'?`Marte se detiene en tu casa ${ROM[h]} (${H[h]}). `:`Mars stands still in your house ${ROM[h]} (${H[h]}). `)+(R?(L==='es'?'Empieza una etapa de revisión en esos temas: conviene repasar, corregir y bajar el ritmo.':'A review period begins in those areas: revisit, correct and slow down.'):(L==='es'?'Lo que estaba en pausa en esos temas vuelve a avanzar, ahora con lo aprendido en el repaso.':'What was paused in those areas starts moving again, now with the lessons of the review.'));
     const np=near(e.lon,natal,3); if(np.length){const parts=np.map(([n,a])=>L==='es'?`${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal`:`${a==='conj'?'on':'opposite'} your natal ${P[n]}`);
       txt+=L==='es'?` Se detiene ${parts.join(' y ')}, así que ${parts.length>1?'esos puntos se activan':'ese punto se activa'} con fuerza.`:` It stations ${parts.join(' and ')}, so ${parts.length>1?'those points are':'that point is'} strongly activated.`}
+    txt+=' '+tipOther(e,h,L);
     return [title,txt,'',['♂',R?'R':'D']]}
   if(e.kind==='ingress'){const s=e.sign,sg=SIGNS[L][s];const first=s===5&&e.date<'2027-01-01';
     const verb=(first||s===6)?(L==='es'?'entra en':'enters'):(L==='es'?'regresa a':'returns to');
     const T={es:{4:'Con el retro, Marte vuelve a Leo: regresa el impulso de brillar, crear y expresarte, ahora para revisar lo que dejaste pendiente.',5:first?'Marte entra en Virgo: la fuerza se vuelve oficio. Pide orden, método, cuidado del cuerpo y ganas de hacer las cosas bien.':'Marte vuelve a Virgo para terminar lo que empezó en noviembre: ahora con dirección clara, ordena y concreta.',6:'Marte sale de Virgo y entra en Libra: termina el ciclo de trabajo y salud y la energía se mueve hacia los vínculos y los acuerdos.'},
       en:{4:'With the retrograde, Mars goes back to Leo: the urge to shine, create and express yourself returns, now to review what was left pending.',5:first?'Mars enters Virgo: strength becomes craft. It asks for order, method, care for the body and the will to do things well.':'Mars returns to Virgo to finish what began in November: now with clear direction, organize and deliver.',6:'Mars leaves Virgo and enters Libra: the cycle of work and health ends and energy moves toward relationships and agreements.'}};
-    return [L==='es'?`Marte ${verb} ${sg}`:`Mars ${verb} ${sg}`,T[L][s]+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`),'',['♂','→',SG[s]]]}
+    return [L==='es'?`Marte ${verb} ${sg}`:`Mars ${verb} ${sg}`,T[L][s]+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+tipOther(e,h,L),'',['♂','→',SG[s]]]}
   if(e.kind==='luna'){const nw=e.ph==='new',sg=SIGNS[L][Math.floor(e.lon/30)%12];
     const et={es:{annular:'anular',total:'total',partial:'parcial',penumbral:'penumbral'},en:{annular:'annular',total:'total',partial:'partial',penumbral:'penumbral'}}[L][e.etype]||'';
     let title=e.ecl?(L==='es'?`Eclipse ${e.ecl==='sol'?'solar':'lunar'} ${et} en ${sg}`:`${e.ecl==='sol'?'Solar':'Lunar'} eclipse (${et}) in ${sg}`):(L==='es'?`Luna ${nw?'nueva':'llena'} en ${sg}`:`${nw?'New':'Full'} Moon in ${sg}`);
     let txt=L==='es'?`Cae en tu casa ${ROM[h]}, la de ${H[h]}. `:`It falls in your house ${ROM[h]}, the house of ${H[h]}. `;
     txt+=e.ecl?(L==='es'?'Los eclipses abren y cierran capítulos con rapidez: '+(nw?'lo que empieza ahora en estos temas tiene más fuerza de lo normal.':'algo en estos temas llega a su punto final o se revela.'):'Eclipses open and close chapters quickly: '+(nw?'what starts now in these areas carries extra force.':'something in these areas reaches its end or comes to light.')):(L==='es'?(nw?'Buen momento para sembrar intenciones en estos temas.':'Se ilumina y culmina lo que venías trabajando en estos temas.'):(nw?'A good moment to set intentions in these areas.':'What you have been working on in these areas comes to light and culminates.'));
     near(e.lon,natal,e.ecl?4:3).forEach(([n,a])=>{txt+=L==='es'?` Cae ${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal, así que activa ${TX.tpl.na[L][n]}.`:` It falls ${a==='conj'?'on':'opposite'} your natal ${P[n]}, activating ${TX.tpl.na[L][n]}.`});
+    txt+=' '+tipOther(e,h,L);
     return [title,txt,'',[nw?'●':'○']]}
 }
 function near(lon,natal,orb){const o=[];for(const n in natal){const d=Math.abs(norm(lon-natal[n].lon));if(d<=orb)o.push([n,'conj']);else if(Math.abs(d-180)<=orb)o.push([n,'opp'])}return o}
@@ -1185,7 +1231,7 @@ function seasons(birthISO,ST){
   life.forEach(w=>{ if(!w.r)return; let s=cd(w.a,cur.a)+cd(w.rd,cur.rd)+Math.abs(w.rl-cur.rl)*2+cd(w.dd,cur.dd)+cd(w.e,cur.e); s+=w.leo?0:60; if(s<bs){bs=s;best=w} });
   return {life,best};
 }
-const api={summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
+const api={addPassDates,tipOther,summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
 if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -1216,7 +1262,7 @@ const T={
   tab1:'Reloj',tab2:'Temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
   sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
-  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
+  payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupL:'Cupón de acceso',cupHint:'Por ahora, el reloj se abre solo con un cupón de Karbonarts.',cupNeed:'Escribe tu cupón de acceso para generar tu reloj.',cupOn:'✓ Cupón activo',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
@@ -1227,7 +1273,7 @@ const T={
   tab1:'Clock',tab2:'Seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
   sumEye:'Your season at a glance',sumH:'Mars in Virgo in your chart',sumGo:'See my clock',sumBtn:'✦ See your season summary',
-  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
+  payH:'Want to see your full clock?',payP:'Understand your cycles better by seeing how this transit has touched you in the\u00a0past.',payB:'Subscribe',payNote:'$500 MXN · paid through Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'I have a coupon',cupL:'Access coupon',cupHint:'For now, the clock opens only with a Karbonarts coupon.',cupNeed:'Enter your access coupon to generate your clock.',cupOn:'✓ Coupon active',cupPh:'Enter your coupon',cupGo:'Unlock',cupBad:'That coupon is not valid. Check that it is typed correctly.',cupOk:'Done, your full clock is unlocked.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Placidus houses · tropical zodiac'}};
 // ciudades
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -1243,7 +1289,7 @@ function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
   box.innerHTML=list.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');
   box.classList.toggle('on',list.length>0)}
 function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
-function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOk)}</p>`:cupBox();$('hTime').textContent=t.hTime;
+function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOn)}</p>`:`<label class="fld"><span>${esc(t.cupL)}</span><input type="text" id="iCup" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MARTE-XXXXX"><em class="hint">${esc(t.cupHint)}</em></label>`;$('hTime').textContent=t.hTime;
   $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
@@ -1319,7 +1365,7 @@ function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').tex
 function payHref(){const D=window.KD;const r=D.city;
   const msg=(L==='es'?`Hola JC, quiero mi reloj completo de Marte en Virgo ($500). Mis datos: ${D.inp.date}, ${D.inp.noTime?'hora desconocida':D.inp.time}, ${r[0]}.`:`Hi JC, I want my full Mars in Virgo clock ($500). My details: ${D.inp.date}, ${D.inp.noTime?'time unknown':D.inp.time}, ${r[0]}.`);
   return PAY||`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
-function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p><a href="${esc(payHref())}" target="_blank" rel="noopener">${esc(t.payB)}</a><small class="pnote">${esc(PAY?t.payNote:t.payNoteWa)}</small>${cupBox()}`}
+function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p>${cupBox()}`}
 function cupBox(){const t=T[L];return `<div class="cup"><button type="button" class="cupT">${esc(t.cupB)}</button><div class="cupF" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(t.cupPh)}"><button type="button" class="cupGo">${esc(t.cupGo)}</button></div><p class="cupMsg" aria-live="polite"></p></div>`}
 function tryCup(code){const c=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return false;if(!CUP.includes(cyrb('kb:'+c)))return false;
   UNL=true;try{localStorage.setItem('kb-cupon','1')}catch(e){}return true}
@@ -1334,6 +1380,7 @@ function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
 function renderPay(){const box=$('paywall');if(!window.KD||!box)return;box.innerHTML=payBox()}
 window.KrenderPay=renderPay;
 function start(inp){
+  window.KPERSON=[inp.date,inp.noTime?'':inp.time,inp.city].join('|');
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
   updWho();renderCta();boot(D);window.scrollTo(0,0);
@@ -1343,6 +1390,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
   if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
   if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
+  if(!UNL){if(!tryCup(($('iCup')||{}).value||'')){$('err').textContent=($('iCup')&&$('iCup').value.trim())?t.cupBad:t.cupNeed;return}texts()}
   $('err').textContent='';
   try{sessionStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
   if(window.KD){location.reload();return}
@@ -1354,7 +1402,7 @@ let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
   $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
-  if(!edit)start(saved);
+  if(!edit&&UNL)start(saved);
 }
 })();
 </script>

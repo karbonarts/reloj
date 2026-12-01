@@ -58,7 +58,7 @@ function todayUI(i){const TI=dayIndex(KTODAY);const tr=document.getElementById('
   if(TI>=0&&!m){m=document.createElement('div');m.className='todaym';m.innerHTML='<i></i><span></span>';tr.appendChild(m)}
   if(m){m.style.left=(TI/(days.length-1)*100)+'%';m.querySelector('span').textContent=L=='es'?'hoy':'today'}
   const b=document.getElementById('bToday');b.hidden=!(TI>=0&&i!==TI);b.textContent=L=='es'?'↺ Volver a hoy':'↺ Back to today';b.onclick=()=>go(TI)}
-function tipHTML(s){return esc(s).replace(/((?:Por tanto, |So this |So it is )[\\s\\S]*?)(?=( Por su movimiento| Como el planeta| Because of its retrograde| Since the planet|$))/,'<span class="tip">$1</span>')}
+function tipHTML(s){return esc(s).replace(/((?:Por tanto, |So (?=[a-z]))[\\s\\S]*?)(?=( Por su movimiento| Como el planeta| Because of its retrograde| Since the planet|$))/,'<span class="tip">$1</span>')}
 function update(){const i=+slider.value""", t)
     t = rep("  document.getElementById('date').textContent=dLong(ds);", "  document.getElementById('date').textContent=dLong(ds);todayUI(i);", t)
     # consejos en dorado
@@ -77,4 +77,34 @@ CSS += """
 .btoday{display:inline-block;margin-top:5px;font-family:"Space Grotesk",sans-serif;font-size:.7rem;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px;cursor:pointer}
 .barrow .btoday{display:inline-flex;align-items:center;justify-content:center;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;flex:none;margin:5px auto 0;font-family:"Space Grotesk",sans-serif;font-size:.7rem;line-height:1.2;white-space:nowrap;background:transparent;border:1px solid var(--natal);color:var(--natal);padding:4px 11px;border-radius:999px}
 .barrow .btoday[hidden]{display:none}
+"""
+
+def diary(t, rep):
+    # diario personal en cada temporada pasada (se guarda solo en el navegador)
+    t = rep("${note?`<em>${esc(note)}</em>`:''}</span></div>`;", "${note?`<em>${esc(note)}</em>`:''}${jrHTML(r.y)}</span></div>`;", t)
+    t = rep("${esc(r.a)} to ${esc(r.e)}", "${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}", t)
+    t = rep("   <h3 class=\"sub\">${esc(F.long)}</h3>", "   <h3 class=\"sub\">${esc(F.long)}</h3><p class=\"jnote\">${esc(JT[L].note)}</p>", t)
+    t = rep("function renderLife(){", """const JT={es:{q:'¿Recuerdas qué pasó en estas fechas?',ph:'Escribe y pulsa Enter para guardar',note:'✎ Tu diario: anota lo que recuerdes de cada temporada. Se guarda solo en este teléfono o computadora, nadie más lo ve y queda aquí cuando vuelvas.',del:'Borrar',saved:'Guardado'},
+  en:{q:'Do you remember what happened in these dates?',ph:'Type and press Enter to save',note:'✎ Your journal: note what you remember from each season. It is saved only on this phone or computer, nobody else sees it, and it stays here when you come back.',del:'Delete',saved:'Saved'}};
+const JKEY='kb-diario:'+(window.KPERSON||document.title);
+function jLoad(){try{return JSON.parse(localStorage.getItem(JKEY)||'{}')}catch(e){return {}}}
+function jSave(o){try{localStorage.setItem(JKEY,JSON.stringify(o));return true}catch(e){return false}}
+function jEntries(k){const o=jLoad();return (o[k]||[]).map((x,i)=>`<li><span>${esc(x.t)}</span><button type="button" class="jdel" data-k="${esc(k)}" data-i="${i}" aria-label="${JT[L].del}">×</button></li>`).join('')}
+function jrHTML(k){return `<div class="jr" data-k="${esc(k)}"><label>${JT[L].q}</label><ul>${jEntries(k)}</ul><textarea rows="1" placeholder="${JT[L].ph}"></textarea></div>`}
+function jRefresh(k){document.querySelectorAll('.jr').forEach(b=>{if(b.dataset.k===k)b.querySelector('ul').innerHTML=jEntries(k)})}
+document.addEventListener('keydown',ev=>{const ta=ev.target;if(ev.key!=='Enter'||ev.shiftKey||!ta.closest||!ta.closest('.jr'))return;ev.preventDefault();const v=ta.value.trim();if(!v)return;
+  const k=ta.closest('.jr').dataset.k;const o=jLoad();(o[k]=o[k]||[]).push({t:v,d:new Date().toISOString().slice(0,10)});jSave(o);ta.value='';jRefresh(k)});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.jdel');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;const o=jLoad();if(o[k]){o[k].splice(i,1);if(!o[k].length)delete o[k];jSave(o);jRefresh(k)}});
+function renderLife(){""", t)
+    return t
+
+CSS += """
+.jnote{font-size:.86rem;color:var(--natal);opacity:.85;margin:.2em 0 .8em}
+.jr{margin-top:8px}
+.jr label{display:block;font-family:"Space Grotesk",sans-serif;font-size:.72rem;color:var(--gold);margin-bottom:4px}
+.jr ul{list-style:none;margin:0 0 6px;padding:0}
+.jr li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:.9rem;line-height:1.45;padding:6px 10px;margin-bottom:4px;border-left:2px solid var(--gold);background:rgba(201,164,92,.07);border-radius:0 8px 8px 0;white-space:pre-wrap}
+.jdel{flex:none;background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer;line-height:1;padding:0 2px}
+.jr textarea{width:100%;box-sizing:border-box;resize:vertical;font-family:"Lora",serif;font-size:16px;color:var(--ink);background:rgba(7,16,13,.6);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+.jr textarea::placeholder{color:rgba(232,226,210,.38);font-size:.85rem}
 """
