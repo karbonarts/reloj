@@ -617,25 +617,14 @@ function renderHist(){const H=D.hist[L];document.getElementById('hEye').textCont
   box.innerHTML=H.cards.map((c,k)=>`<details class="hc" data-k="${k}"${open.includes(String(k))?' open':''}><summary><span class="g">${c.g.split(' ').map(x=>x+VS).join(' ')}</span><b>${esc(c.title)}</b><small>${esc(lb.you)}: ${esc(c.you)}</small></summary>
    <div class="hcbody"><h4>${esc(lb.gen)}</h4><p>${esc(c.gen)}</p><h4>${esc(lb.spec)}</h4><ul>${c.spec.map(s=>`<li><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join('')}</ul><p class="note"><b style="color:var(--natal);font-weight:500">${esc(lb.note)}:</b> ${esc(c.note)}</p></div></details>`).join('')}
 const VMAP={'#historia':'historia','#reloj':'reloj','#resumen':'resumen'};let VIEW=VMAP[location.hash]||'resumen';
-const JT={es:{q:'¿Recuerdas qué pasó en estas fechas?',ph:'Escribe y pulsa Enter para guardar',note:'✎ Tu diario: anota lo que recuerdes de cada temporada. Se guarda solo en este teléfono o computadora, nadie más lo ve y queda aquí cuando vuelvas.',del:'Borrar',saved:'Guardado'},
-  en:{q:'Do you remember what happened in these dates?',ph:'Type and press Enter to save',note:'✎ Your journal: note what you remember from each season. It is saved only on this phone or computer, nobody else sees it, and it stays here when you come back.',del:'Delete',saved:'Saved'}};
-const JKEY='kb-diario:'+(window.KPERSON||document.title);
-function jLoad(){try{return JSON.parse(localStorage.getItem(JKEY)||'{}')}catch(e){return {}}}
-function jSave(o){try{localStorage.setItem(JKEY,JSON.stringify(o));return true}catch(e){return false}}
-function jEntries(k){const o=jLoad();return (o[k]||[]).map((x,i)=>`<li><span>${esc(x.t)}</span><button type="button" class="jdel" data-k="${esc(k)}" data-i="${i}" aria-label="${JT[L].del}">×</button></li>`).join('')}
-function jrHTML(k){return `<div class="jr" data-k="${esc(k)}"><label>${JT[L].q}</label><ul>${jEntries(k)}</ul><textarea rows="1" placeholder="${JT[L].ph}"></textarea></div>`}
-function jRefresh(k){document.querySelectorAll('.jr').forEach(b=>{if(b.dataset.k===k)b.querySelector('ul').innerHTML=jEntries(k)})}
-document.addEventListener('keydown',ev=>{const ta=ev.target;if(ev.key!=='Enter'||ev.shiftKey||!ta.closest||!ta.closest('.jr'))return;ev.preventDefault();const v=ta.value.trim();if(!v)return;
-  const k=ta.closest('.jr').dataset.k;const o=jLoad();(o[k]=o[k]||[]).push({t:v,d:new Date().toISOString().slice(0,10)});jSave(o);ta.value='';jRefresh(k)});
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.jdel');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;const o=jLoad();if(o[k]){o[k].splice(i,1);if(!o[k].length)delete o[k];jSave(o);jRefresh(k)}});
-function renderLife(){const F=D.hist[L].life;const row=(r,note)=>`<div class="lrow${r.r?' r':''}"><b>${esc(r.y)}</b><span>${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}<small>${F.age} ${r.age}${r.r?' · '+F.retro:''}</small>${note?`<em>${esc(note)}</em>`:''}${jrHTML(r.y)}</span></div>`;
+function renderLife(){const F=D.hist[L].life;const row=(r,note)=>`<div class="lrow${r.r?' r':''}"><b>${esc(r.y)}</b><span>${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}<small>${F.age} ${r.age}${r.r?' · '+F.retro:''}</small>${note?`<em>${esc(note)}</em>`:''}</span></div>`;
   const longs=F.rows.filter(r=>r.r);const keyOf=r=>r.y.slice(0,4);
   document.getElementById('life').innerHTML=`<span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">${esc(F.eye)}</span><h2 class="sec">${esc(F.title)}</h2><p class="lead">${esc(F.lead)}</p>
    <h3 class="sub">${esc(F.qtitle)}</h3><ol>${F.qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
    ${F.match?`<div class="match"><span class="eye ui">${esc(F.match.eye)}</span><h3>${esc(F.match.title)}</h3><p>${esc(F.match.text)}</p>
    <table class="cmp"><thead><tr>${F.match.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${F.match.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>
    <p>${esc(F.match.why)}</p>${F.match.seed?`<h4 class="seedt">${esc(F.match.seed.title)}</h4>${F.match.seed.ps.map(p=>`<p>${esc(p)}</p>`).join('')}`:''}${F.match.second?`<p class="second">${esc(F.match.second)}</p>`:''}</div>`:''}
-   <h3 class="sub">${esc(F.long)}</h3><p class="jnote">${esc(JT[L].note)}</p>${longs.map(r=>row(r,F.longnote[keyOf(r)])).join('')}
+   <h3 class="sub">${esc(F.long)}</h3>${longs.map(r=>row(r,F.longnote[keyOf(r)])).join('')}
    <details class="allrows"><summary>${esc(F.all)}</summary>${F.rows.map(r=>row(r)).join('')}</details>
    <p class="lead" style="margin-top:1em">${esc(F.close)}</p>`}
 function showView(){const v=VIEW;document.getElementById('v-resumen').hidden=v!='resumen';document.getElementById('v-reloj').hidden=v!='reloj';document.getElementById('v-historia').hidden=v!='historia';

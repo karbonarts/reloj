@@ -79,10 +79,13 @@ CSS += """
 .barrow .btoday[hidden]{display:none}
 """
 
+def fix_to(t, rep):
+    return rep("${esc(r.a)} to ${esc(r.e)}", "${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}", t)
+
 def diary(t, rep):
     # diario personal en cada temporada pasada (se guarda solo en el navegador)
     t = rep("${note?`<em>${esc(note)}</em>`:''}</span></div>`;", "${note?`<em>${esc(note)}</em>`:''}${jrHTML(r.y)}</span></div>`;", t)
-    t = rep("${esc(r.a)} to ${esc(r.e)}", "${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}", t)
+    t = fix_to(t, rep)
     t = rep("   <h3 class=\"sub\">${esc(F.long)}</h3>", "   <h3 class=\"sub\">${esc(F.long)}</h3><p class=\"jnote\">${esc(JT[L].note)}</p>", t)
     t = rep("function renderLife(){", """const JT={es:{q:'¿Recuerdas qué pasó en estas fechas?',ph:'Escribe y pulsa Enter para guardar',note:'✎ Tu diario: anota lo que recuerdes de cada temporada. Se guarda solo en este teléfono o computadora, nadie más lo ve y queda aquí cuando vuelvas.',del:'Borrar',saved:'Guardado'},
   en:{q:'Do you remember what happened in these dates?',ph:'Type and press Enter to save',note:'✎ Your journal: note what you remember from each season. It is saved only on this phone or computer, nobody else sees it, and it stays here when you come back.',del:'Delete',saved:'Saved'}};
