@@ -130,7 +130,7 @@ function payHref(){const D=window.KD;const r=D.city;
 function payBox(){const t=T[L];return `<h2>${esc(t.payH)}</h2><p>${esc(t.payP)}</p>${cupBox()}`}
 function cupBox(){const t=T[L];return `<div class="cup"><button type="button" class="cupT">${esc(t.cupB)}</button><div class="cupF" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(t.cupPh)}"><button type="button" class="cupGo">${esc(t.cupGo)}</button></div><p class="cupMsg" aria-live="polite"></p></div>`}
 function tryCup(code){const c=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return false;if(!CUP.includes(cyrb('kb:'+c)))return false;
-  UNL=true;try{localStorage.setItem('kb-cupon','1')}catch(e){}return true}
+  UNL=true;try{localStorage.setItem('kb-cupon','1');localStorage.setItem('kb-cup-code',String(code).toUpperCase().trim())}catch(e){}return true}
 function afterUnlock(){if(window.KrenderMonths)window.KrenderMonths();if(window.KD)renderCta()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){const f=b.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return}
   const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});

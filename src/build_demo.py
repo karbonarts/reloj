@@ -40,6 +40,7 @@ import sys;sys.path.insert(0,'/home/claude/demo');import shared
 s = shared.three_tabs(s, rep)
 s = shared.today_and_tips(s, rep)
 s = shared.fix_to(s, rep)  # diario por temporada en pausa
+s = shared.diario_server(s, rep)
 s = rep('drawStatic();drawTrack();update();', 'renderSumm();drawStatic();drawTrack();update();', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)
@@ -57,7 +58,7 @@ s = rep("chipHelp:'Cada ficha es un aspecto activo hoy. La barra de color se lle
 s = rep("chipHelp:'Each chip is an aspect active today. The colour bar fills as the aspect approaches perfection. Tap it to read what it means.'",
         "chipHelp:'Each chip is an aspect active today. The battery shows how strongly it moves you: it fills as the aspect approaches perfection and according to how important the point it touches in your chart is. Tap it to read what it means.'", s)
 s = shared.chips_cols(s, rep)
-CSS2 = shared.CSS
+CSS2 = shared.CSS + shared.DIARIO_CSS
 # interpretación también en los aspectos que no llegan a exactos
 s = rep("  if(x.r)t+=' '+T.retro[L];\n", "  if(window.KApp&&KApp.interp)t+=' '+KApp.interp(x.k,x.n,x.a,hn,L);\n  if(x.r)t+=' '+T.retro[L];\n", s)
 # el bloque termina con '}' antes de </script>: lo dejamos como cierre de boot
