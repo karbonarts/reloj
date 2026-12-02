@@ -19,21 +19,24 @@ function angOf(R){const angs=[['ASC',R.cusps[0]],['IC',R.cusps[3]],['DC',R.cusps
   ['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].forEach(k=>{angs.forEach(([a,l])=>{if(sep(R.natal[k].lon,l)<=8)out.push({k,a})})});return out}
 function make(ctx){
   // ctx: birthUtc, lat, lon, srLat, srLon, natal, cusps, tabs
-  const B=ctx.birthUtc, N=ctx.natal, sunN=N.Sol.lon, srC={};
+  const B=ctx.birthUtc, N=ctx.natal, sunN=N.Sol.lon, srC={}, antiC={};
+  function antiOf(year){if(antiC[year])return antiC[year];let lo=sr(year).utc.getTime(),hi=sr(year+1).utc.getTime();
+    for(let i=0;i<40;i++){const m=(lo+hi)/2;if(n360(E.bodyLon('Sol',new Date(m))-sunN)<180)lo=m;else hi=m}return antiC[year]=new Date(hi)}
   function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const r=E.natal(u,ctx.srLat,ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
   function at(ds){
     const now=new Date(ds+'T12:00:00Z');
-    let y=now.getUTCFullYear();let R=sr(y);if(R.utc>now){y--;R=sr(y)}
-    // anticumpleaños: el Sol en oposición a su lugar natal; desde ahí el próximo retorno ya actúa
-    const Rn=sr(y+1);let alo=R.utc.getTime(),ahi=Rn.utc.getTime();
-    for(let i=0;i<40;i++){const m=(alo+ahi)/2;if(n360(E.bodyLon('Sol',new Date(m))-sunN)<180)alo=m;else ahi=m}
-    const anti=new Date(ahi), overlap=now>=anti, w=overlap?(now-anti)/(Rn.utc-anti):0;
+    let y=now.getUTCFullYear();if(sr(y).utc>now)y--;
+    // y = año del último cumpleaños; cada retorno actúa de su anticumpleaños al siguiente anticumpleaños
+    const A=antiOf(y), overlap=now<A;
+    const act=overlap?y-1:y;
+    const R=sr(act), Rn=sr(act+1), start=antiOf(act), end=antiOf(act+1);
+    const w=overlap?(now-Rn.utc)/(end-Rn.utc):0;
     const pack=X=>({utc:X.utc,natal:X.natal,cusps:X.cusps,sunH:X.natal.Sol.h,ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),angular:angOf(X)});
     const age=y-B.getUTCFullYear();
     // profección anual (signos enteros desde el Ascendente natal)
     const ascS=Math.floor(N.ASC.lon/30), pS=(ascS+age)%12, lord=RULER[pS];
     const prof={age,house:age%12+1,sign:pS,lord,lordNat:N[lord],lordSR:R.natal[lord],ascSign:ascS};
-    const srOut=Object.assign(pack(R),{anti,overlap,w,next:pack(Rn)});
+    const srOut=Object.assign(pack(R),{start,end,overlap,w,year:act,next:Object.assign(pack(Rn),{year:act+1,start:end})});
     // progresiones secundarias: un día después del nacimiento por cada año de vida
     const yrs=(now-B)/YEAR, pu=new Date(B.getTime()+yrs*864e5);
     const P=E.natal(pu,ctx.lat,ctx.lon,ctx.tabs).natal;
