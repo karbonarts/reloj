@@ -369,6 +369,15 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 .drow2 input{flex:1;min-width:0;font:16px "Space Grotesk",sans-serif;color:var(--ink);background:rgba(7,16,13,.65);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 .drow2 button{flex:none;background:none;border:1px solid var(--natal);color:var(--natal);font-family:"Space Grotesk",sans-serif;font-size:.8rem;border-radius:999px;padding:8px 14px;cursor:pointer}
 
+.sjx{margin-top:8px}
+.sjx label{display:block;font-family:"Space Grotesk",sans-serif;font-size:.72rem;color:var(--gold);margin-bottom:4px}
+.sj{width:100%;box-sizing:border-box;resize:vertical;font:16px/1.5 "Lora",serif;color:var(--ink);background:rgba(7,16,13,.6);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.sj:focus{outline:none;border-color:var(--natal)}
+.sjst{display:block;font-family:"Space Grotesk",sans-serif;font-size:.72rem;color:var(--muted);min-height:1em;margin-top:2px}
+.sjgo{background:none;border:0;padding:2px 0;color:var(--natal);font-family:"Space Grotesk",sans-serif;font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dsh{font-weight:400;color:var(--natal);font-size:1.15rem;margin:1.6em 0 .8em}
+.dsopen{background:none;border:0;color:var(--natal);font-family:"Space Grotesk",sans-serif;font-size:.82rem;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+
 </style>
 </head>
 <body>
@@ -617,7 +626,7 @@ const DT={es:{eye:'Mi diario',h:'¿Qué te sucedió este día o cómo te gustar�
   create:'Crear mi diario',have:'Ya tengo diario',coupon:'Tu cupón',pass:'Contraseña (mínimo 8 caracteres)',pass2:'Repite la contraseña',
   c1:'Confirmo que tengo 18 años o más. He leído el <a href="'+AVISO+'" target="_blank" rel="noopener">aviso de privacidad</a> y autorizo que mis notas, que pueden contener datos personales sensibles, se guarden en el servidor de Karbonarts para poder consultarlas desde cualquier dispositivo.',
   c2:'Opcional: autorizo que mis notas y mi carta natal se analicen, con apoyo de herramientas de inteligencia artificial, para elaborar predicciones personales más precisas. Puedo retirar esta autorización cuando quiera.',
-  goCreate:'Crear mi diario',goLogin:'Entrar a mi diario',email:'Tu correo (solo para recuperar tu contraseña)',forgotQ:'¿Olvidaste tu contraseña?',forgotH:'Te enviaremos un enlace a tu correo para elegir una contraseña nueva.',forgotGo:'Enviarme el enlace',back:'← Volver',forgotOk:'Si ese cupón tiene un diario con correo, te enviamos un enlace. Revisa también tu carpeta de spam. El enlace sirve durante 1 hora.',emailH:'Correo para recuperar tu contraseña',emailNone:'Todavía no tienes correo de recuperación.',emailSave:'Guardar correo',emailOk:'Correo guardado.',
+  goCreate:'Crear mi diario',goLogin:'Entrar a mi diario',email:'Tu correo (solo para recuperar tu contraseña)',forgotQ:'¿Olvidaste tu contraseña?',forgotH:'Te enviaremos un enlace a tu correo para elegir una contraseña nueva.',forgotGo:'Enviarme el enlace',back:'← Volver',forgotOk:'Si ese cupón tiene un diario con correo, te enviamos un enlace. Revisa también tu carpeta de spam. El enlace sirve durante 1 hora.',emailH:'Correo para recuperar tu contraseña',emailNone:'Todavía no tienes correo de recuperación.',emailSave:'Guardar correo',emailOk:'Correo guardado.',emailNew:'Nuevo correo (solo si quieres cambiarlo)',sq:'¿Recuerdas qué pasó en estas fechas?',sph:'Escribe aquí. Se guarda solo.',sopen:'Abre tu diario para escribir aquí →',sListH:'Mis temporadas pasadas',sOpen:'Ver en Temporadas →',
   e:{coupon:'Ese cupón no es válido.',exists:'Ese cupón ya tiene un diario. Entra con tu contraseña en "Ya tengo diario".',password:'La contraseña debe tener al menos 8 caracteres.',email:'Escribe un correo válido.',match:'Las contraseñas no coinciden.',consent:'Para crear tu diario necesitas marcar la casilla de aceptación.',adult:'Para crear tu diario necesitas marcar la casilla de aceptación.',login:'Cupón o contraseña incorrectos.',too_many:'Demasiados intentos. Espera 15 minutos y vuelve a intentar.',net:'No hay conexión con el servidor. Intenta de nuevo en un momento.'},
   
   listH:'Mi diario',listLead:'Todas tus notas de esta temporada, con el tránsito principal de cada día. Toca una para verla en el reloj.',empty:'Todavía no tienes notas. Ve al Reloj, elige un día y escribe debajo de sus tránsitos.',
@@ -629,7 +638,7 @@ const DT={es:{eye:'Mi diario',h:'¿Qué te sucedió este día o cómo te gustar�
   create:'Create my journal',have:'I already have a journal',coupon:'Your coupon',pass:'Password (at least 8 characters)',pass2:'Repeat the password',
   c1:'I confirm I am 18 or older. I have read the <a href="'+AVISO+'" target="_blank" rel="noopener">privacy notice</a> and I authorize my notes, which may contain sensitive personal data, to be stored on the Karbonarts server so I can see them from any device.',
   c2:'Optional: I authorize my notes and my birth chart to be analysed, with the help of artificial intelligence tools, to produce more precise personal predictions. I can withdraw this whenever I want.',
-  goCreate:'Create my journal',goLogin:'Open my journal',email:'Your email (only to recover your password)',forgotQ:'Forgot your password?',forgotH:'We will send a link to your email so you can choose a new password.',forgotGo:'Send me the link',back:'← Back',forgotOk:'If that coupon has a journal with an email, we sent you a link. Check your spam folder too. The link works for 1 hour.',emailH:'Email to recover your password',emailNone:'You do not have a recovery email yet.',emailSave:'Save email',emailOk:'Email saved.',
+  goCreate:'Create my journal',goLogin:'Open my journal',email:'Your email (only to recover your password)',forgotQ:'Forgot your password?',forgotH:'We will send a link to your email so you can choose a new password.',forgotGo:'Send me the link',back:'← Back',forgotOk:'If that coupon has a journal with an email, we sent you a link. Check your spam folder too. The link works for 1 hour.',emailH:'Email to recover your password',emailNone:'You do not have a recovery email yet.',emailSave:'Save email',emailOk:'Email saved.',emailNew:'New email (only if you want to change it)',sq:'Do you remember what happened in these dates?',sph:'Write here. It saves on its own.',sopen:'Open your journal to write here →',sListH:'My past seasons',sOpen:'See in Seasons →',
   e:{coupon:'That coupon is not valid.',exists:'That coupon already has a journal. Log in with your password under "I already have a journal".',password:'The password must have at least 8 characters.',email:'Enter a valid email.',match:'The passwords do not match.',consent:'To create your journal you need to tick the consent box.',adult:'To create your journal you need to tick the consent box.',login:'Wrong coupon or password.',too_many:'Too many attempts. Wait 15 minutes and try again.',net:'No connection with the server. Try again in a moment.'},
   
   listH:'My journal',listLead:'All your notes from this season, with the main transit of each day. Tap one to see it on the clock.',empty:'You have no notes yet. Go to the Clock, choose a day and write below its transits.',
@@ -637,17 +646,17 @@ const DT={es:{eye:'Mi diario',h:'¿Qué te sucedió este día o cómo te gustar�
   settings:'Journal settings',dl:'Download my journal',ai:'I authorize artificial intelligence analysis for more precise predictions',logout:'Log out on this device',del:'Delete my journal and my account',
   delWarn:'This deletes all your notes forever. Type your password to confirm.',delGo:'Yes, delete everything',cancel:'Cancel',bye:'Your journal and your account were deleted.',fileH:'My journal · Mars in Virgo 2026-2027'}};
 let DTOK=null,DAI=false;try{DTOK=localStorage.getItem('kb-diario-tok');DAI=localStorage.getItem('kb-diario-ai')==='1'}catch(e){}
-let DNOTES=null,DREF=null,DTIMER=null,DPEND=null,DMODE='create',DMSG='',DMSGOK=false,DEMAIL=null;
+let DSEAS={},DSTIM={},DNOTES=null,DREF=null,DTIMER=null,DPEND=null,DMODE='create',DMSG='',DMSGOK=false,DEMAIL=null;
 async function dapi(a,method,body){const h={};if(body)h['Content-Type']='application/json';if(DTOK)h['Authorization']='Bearer '+DTOK;
   let r;try{r=await fetch(DAPI+'?a='+a+(method==='GET'&&body?'':''),{method,headers:h,body:body&&method!=='GET'?JSON.stringify(body):undefined})}catch(e){return {error:'net'}}
   let j={};try{j=await r.json()}catch(e){j={error:'net'}}
   if(r.status===401&&a!=='login'&&a!=='delete_account'){dOut()}
   return j}
 function dSetTok(t,ai){DTOK=t;DAI=!!ai;try{localStorage.setItem('kb-diario-tok',t);localStorage.setItem('kb-diario-ai',ai?'1':'0')}catch(e){}}
-function dOut(){DTOK=null;DNOTES=null;try{localStorage.removeItem('kb-diario-tok')}catch(e){}renderDBox(true);renderDList()}
+function dOut(){DTOK=null;DNOTES=null;DSEAS={};try{localStorage.removeItem('kb-diario-tok')}catch(e){}renderDBox(true);renderDList();if(typeof renderLife==='function')renderLife()}
 async function dLoad(){if(!DTOK)return;const j=await fetch(DAPI+'?a=notes&clock='+DCLOCK,{headers:{'Authorization':'Bearer '+DTOK}}).then(r=>r.status===401?(dOut(),null):r.json()).catch(()=>null);
   const me=await dapi('me','GET');if(me&&me.email!==undefined){DEMAIL=me.email;DAI=!!me.consent_ai}
-  if(!j||!j.notes)return;DNOTES={};j.notes.filter(n=>n.kind==='dia').forEach(n=>DNOTES[n.ref]=n.text);renderDBox(true);renderDList()}
+  if(!j||!j.notes)return;DNOTES={};DSEAS={};j.notes.forEach(n=>{if(n.kind==='dia')DNOTES[n.ref]=n.text;else if(n.kind==='temporada')DSEAS[n.ref]=n.text});renderDBox(true);renderDList();if(typeof renderLife==='function')renderLife()}
 function dCoupon(){try{return localStorage.getItem('kb-cup-code')||''}catch(e){return ''}}
 function authHTML(){const T=DT[L];const c=esc(dCoupon());
   if(DMODE=='forgot')return `<p class="dintro">${T.forgotH}</p><label class="dfld"><span>${T.coupon}</span><input type="text" class="dc" value="${c}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
@@ -692,8 +701,9 @@ function renderDList(){const box=document.getElementById('dlist');if(!box)return
   const items=refs.map(r=>{const i=dayIndex(r);const a=mainAsp(i);const c=a?COL[a.a]:'var(--line)';
     return `<article class="dent" style="--c:${c}" data-i="${i}"><div class="dmeta"><b>${esc(dLong(r))}</b>${a?`<span class="dasp"><span class="g">${GL[a.k]+VS}${AG[a.a]+VS}${GL[a.n]+VS}</span> ${esc(UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]))}</span>`:`<span class="dasp muted">${T.noMain}</span>`}</div><p>${esc(DNOTES[r])}</p><button type="button" class="dopen">${T.open} →</button></article>`}).join('');
   box.innerHTML=`<span class="eye">${T.eye}</span><h2 class="sec">${T.listH}</h2><p class="lead">${T.listLead}</p>${DNOTES?(items||`<p class="dempty">${T.empty}</p>`):'<p class="dempty">…</p>'}
+  ${Object.keys(DSEAS).length?`<h3 class="dsh">${T.sListH}</h3>`+Object.keys(DSEAS).sort().map(r=>`<article class="dent" style="--c:var(--gold)"><div class="dmeta"><b>${esc(r.replace('-','–'))}</b></div><p>${esc(DSEAS[r])}</p><button type="button" class="dsopen">${T.sOpen}</button></article>`).join(''):''}
   <details class="dset"><summary>${T.settings}</summary>
-   <div class="demail"><span class="dfldh">${T.emailH}</span><p class="dem">${DEMAIL?esc(DEMAIL):T.emailNone}</p><div class="drow2"><input type="email" class="dnewem" inputmode="email" autocomplete="email"><button type="button" class="dsetem">${T.emailSave}</button></div><p class="dmsg demmsg"></p></div>
+   <div class="demail"><span class="dfldh">${T.emailH}</span><p class="dem">${DEMAIL?esc(DEMAIL):T.emailNone}</p><div class="drow2"><input type="email" class="dnewem" inputmode="email" autocomplete="email" placeholder="${T.emailNew}"><button type="button" class="dsetem">${T.emailSave}</button></div><p class="dmsg demmsg"></p></div>
    <button type="button" class="ddl">${T.dl}</button>
    <label class="dchk"><input type="checkbox" class="dai" ${DAI?'checked':''}><span>${T.ai}</span></label>
    <button type="button" class="dlo">${T.logout}</button>
@@ -701,7 +711,8 @@ function renderDList(){const box=document.getElementById('dlist');if(!box)return
    <div class="ddelbox" hidden><p>${T.delWarn}</p><input type="password" class="ddp"><div class="drow"><button type="button" class="ddelgo">${T.delGo}</button><button type="button" class="ddelno">${T.cancel}</button></div><p class="dmsg"></p></div>
   </details>`;
   box.querySelectorAll('.dopen').forEach(b=>b.onclick=()=>{const i=+b.closest('.dent').dataset.i;if(i>=0){document.querySelector('#tabs button[data-v=reloj]').click();go(i);setTimeout(()=>document.getElementById('dbox').scrollIntoView({behavior:'smooth',block:'center'}),150)}});
-  box.querySelector('.ddl').onclick=()=>{const lines=[T.fileH,''];refs.forEach(r=>{const a=mainAsp(dayIndex(r));lines.push(dLong(r)+(a?' · '+UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]):''));lines.push(DNOTES[r]);lines.push('')});
+  box.querySelectorAll('.dsopen').forEach(b=>b.onclick=()=>document.querySelector('#tabs button[data-v=historia]').click());
+  box.querySelector('.ddl').onclick=()=>{const lines=[T.fileH,''];refs.forEach(r=>{const a=mainAsp(dayIndex(r));lines.push(dLong(r)+(a?' · '+UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]):''));lines.push(DNOTES[r]);lines.push('')});Object.keys(DSEAS).sort().forEach(r=>{lines.push(T.sListH+' · '+r.replace('-','–'));lines.push(DSEAS[r]);lines.push('')});
     const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const aEl=document.createElement('a');aEl.href=url;aEl.download='mi-diario-marte-en-virgo.txt';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};
   box.querySelector('.dai').onchange=async e=>{const v=e.target.checked;const j=await dapi('consent','POST',{consent_ai:v});if(j.ok){DAI=v;try{localStorage.setItem('kb-diario-ai',v?'1':'0')}catch(_){}}else e.target.checked=!v};
   box.querySelector('.dsetem').onclick=async()=>{const v=box.querySelector('.dnewem').value.trim();const m=box.querySelector('.demmsg');m.className='dmsg demmsg';
@@ -711,6 +722,20 @@ function renderDList(){const box=document.getElementById('dlist');if(!box)return
   box.querySelector('.ddelno').onclick=()=>{box.querySelector('.ddelbox').hidden=true};
   box.querySelector('.ddelgo').onclick=async()=>{const j=await dapi('delete_account','POST',{password:box.querySelector('.ddp').value});const m=box.querySelector('.ddelbox .dmsg');
     if(j.ok){DMSG=T.bye;dOut()}else m.textContent=T.e[j.error]||T.e.net}}
+
+function sRef(y){return String(y).replace(/[^0-9A-Za-z]+/g,'-').replace(/^-|-$/g,'').slice(0,20)}
+function seasonBox(y){const T=DT[L];const ref=sRef(y);
+  if(!DTOK)return `<div class="sjx"><label>${T.sq}</label><button type="button" class="sjgo">${T.sopen}</button></div>`;
+  return `<div class="sjx"><label>${T.sq}</label><textarea class="sj" data-ref="${esc(ref)}" rows="2" placeholder="${T.sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${esc(ref)}"></span></div>`}
+async function sSave(ref,text){const sts=document.querySelectorAll('.sjst[data-ref="'+ref+'"]');sts.forEach(x=>x.textContent=DT[L].saving);
+  const j=await dapi('save','POST',{clock:DCLOCK,kind:'temporada',ref,text});
+  if(j.ok){if(text.trim())DSEAS[ref]=text.trim();else delete DSEAS[ref];sts.forEach(x=>x.textContent=DT[L].saved);
+    document.querySelectorAll('.sj[data-ref="'+ref+'"]').forEach(t=>{if(t!==document.activeElement)t.value=text});renderDList()}
+  else sts.forEach(x=>x.textContent=DT[L].err)}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sj'))return;const ref=t.dataset.ref;
+  document.querySelectorAll('.sjst[data-ref="'+ref+'"]').forEach(x=>x.textContent='');clearTimeout(DSTIM[ref]);DSTIM[ref]=setTimeout(()=>sSave(ref,t.value),900)});
+document.addEventListener('focusout',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sj'))return;const ref=t.dataset.ref;if(DSTIM[ref]){clearTimeout(DSTIM[ref]);DSTIM[ref]=null;sSave(ref,t.value)}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sjgo'))document.querySelector('#tabs button[data-v=diario]').click()});
 
 const WN={Sol:1,Luna:1,ASC:1,MC:1,Mercurio:.85,Venus:.85,Marte:.85,'Júpiter':.7,Saturno:.7,Urano:.6,Neptuno:.6,'Plutón':.6,Nodo:.6,'Quirón':.55,Lilith:.55};
 const WA_={conj:1,opp:.95,sq:.9,tri:.75,sext:.6};
@@ -782,7 +807,7 @@ function renderHist(){const H=D.hist[L];document.getElementById('hEye').textCont
   box.innerHTML=H.cards.map((c,k)=>`<details class="hc" data-k="${k}"${open.includes(String(k))?' open':''}><summary><span class="g">${c.g.split(' ').map(x=>x+VS).join(' ')}</span><b>${esc(c.title)}</b><small>${esc(lb.you)}: ${esc(c.you)}</small></summary>
    <div class="hcbody"><h4>${esc(lb.gen)}</h4><p>${esc(c.gen)}</p><h4>${esc(lb.spec)}</h4><ul>${c.spec.map(s=>`<li><b>${esc(s[0])}</b>${esc(s[1])}</li>`).join('')}</ul><p class="note"><b style="color:var(--natal);font-weight:500">${esc(lb.note)}:</b> ${esc(c.note)}</p></div></details>`).join('')}
 const VMAP={'#historia':'historia','#reloj':'reloj','#resumen':'resumen','#diario':'diario'};let VIEW=VMAP[location.hash]||'resumen';
-function renderLife(){const F=D.hist[L].life;const row=(r,note)=>`<div class="lrow${r.r?' r':''}"><b>${esc(r.y)}</b><span>${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}<small>${F.age} ${r.age}${r.r?' · '+F.retro:''}</small>${note?`<em>${esc(note)}</em>`:''}</span></div>`;
+function renderLife(){const F=D.hist[L].life;const row=(r,note)=>`<div class="lrow${r.r?' r':''}"><b>${esc(r.y)}</b><span>${esc(r.a)} ${L=='es'?'a':'to'} ${esc(r.e)}<small>${F.age} ${r.age}${r.r?' · '+F.retro:''}</small>${note?`<em>${esc(note)}</em>`:''}${seasonBox(r.y)}</span></div>`;
   const longs=F.rows.filter(r=>r.r);const keyOf=r=>r.y.slice(0,4);
   document.getElementById('life').innerHTML=`<span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">${esc(F.eye)}</span><h2 class="sec">${esc(F.title)}</h2><p class="lead">${esc(F.lead)}</p>
    <h3 class="sub">${esc(F.qtitle)}</h3><ol>${F.qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
