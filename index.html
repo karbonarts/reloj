@@ -1246,7 +1246,7 @@ const T={
   lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
   name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',cityPh:'Escribe y elige de la lista',
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
-  eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
+  eAge:'El reloj está disponible solo para personas de 18 años o más.',eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
   tab1:'Reloj',tab2:'Temporadas',
   ctaH:'¿Quieres tu reloj completo?',ctaP:'Esta es la versión automática. En la versión completa, JC lee tu carta a mano: resúmenes en lenguaje sencillo, el tránsito más parecido explicado, los eclipses y lo que estos cruces han movido en la historia.',ctaB:'Pídelo por WhatsApp',
@@ -1257,7 +1257,7 @@ const T={
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
   name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',cityPh:'Type and pick from the list',
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
-  eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
+  eAge:'The clock is available only to people aged 18 or older.',eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
   tab1:'Clock',tab2:'Seasons',
   ctaH:'Want your full clock?',ctaP:'This is the automatic version. In the full version, JC reads your chart by hand: plain-language summaries, the closest past transit explained, the eclipses and what these crossings have stirred in history.',ctaB:'Ask on WhatsApp',
@@ -1378,6 +1378,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};
   if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
   if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
+  {const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const y=+td.slice(0,4)-18;if(inp.date>String(y)+td.slice(4)){$('err').textContent=t.eAge;return}}
   if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
   if(!UNL){if(!tryCup(($('iCup')||{}).value||'')){$('err').textContent=($('iCup')&&$('iCup').value.trim())?t.cupBad:t.cupNeed;return}texts()}
   $('err').textContent='';
