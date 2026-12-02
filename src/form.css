@@ -18,7 +18,7 @@
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chk{display:flex;gap:9px;align-items:center;font-family:"Space Grotesk",sans-serif;font-size:.8rem;color:var(--muted);cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--gold)}
-.city{position:relative}
+.city,.city2{position:relative}
 .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:40;background:#0b1713;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .sug.on{display:block}
 .sug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(201,164,92,.12);color:var(--ink);padding:11px 14px;font-family:"Lora",serif;font-size:.95rem;cursor:pointer;min-height:44px}

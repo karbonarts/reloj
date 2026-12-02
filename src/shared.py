@@ -155,3 +155,51 @@ def fonts(s, base='fonts/', embed=False):
         + DATA + '{font-family:"Roboto Flex","LEM Pro",sans-serif;font-variation-settings:"wdth" 88}\n'
         + '.tabs button{letter-spacing:0;padding-left:4px;padding-right:4px;font-size:.76rem}\n')
     return s.replace('</style>', css + '</style>', 1)
+
+
+# ---- Capas: retorno solar + profección, progresiones, tránsitos ----
+LAYERS_CSS = '''
+.capas{margin:0 auto 8px;max-width:520px;border:1px solid rgba(201,164,92,.35);border-radius:14px;background:rgba(7,16,13,.55)}
+.capas summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-family:"LEM Pro",sans-serif;font-size:.86rem;color:var(--gold,#c9a45c)}
+.capas summary::-webkit-details-marker{display:none}
+.capas summary small{font-family:"Roboto Flex",sans-serif;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.capas summary::after{content:"▾";margin-left:10px;color:var(--muted)}
+.capas[open] summary::after{content:"▴"}
+.capbody{display:flex;flex-direction:column;padding:2px 10px 10px}
+.cap{display:flex;align-items:center;gap:10px;padding:9px 6px;font-family:"LEM Pro",sans-serif;font-size:.86rem;color:var(--ink,#e8e5da);border-top:1px solid rgba(232,229,218,.07);min-height:44px;box-sizing:border-box}
+.cap input{width:18px;height:18px;accent-color:#c9a45c;margin:0}
+.cap i{width:9px;height:9px;border-radius:50%;flex:none}
+.cap small{margin-left:auto;font-family:"Roboto Flex",sans-serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lyinfo{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px}
+.lycard{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:3px solid var(--c);border-radius:14px;padding:14px 16px;background:rgba(7,16,13,.5)}
+.lycard .eye{display:block;font-family:"Roboto Flex",sans-serif;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+.lycard h3{margin:.25em 0 .35em;font-family:"Jicaleta","Unna",serif;font-weight:400;font-size:1.2rem;color:var(--ink,#e8e5da)}
+.lycard p{margin:0;font-family:"LEDS Text",serif;font-size:1rem;line-height:1.55;font-feature-settings:"onum"}
+.lycard .adv{color:#c9a45c}
+.lycard p+p{margin-top:.6em}
+.lycard b{font-weight:500;color:var(--ink,#e8e5da)}
+.xfade{display:flex;align-items:center;gap:10px;margin:.2em 0 .7em;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
+.xbar{flex:1;height:6px;border-radius:3px;background:rgba(217,143,176,.25);overflow:hidden}
+.xbar i{display:block;height:100%;background:linear-gradient(90deg,#d98fb0,#f0a6c8)}
+.srcity{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:.1em 0 .7em;font-family:"LEM Pro",sans-serif;font-size:.82rem;color:var(--muted)}
+.srcity b{color:var(--ink,#e8e5da);font-weight:500}
+.srchg,.srbirth{font-family:"LEM Pro",sans-serif;font-size:.8rem;background:none;border:1px solid rgba(240,166,200,.5);color:#f0a6c8;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
+.srbox{flex-basis:100%;display:flex;flex-direction:column;gap:6px}
+.srin{font:16px "LEM Pro",sans-serif;background:rgba(7,16,13,.7);border:1px solid rgba(201,164,92,.4);border-radius:10px;color:var(--ink,#e8e5da);padding:10px 12px}
+.srsug{display:flex;flex-direction:column}
+.srsug button{text-align:left;background:none;border:0;border-bottom:1px solid rgba(232,229,218,.08);color:var(--ink,#e8e5da);font:.9rem "LEM Pro",sans-serif;padding:10px 4px;min-height:44px;cursor:pointer}
+.srbirth{align-self:flex-start}
+.profw{display:block;width:100%;max-width:260px;margin:.4em auto .8em}
+'''
+def layers(s, rep):
+    s = rep('   <div class="wheelwrap">', '   <details class="capas" id="capas"></details>\n   <div class="wheelwrap">', s)
+    s = rep('   <div class="legend" id="legend"></div>', '   <div class="legend" id="legend"></div>\n   <div class="lyinfo" id="lyinfo"></div>', s)
+    s = rep('[322,258,236,176].forEach', '[322,258,236].forEach', s)
+    s = rep('xy(c,176),[x2,y2]=xy(c,ang?354:322)', 'xy(c,236),[x2,y2]=xy(c,ang?354:322)', s)
+    a = s.index('function drawDyn(i){'); b = s.index('const dObj=')
+    s = s[:a] + open('/home/claude/demo/layers_tpl.js').read() + '\n' + s[b:]
+    s = rep(".map(a=>`<span><i style=\"background:${COL[a]}\"></i>${AG[a]+VS} ${UI[L].asp[a]}</span>`).join('')}",
+            ".map(a=>`<span><i style=\"background:${COL[a]}\"></i>${AG[a]+VS} ${UI[L].asp[a]}</span>`).join('')+lyLegend()}", s)
+    s = rep("window.KsetLang=setLang;setLang(L);showView();", "window.KsetLang=setLang;setLang(L);renderCapas();showView();", s)
+    s = rep("function setLang(l){L=l;", "function setLang(l){L=l;setTimeout(renderCapas,0);", s)
+    return s.replace('</style>', LAYERS_CSS + '</style>', 1)

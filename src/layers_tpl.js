@@ -1,0 +1,122 @@
+// ---- capas (natal · retorno solar + profección · progresiones · tránsitos) ----
+const SRC='#f0a6c8', PRC='#b9a7ff';
+let LY={sr:false,prog:false,tr:true};try{const v=JSON.parse(localStorage.getItem('kb-capas')||'null');if(v)LY=Object.assign(LY,v)}catch(e){}
+const FEM=['Luna','Venus'];
+const LT={es:{h:'Capas',on:n=>n==1?'1 activa':n+' activas',natal:'Carta natal',base:'base',sr:'Retorno solar + profección',prog:'Progresiones',tr:'Tránsitos · Marte en Virgo',
+  lsr:'Retorno solar',lprog:'Progresadas',prof:'Año de profección',
+  srEye:'Retorno solar',srH:'Tu año solar',profEye:'Profección anual',profH:'El tema de tu año',progEye:'Progresiones secundarias',progH:'Tu reloj interno',
+  angN:{ASC:'Ascendente',IC:'Fondo del Cielo',DC:'Descendente',MC:'Medio Cielo'},yr:'año',lord:'regente del año',house:'casa',srCity:'Ciudad de tu cumpleaños',same:'la de tu nacimiento',chg:'Cambiar',useBirth:'Usar mi ciudad de nacimiento',ph:'Escribe y elige de la lista'},
+ en:{h:'Layers',on:n=>n+' on',natal:'Natal chart',base:'base',sr:'Solar return + profection',prog:'Progressions',tr:'Transits · Mars in Virgo',
+  lsr:'Solar return',lprog:'Progressed',prof:'Profection year',
+  srEye:'Solar return',srH:'Your solar year',profEye:'Annual profection',profH:'The theme of your year',progEye:'Secondary progressions',progH:'Your inner clock',
+  angN:{ASC:'Ascendant',IC:'IC',DC:'Descendant',MC:'Midheaven'},yr:'year',lord:'lord of the year',house:'house',srCity:'City of your birthday',same:'your birth city',chg:'Change',useBirth:'Use my birth city',ph:'Type and pick from the list'}};
+function sector(a,b,r1,r2){const [x1,y1]=xy(a,r2),[x2,y2]=xy(b,r2),[x3,y3]=xy(b,r1),[x4,y4]=xy(a,r1);return `M${x1} ${y1} A${r2} ${r2} 0 0 0 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 1 ${x4} ${y4} Z`}
+function lyData(ds){return window.KLY?window.KLY.at(ds):null}
+function ringGlyphs(items,r1,r2,col,gap,size,op){op=op==null?1:op;
+  spread(items,gap).forEach(o=>{const [a,b]=xy(o.lon,r2),[c,d]=xy(o.lon,r2-7);el('line',{x1:a,y1:b,x2:c,y2:d,stroke:col,'stroke-width':1.4,opacity:op},gDyn);
+    const [x,y]=xy(o.dl,(r1+r2)/2-2);const t=txt(gDyn,x,y,o.g,{'font-size':o.small?size*.62:size,fill:col,class:o.small?'num':'',opacity:op});
+    el('title',{},t).textContent=o.tt})}
+function drawDyn(i){
+  gDyn.innerHTML='';gH.innerHTML='';const p=days[i].p,ds=days[i].d;
+  NP.forEach(n=>{const h=document.getElementById('halo-'+n);if(h){h.setAttribute('stroke','none');h.setAttribute('fill','none');h.removeAttribute('class');h.removeAttribute('stroke-dasharray')}});
+  const X=(LY.sr||LY.prog)?lyData(ds):null;const on={sr:LY.sr&&X,prog:LY.prog&&X,tr:LY.tr};
+  let r=236;const S={};if(on.sr){const wd=X.sr.overlap?64:50;S.sr=[r-wd,r];r-=wd}if(on.prog){S.prog=[r-48,r];r-=48}if(on.tr){S.tr=[r-60,r];r-=60}
+  const RC=r;
+  Object.values(S).forEach(([a])=>el('circle',{cx:C,cy:C,r:a,fill:'none',stroke:'rgba(169,207,224,.3)','stroke-width':1},gDyn));
+  D.cusps.forEach((c,k)=>{const ang=[0,3,6,9].includes(k);const [x1,y1]=xy(c,RC),[x2,y2]=xy(c,236);el('line',{x1,y1,x2,y2,stroke:ang?'rgba(245,215,110,.55)':'rgba(232,229,218,.13)','stroke-width':ang?1.4:1},gDyn)});
+  if(on.sr){const pr=X.prof;
+    el('path',{d:sector(pr.sign*30,pr.sign*30+30,322,354),fill:'rgba(245,215,110,.28)'},gH);
+    const h=document.getElementById('halo-'+pr.lord);if(h){h.setAttribute('stroke','#f5d76e');h.setAttribute('stroke-width',2);h.setAttribute('stroke-dasharray','4 3');h.setAttribute('fill','rgba(245,215,110,.12)')}
+    const [a,b]=S.sr;el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:SRC,'stroke-opacity':.12,'stroke-width':b-a},gDyn);
+    const srIt=(Q,lab)=>{const it=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].map(k=>({lon:Q.natal[k].lon,g:GL[k]+VS,tt:lab+': '+PN[L][k]+' '+fmt(Q.natal[k].lon)}));
+      it.push({lon:Q.cusps[0],g:'AC',small:1,tt:lab+': ASC '+fmt(Q.cusps[0])},{lon:Q.cusps[9],g:'MC',small:1,tt:lab+': MC '+fmt(Q.cusps[9])});return it};
+    const Rs=X.sr,yl=Q=>Q.utc.getUTCFullYear();
+    const angL=(Q,r1,r2,op)=>[Q.cusps[0],Q.cusps[9]].forEach(l=>{const [x1,y1]=xy(l,r1),[x2,y2]=xy(l,r2);el('line',{x1,y1,x2,y2,stroke:SRC,'stroke-width':2,opacity:op},gDyn)});
+    if(!Rs.overlap){angL(Rs,a,b,1);ringGlyphs(srIt(Rs,LT[L].lsr+' '+yl(Rs)),a,b,SRC,10,16)}
+    else{const m=(a+b)/2,wN=Rs.w,opN=.4+.6*wN,opO=1-.6*wN;
+      el('circle',{cx:C,cy:C,r:m,fill:'none',stroke:SRC,'stroke-opacity':.25,'stroke-dasharray':'3 4'},gDyn);
+      angL(Rs.next,m,b,opN);ringGlyphs(srIt(Rs.next,LT[L].lsr+' '+yl(Rs.next)),m,b,SRC,10,14,opN);
+      angL(Rs,a,m,opO);ringGlyphs(srIt(Rs,LT[L].lsr+' '+yl(Rs)),a,m,'#d98fb0',10,14,opO)}}
+  if(on.prog){const [a,b]=S.prog;const P=X.prog.p;el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:PRC,'stroke-opacity':.12,'stroke-width':b-a},gDyn);
+    const it=['Sol','Luna','Mercurio','Venus','Marte'].map(k=>({lon:P[k].lon,g:GL[k]+VS,tt:LT[L].lprog+': '+PN[L][k]+' '+fmt(P[k].lon)}));
+    it.push({lon:P.ASC.lon,g:'AC',small:1,tt:LT[L].lprog+': ASC '+fmt(P.ASC.lon)},{lon:P.MC.lon,g:'MC',small:1,tt:LT[L].lprog+': MC '+fmt(P.MC.lon)});
+    ringGlyphs(it,a,b,PRC,11,16)}
+  const act=active(i);
+  if(on.tr){const [ri]=S.tr;const mh=houseOf(p.Marte[0]);
+    el('path',{d:wedge(mh,ri,322),fill:'rgba(255,122,92,.11)'},gH);
+    act.forEach(x=>{const close=1-x.o/x.orb;const col=COL[x.a];const isM=x.k=='Marte';
+      if(isM){el('path',{d:wedge(D.natal[x.n].h,258,322),fill:col,opacity:(.05+.2*close).toFixed(3)},gH);
+        const h=document.getElementById('halo-'+x.n);if(h){h.setAttribute('stroke',col);h.setAttribute('stroke-width',1.5+2*close);h.setAttribute('fill',col);h.setAttribute('fill-opacity',(.08+.25*close).toFixed(2));if(x.o<=1)h.setAttribute('class','pulse')}}
+      if(!isM&&x.o>x.orb*.6)return;
+      const [x1,y1]=xy(p[x.k][0],ri-2),[x2,y2]=xy(D.natal[x.n].lon,ri-2);
+      el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':isM?(1+3*close):1.2,opacity:(isM?.25+.75*close:.6).toFixed(2),'stroke-dasharray':(x.a=='tri'||x.a=='sext')?'6 5':'',filter:isM&&x.o<=1.5?'url(#glow)':''},gDyn)});
+    const items=TP.concat('Luna').map(k=>({k,lon:p[k][0],r:p[k][1]}));const mAct=act.find(x=>x.k=='Marte');const sm=ri<150;
+    spread(items,sm?10:8.5).forEach(o=>{const isM=o.k=='Marte';const col=isM?'#ff7a5c':'#a9cfe0';
+      const [a,b]=xy(o.lon,ri),[c,d]=xy(o.lon,ri+10);el('line',{x1:a,y1:b,x2:c,y2:d,stroke:col,'stroke-width':1.6},gDyn);
+      if(isM){const [hx,hy]=xy(o.dl,ri+31);const ring=mAct?COL[mAct.a]:'#ff7a5c';
+        el('circle',{cx:hx,cy:hy,r:sm?15:19,fill:'rgba(255,122,92,.18)',stroke:ring,'stroke-width':mAct?2.5:1,filter:mAct&&mAct.o<=1.5?'url(#glow)':'',class:mAct&&mAct.o<=1?'pulse':''},gDyn)}
+      const [x,y]=xy(o.dl,ri+31);const t=txt(gDyn,x,y,GL[o.k]+VS,{'font-size':isM?(sm?19:23):(sm?15:18),fill:col});
+      if(o.r&&o.k!='Nodo'&&o.k!='Luna'){const [rx,ry]=xy(o.dl,ri+52);txt(gDyn,rx,ry,'℞',{'font-size':sm?8:10,fill:col,class:'num'})}
+      el('title',{},t).textContent=PN[L][o.k]+' '+fmt(o.lon)+(o.r?' ℞':'')});
+    const f=Math.max(.6,Math.min(1,RC/176));
+    txt(gDyn,C,C-30*f,L=='es'?'MARTE':'MARS',{'font-size':13*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
+    txt(gDyn,C,C,fmt(p.Marte[0])+(p.Marte[1]?' ℞':''),{'font-size':22*f,fill:'#ff7a5c',class:'num'});
+    txt(gDyn,C,C+28*f,(L=='es'?'casa ':'house ')+ROM[mh],{'font-size':14*f,fill:'#e8e5da',class:'num'});
+    if(f>.9)txt(gDyn,C,C+48,HT[L][mh],{'font-size':10.5,fill:'#a9b3a8',class:'num'});
+  } else if(X){const f=Math.max(.6,Math.min(1,RC/176));
+    txt(gDyn,C,C-28*f,(L=='es'?'AÑO DE CASA':'HOUSE YEAR'),{'font-size':12*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
+    txt(gDyn,C,C+2*f,ROM[X.prof.house]+' · '+SIGNS[L][X.prof.sign],{'font-size':24*f,fill:'#f5d76e',class:'num'});
+    txt(gDyn,C,C+30*f,GL[X.prof.lord]+VS+' '+PN[L][X.prof.lord],{'font-size':14*f,fill:'#e8e5da'})}
+  renderLayers(ds,X,p.Marte[0]);
+  return act}
+function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span><span><i style="background:rgba(245,215,110,.55);border-radius:2px"></i>${LT[L].prof}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;return s}
+function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=1+(LY.sr?1:0)+(LY.prog?1:0)+(LY.tr?1:0);const wasOpen=box.open;
+  const row=(k,c,lab,dis)=>`<label class="cap"><input type="checkbox" data-ly="${k}"${k=='natal'||LY[k]?' checked':''}${dis?' disabled':''}><i style="background:${c}"></i><span>${lab}</span>${dis?`<small>${T.base}</small>`:''}</label>`;
+  box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${row('tr','#ff7a5c',T.tr)}</div>`;
+  box.open=wasOpen;
+  box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update()})}
+function profWheel(pr){const W=300,c=150,RUL=window.KLayers.RULER;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
+  const arc=(r1,r2,d1,d2)=>{const [a,b]=P(r2,d1),[e,f]=P(r2,d2),[g,h]=P(r1,d2),[i,j]=P(r1,d1);return `M${a} ${b} A${r2} ${r2} 0 0 0 ${e} ${f} L${g} ${h} A${r1} ${r1} 0 0 1 ${i} ${j} Z`};
+  const base=pr.age-pr.age%12;let g='';
+  for(let k=1;k<=12;k++){const d1=180+(k-1)*30,d2=d1+30,dm=d1+15,sg=(pr.ascSign+k-1)%12,cur=k==pr.house;
+    g+=`<path d="${arc(34,146,d1,d2)}" fill="${cur?'rgba(245,215,110,.22)':'rgba(7,16,13,.4)'}" stroke="rgba(201,164,92,.35)"/>`;
+    let [x,y]=P(130,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#c9a45c'}" font-size="15" text-anchor="middle" dominant-baseline="central">${SG[sg]+VS}</text>`;
+    [x,y]=P(103,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#e8e5da'}" font-size="11" text-anchor="middle" dominant-baseline="central" class="num">${ROM[k]}</text>`;
+    [x,y]=P(84,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#a9b3a8'}" font-size="13" text-anchor="middle" dominant-baseline="central">${GL[RUL[sg]]+VS}</text>`;
+    [x,y]=P(60,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#a9b3a8'}" font-size="${cur?13:10.5}" font-weight="${cur?600:400}" text-anchor="middle" dominant-baseline="central" class="num">${base+k-1}</text>`}
+  [146,116,92,72,34].forEach(r=>g+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(201,164,92,.3)"/>`);
+  g+=`<text x="${c}" y="${c}" fill="#f5d76e" font-size="11" text-anchor="middle" dominant-baseline="central" class="num">AC</text>`;
+  return `<svg class="profw" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L=='es'?'Rueda de profecciones':'Profection wheel'}">${g}</svg>`}
+function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
+function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!X||(!LY.sr&&!LY.prog)){box.innerHTML='';return}
+  const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
+  const pt=(t)=>`<span class="adv">${t}</span>`;
+  if(LY.sr){const R=X.sr,pr=X.prof,city=window.KSRCITY||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
+    const ang=R.angular.map(x=>es?`${P[x.k]} está en el ${T.angN[x.a]} del retorno`:`${P[x.k]} sits on the return's ${T.angN[x.a]}`);
+    const one=(Q,es)=>es?`Ascendente del año en ${SG2[Q.ascSign]}, sobre tu casa ${ROM[Q.ascNatH]} natal, y Sol en la casa ${ROM[Q.sunH]} del año, la de ${H[Q.sunH]}`:`Ascendant of the year in ${SG2[Q.ascSign]}, over your natal house ${ROM[Q.ascNatH]}, and Sun in house ${ROM[Q.sunH]} of the year, ${H[Q.sunH]}`;
+    const angs=Q=>Q.angular.map(x=>es?`${P[x.k]} en el ${T.angN[x.a]}`:`${P[x.k]} on the ${T.angN[x.a]}`).join(', ');
+    let srTxt,eyeY,bar='';const N2=R.next,y0=R.utc.getUTCFullYear(),y1=N2.utc.getUTCFullYear();
+    if(!R.overlap){eyeY=`${y0}–${String(y0+1).slice(2)}`;
+      srTxt=es?`Tu año solar empezó el ${dWhen(R.utc)}${cityS?' en '+cityS:''}: ${one(R,1)}, que es lo que este año viene a iluminar.${R.angular.length?' Con '+angs(R)+' del retorno, su tema pesa todo el año.':''}${mh?` Hoy Marte en tránsito pasa por la casa ${ROM[mh]} de tu retorno, la de ${H[mh]}.`:''} Tu próximo retorno empieza a sentirse desde tu anticumpleaños, el ${dWhen(R.anti)}. ${pt(`Por tanto, este año rinde más cuando le das tiempo y presencia a ${H[R.sunH]}.`)}`
+        :`Your solar year began on ${dWhen(R.utc)}${cityS?' in '+cityS:''}: ${one(R,0)}, which is what this year comes to light up.${R.angular.length?' With '+angs(R)+' of the return, its theme weighs all year.':''}${mh?` Today transiting Mars is moving through house ${ROM[mh]} of your return, ${H[mh]}.`:''} Your next return starts to be felt from your anti-birthday, on ${dWhen(R.anti)}. ${pt(`So this year pays off most when you give time and presence to ${H[R.sunH]}.`)}`}
+    else{const pc=Math.round(R.w*100);eyeY=`${y0} → ${y1}`;
+      bar=`<div class="xfade"><span>${y0}</span><div class="xbar"><i style="width:${pc}%"></i></div><span>${y1}</span></div>`;
+      srTxt=es?`Estás en temporada de traslape. Desde tu anticumpleaños, el ${dWhen(R.anti)}, tu retorno de ${y1} ya empezó a sentirse, y el de ${y0} se va apagando hasta tu cumpleaños. Hoy el que entra pesa alrededor de ${pc}%.</p><p><b>El que sale (${dWhen(R.utc)}):</b> ${one(R,1)}${R.angular.length?'; con '+angs(R):''}.</p><p><b>El que entra (${dWhen(N2.utc)}):</b> ${one(N2,1)}${N2.angular.length?'; con '+angs(N2):''}.${mh?` Hoy Marte en tránsito pasa por la casa ${ROM[window.KLY.houseIn(N2.cusps,mlon)]} del retorno que entra.`:''} ${pt(`Por tanto, cierra con calma lo de ${H[R.sunH]} mientras le haces espacio a ${H[N2.sunH]}, que es lo que viene.`)}`
+        :`You are in an overlap season. Since your anti-birthday on ${dWhen(R.anti)}, your ${y1} return has started to be felt, while the ${y0} one fades out until your birthday. Today the incoming one weighs about ${pc}%.</p><p><b>Outgoing (${dWhen(R.utc)}):</b> ${one(R,0)}${R.angular.length?'; with '+angs(R):''}.</p><p><b>Incoming (${dWhen(N2.utc)}):</b> ${one(N2,0)}${N2.angular.length?'; with '+angs(N2):''}.${mh?` Today transiting Mars is moving through house ${ROM[window.KLY.houseIn(N2.cusps,mlon)]} of the incoming return.`:''} ${pt(`So close what belongs to ${H[R.sunH]} calmly while you make room for ${H[N2.sunH]}, which is what is coming.`)}`}
+    out+=`<article class="lycard" style="--c:${SRC}"><span class="eye">${T.srEye} · ${eyeY}</span><h3>${T.srH}</h3><div class="srcity"><span>${T.srCity}: <b>${esc(city)}</b>${window.KSRSAME?` <small>(${T.same})</small>`:''}</span><button type="button" class="srchg">${T.chg}</button><div class="srbox" hidden><input type="text" class="srin" placeholder="${T.ph}" autocomplete="off"><div class="srsug"></div>${window.KSRSAME?'':`<button type="button" class="srbirth">${T.useBirth}</button>`}</div></div>${bar}<p>${srTxt}</p></article>`;
+    const profTxt=es?`Tienes ${pr.age} años: es tu año de casa ${ROM[pr.house]}, en ${SG2[pr.sign]}, la casa de ${H[pr.house]}. El regente del año es ${P[pr.lord]}, que en tu carta natal está en ${SG2[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}. ${pt(`Por tanto, los temas de ${H[pr.house]} marcan el tono de este año, y cada vez que ${P[pr.lord]} se mueva en el cielo lo vas a sentir más de cerca.`)}`
+      :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, in ${SG2[pr.sign]}, the house of ${H[pr.house]}. The lord of the year is ${P[pr.lord]}, which in your natal chart is in ${SG2[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}. ${pt(`So ${H[pr.house]} set the tone of this year, and whenever ${P[pr.lord]} moves in the sky you will feel it more closely.`)}`;
+    out+=`<article class="lycard" style="--c:#f5d76e"><span class="eye">${T.profEye}</span><h3>${T.profH}</h3>${profWheel(pr)}<p>${profTxt}</p></article>`}
+  if(LY.prog){const G=X.prog,ps=G.p;const art=k=>es?(FEM.includes(k)?`tu ${P[k]} progresada`:`tu ${P[k]} progresado`):`your progressed ${P[k]}`;
+    const asp=G.asp.filter(x=>x.k!=x.n).slice(0,2).map(x=>es?`${art(x.k)} hace ${UI[L].asp[x.a]} con tu ${P[x.n]} natal (a ${dm(x.o)})`:`${art(x.k)} makes a ${UI[L].asp[x.a]} to your natal ${P[x.n]} (${dm(x.o)} away)`);
+    const mH=ps.Luna.h;
+    const t=es?`Tu Sol progresado está en ${fmt(ps.Sol.lon)}, en tu casa ${ROM[ps.Sol.h]}, la de ${H[ps.Sol.h]}: es hacia donde madura tu identidad estos años. Tu Luna progresada recorre ${SG2[G.moonSign]} en tu casa ${ROM[mH]} y entra a ${SG2[G.moonNextSign]} hacia el ${dFull(G.moonNext)}.${asp.length?' Ahora mismo '+asp.join(', y ')+'.':''} ${pt(`Por tanto, tu necesidad emocional de esta etapa pasa por ${H[mH]}; ahí vale la pena poner atención y cuidado.`)}`
+      :`Your progressed Sun is at ${fmt(ps.Sol.lon)}, in your house ${ROM[ps.Sol.h]}, ${H[ps.Sol.h]}: that is where your identity is maturing these years. Your progressed Moon is moving through ${SG2[G.moonSign]} in your house ${ROM[mH]} and enters ${SG2[G.moonNextSign]} around ${dFull(G.moonNext)}.${asp.length?' Right now '+asp.join(', and ')+'.':''} ${pt(`So your emotional need in this stage runs through ${H[mH]}; that is where attention and care pay off.`)}`;
+    out+=`<article class="lycard" style="--c:${PRC}"><span class="eye">${T.progEye}</span><h3>${T.progH}</h3><p>${t}</p></article>`}
+  box.innerHTML=out;
+  const sc=box.querySelector('.srcity');if(sc){const bx=sc.querySelector('.srbox'),inp=sc.querySelector('.srin'),sg=sc.querySelector('.srsug');
+    sc.querySelector('.srchg').onclick=()=>{bx.hidden=!bx.hidden;if(!bx.hidden)inp.focus()};
+    inp.oninput=()=>{const r=window.KcitySearch(inp.value);sg.innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')};
+    sg.onclick=e=>{const b=e.target.closest('button');if(b)window.KsetSRCity(+b.dataset.i)};
+    const bb=sc.querySelector('.srbirth');if(bb)bb.onclick=()=>window.KsetSRCity(null)}}
+window.KredrawLayers=()=>update();

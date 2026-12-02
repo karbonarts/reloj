@@ -204,7 +204,7 @@ footer a{color:var(--gold);text-decoration:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chk{display:flex;gap:9px;align-items:center;font-family:"LEM Pro",sans-serif;font-size:.8rem;color:var(--muted);cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--gold)}
-.city{position:relative}
+.city,.city2{position:relative}
 .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:40;background:#0b1713;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .sug.on{display:block}
 .sug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(201,164,92,.12);color:var(--ink);padding:11px 14px;font-family:"LEDS Text",serif;font-size:.95rem;cursor:pointer;min-height:44px}
@@ -378,6 +378,38 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"LEM Pro",sans
 .dsh{font-weight:400;color:var(--natal);font-size:1.15rem;margin:1.6em 0 .8em}
 .dsopen{background:none;border:0;color:var(--natal);font-family:"LEM Pro",sans-serif;font-size:.82rem;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 
+
+.capas{margin:0 auto 8px;max-width:520px;border:1px solid rgba(201,164,92,.35);border-radius:14px;background:rgba(7,16,13,.55)}
+.capas summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-family:"LEM Pro",sans-serif;font-size:.86rem;color:var(--gold,#c9a45c)}
+.capas summary::-webkit-details-marker{display:none}
+.capas summary small{font-family:"Roboto Flex",sans-serif;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.capas summary::after{content:"▾";margin-left:10px;color:var(--muted)}
+.capas[open] summary::after{content:"▴"}
+.capbody{display:flex;flex-direction:column;padding:2px 10px 10px}
+.cap{display:flex;align-items:center;gap:10px;padding:9px 6px;font-family:"LEM Pro",sans-serif;font-size:.86rem;color:var(--ink,#e8e5da);border-top:1px solid rgba(232,229,218,.07);min-height:44px;box-sizing:border-box}
+.cap input{width:18px;height:18px;accent-color:#c9a45c;margin:0}
+.cap i{width:9px;height:9px;border-radius:50%;flex:none}
+.cap small{margin-left:auto;font-family:"Roboto Flex",sans-serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lyinfo{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px}
+.lycard{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:3px solid var(--c);border-radius:14px;padding:14px 16px;background:rgba(7,16,13,.5)}
+.lycard .eye{display:block;font-family:"Roboto Flex",sans-serif;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+.lycard h3{margin:.25em 0 .35em;font-family:"Jicaleta","Unna",serif;font-weight:400;font-size:1.2rem;color:var(--ink,#e8e5da)}
+.lycard p{margin:0;font-family:"LEDS Text",serif;font-size:1rem;line-height:1.55;font-feature-settings:"onum"}
+.lycard .adv{color:#c9a45c}
+.lycard p+p{margin-top:.6em}
+.lycard b{font-weight:500;color:var(--ink,#e8e5da)}
+.xfade{display:flex;align-items:center;gap:10px;margin:.2em 0 .7em;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
+.xbar{flex:1;height:6px;border-radius:3px;background:rgba(217,143,176,.25);overflow:hidden}
+.xbar i{display:block;height:100%;background:linear-gradient(90deg,#d98fb0,#f0a6c8)}
+.srcity{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:.1em 0 .7em;font-family:"LEM Pro",sans-serif;font-size:.82rem;color:var(--muted)}
+.srcity b{color:var(--ink,#e8e5da);font-weight:500}
+.srchg,.srbirth{font-family:"LEM Pro",sans-serif;font-size:.8rem;background:none;border:1px solid rgba(240,166,200,.5);color:#f0a6c8;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
+.srbox{flex-basis:100%;display:flex;flex-direction:column;gap:6px}
+.srin{font:16px "LEM Pro",sans-serif;background:rgba(7,16,13,.7);border:1px solid rgba(201,164,92,.4);border-radius:10px;color:var(--ink,#e8e5da);padding:10px 12px}
+.srsug{display:flex;flex-direction:column}
+.srsug button{text-align:left;background:none;border:0;border-bottom:1px solid rgba(232,229,218,.08);color:var(--ink,#e8e5da);font:.9rem "LEM Pro",sans-serif;padding:10px 4px;min-height:44px;cursor:pointer}
+.srbirth{align-self:flex-start}
+.profw{display:block;width:100%;max-width:260px;margin:.4em auto .8em}
 @font-face{font-family:"LEDS Text";src:url(fonts/LEDS-Regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"LEDS Text";src:url(fonts/LEDS-RegularItalic.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"LEDS Text";src:url(fonts/LEDS-Medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}
@@ -411,6 +443,7 @@ h3,.date,details.inf summary,details.hc summary b,.match h3,.life h3.sub,.lrow b
    </div>
    <label class="chk"><input type="checkbox" id="iNoTime"><span id="lNoTime"></span></label>
    <div class="fld city"><span id="lCity"></span><input id="iCity" role="combobox" aria-autocomplete="list" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>
+   <div class="fld city2"><span id="lBCity"></span><input id="iBCity" role="combobox" aria-autocomplete="list" aria-controls="sug2"><div class="sug" id="sug2" role="listbox"></div><em class="hint" id="hBCity"></em></div>
    <p class="err" id="err" role="alert"></p>
    <button type="submit" class="go" id="bGo"></button>
    <div id="fCup"></div>
@@ -425,10 +458,12 @@ h3,.date,details.inf summary,details.hc summary b,.match h3,.life h3.sub,.lrow b
  <div id="v-reloj">
  <div class="stage">
   <div>
+   <details class="capas" id="capas"></details>
    <div class="wheelwrap">
      <svg id="wheel" class="wheel" viewBox="-46 -46 812 812" role="img"></svg>
    </div>
    <div class="legend" id="legend"></div>
+   <div class="lyinfo" id="lyinfo"></div>
    <div class="toastrow"><button class="toast" id="toast"></button></div>
    <div class="bar">
      <div class="barrow">
@@ -557,11 +592,11 @@ function drawStatic(){
   el('circle',{cx:C,cy:C,r:354,fill:'rgba(7,16,13,.65)',stroke:'rgba(201,164,92,.5)','stroke-width':1.2},svg);
   gH=el('g',{},svg); // house shading layer
   el('circle',{cx:C,cy:C,r:322,fill:'rgba(245,215,110,.035)',stroke:'none'},svg);
-  [322,258,236,176].forEach((r,i)=>el('circle',{cx:C,cy:C,r,fill:'none',stroke:i<2?'rgba(245,215,110,.45)':'rgba(169,207,224,.35)','stroke-width':1},svg));
+  [322,258,236].forEach((r,i)=>el('circle',{cx:C,cy:C,r,fill:'none',stroke:i<2?'rgba(245,215,110,.45)':'rgba(169,207,224,.35)','stroke-width':1},svg));
   for(let s=0;s<12;s++){const [x1,y1]=xy(s*30,322),[x2,y2]=xy(s*30,354);el('line',{x1,y1,x2,y2,stroke:'rgba(201,164,92,.45)'},svg);
     const [tx,ty]=xy(s*30+15,338);txt(svg,tx,ty,SG[s]+VS,{'font-size':20,fill:s==5?'#ff7a5c':'#c9a45c'});
     for(let d=1;d<30;d++){const [a,b]=xy(s*30+d,322),[c,e]=xy(s*30+d,d%10==0?330:d%5==0?327:325);el('line',{x1:a,y1:b,x2:c,y2:e,stroke:'rgba(201,164,92,.3)'},svg)}}
-  D.cusps.forEach((c,i)=>{const ang=[0,3,6,9].includes(i);const [x1,y1]=xy(c,176),[x2,y2]=xy(c,ang?354:322);
+  D.cusps.forEach((c,i)=>{const ang=[0,3,6,9].includes(i);const [x1,y1]=xy(c,236),[x2,y2]=xy(c,ang?354:322);
     el('line',{x1,y1,x2,y2,stroke:ang?'rgba(245,215,110,.8)':'rgba(232,229,218,.2)','stroke-width':ang?1.8:1},svg);
     const nx=(D.cusps[(i+1)%12]-c+360)%360;const [tx,ty]=xy(c+nx/2,247);txt(svg,tx,ty,ROM[i+1],{'font-size':11,fill:'#a9b3a8',class:'num'})});
   [['AC',D.cusps[0]],['IC',D.cusps[3]],['DC',D.cusps[6]],['MC',D.cusps[9]]].forEach(([l,lon])=>{const [x,y]=xy(lon,378);
@@ -581,33 +616,129 @@ function active(i){const p=days[i].p,q=days[Math.min(i+1,days.length-1)].p;const
     const d=sep(lon,D.natal[n].lon);for(const a in ANG){if(a=='sext')continue;if(FAST.includes(k)&&a=='tri')continue;const o=Math.abs(d-ANG[a]);
       if(o<=orb){const o2=Math.abs(sep(q[k][0],D.natal[n].lon)-ANG[a]);out.push({k,n,a,o,orb,app:o2<o,r:p[k][1]})}}})});
   return out.sort((x,y)=>(y.k=='Marte')-(x.k=='Marte')||x.o/x.orb-y.o/y.orb)}
+// ---- capas (natal · retorno solar + profección · progresiones · tránsitos) ----
+const SRC='#f0a6c8', PRC='#b9a7ff';
+let LY={sr:false,prog:false,tr:true};try{const v=JSON.parse(localStorage.getItem('kb-capas')||'null');if(v)LY=Object.assign(LY,v)}catch(e){}
+const FEM=['Luna','Venus'];
+const LT={es:{h:'Capas',on:n=>n==1?'1 activa':n+' activas',natal:'Carta natal',base:'base',sr:'Retorno solar + profección',prog:'Progresiones',tr:'Tránsitos · Marte en Virgo',
+  lsr:'Retorno solar',lprog:'Progresadas',prof:'Año de profección',
+  srEye:'Retorno solar',srH:'Tu año solar',profEye:'Profección anual',profH:'El tema de tu año',progEye:'Progresiones secundarias',progH:'Tu reloj interno',
+  angN:{ASC:'Ascendente',IC:'Fondo del Cielo',DC:'Descendente',MC:'Medio Cielo'},yr:'año',lord:'regente del año',house:'casa',srCity:'Ciudad de tu cumpleaños',same:'la de tu nacimiento',chg:'Cambiar',useBirth:'Usar mi ciudad de nacimiento',ph:'Escribe y elige de la lista'},
+ en:{h:'Layers',on:n=>n+' on',natal:'Natal chart',base:'base',sr:'Solar return + profection',prog:'Progressions',tr:'Transits · Mars in Virgo',
+  lsr:'Solar return',lprog:'Progressed',prof:'Profection year',
+  srEye:'Solar return',srH:'Your solar year',profEye:'Annual profection',profH:'The theme of your year',progEye:'Secondary progressions',progH:'Your inner clock',
+  angN:{ASC:'Ascendant',IC:'IC',DC:'Descendant',MC:'Midheaven'},yr:'year',lord:'lord of the year',house:'house',srCity:'City of your birthday',same:'your birth city',chg:'Change',useBirth:'Use my birth city',ph:'Type and pick from the list'}};
+function sector(a,b,r1,r2){const [x1,y1]=xy(a,r2),[x2,y2]=xy(b,r2),[x3,y3]=xy(b,r1),[x4,y4]=xy(a,r1);return `M${x1} ${y1} A${r2} ${r2} 0 0 0 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 1 ${x4} ${y4} Z`}
+function lyData(ds){return window.KLY?window.KLY.at(ds):null}
+function ringGlyphs(items,r1,r2,col,gap,size,op){op=op==null?1:op;
+  spread(items,gap).forEach(o=>{const [a,b]=xy(o.lon,r2),[c,d]=xy(o.lon,r2-7);el('line',{x1:a,y1:b,x2:c,y2:d,stroke:col,'stroke-width':1.4,opacity:op},gDyn);
+    const [x,y]=xy(o.dl,(r1+r2)/2-2);const t=txt(gDyn,x,y,o.g,{'font-size':o.small?size*.62:size,fill:col,class:o.small?'num':'',opacity:op});
+    el('title',{},t).textContent=o.tt})}
 function drawDyn(i){
-  gDyn.innerHTML='';gH.innerHTML='';const p=days[i].p;
-  NP.forEach(n=>{const h=document.getElementById('halo-'+n);if(h){h.setAttribute('stroke','none');h.setAttribute('fill','none');h.removeAttribute('class')}});
-  const mh=houseOf(p.Marte[0]);
-  el('path',{d:wedge(mh,176,322),fill:'rgba(255,122,92,.13)'},gH);
+  gDyn.innerHTML='';gH.innerHTML='';const p=days[i].p,ds=days[i].d;
+  NP.forEach(n=>{const h=document.getElementById('halo-'+n);if(h){h.setAttribute('stroke','none');h.setAttribute('fill','none');h.removeAttribute('class');h.removeAttribute('stroke-dasharray')}});
+  const X=(LY.sr||LY.prog)?lyData(ds):null;const on={sr:LY.sr&&X,prog:LY.prog&&X,tr:LY.tr};
+  let r=236;const S={};if(on.sr){const wd=X.sr.overlap?64:50;S.sr=[r-wd,r];r-=wd}if(on.prog){S.prog=[r-48,r];r-=48}if(on.tr){S.tr=[r-60,r];r-=60}
+  const RC=r;
+  Object.values(S).forEach(([a])=>el('circle',{cx:C,cy:C,r:a,fill:'none',stroke:'rgba(169,207,224,.3)','stroke-width':1},gDyn));
+  D.cusps.forEach((c,k)=>{const ang=[0,3,6,9].includes(k);const [x1,y1]=xy(c,RC),[x2,y2]=xy(c,236);el('line',{x1,y1,x2,y2,stroke:ang?'rgba(245,215,110,.55)':'rgba(232,229,218,.13)','stroke-width':ang?1.4:1},gDyn)});
+  if(on.sr){const pr=X.prof;
+    el('path',{d:sector(pr.sign*30,pr.sign*30+30,322,354),fill:'rgba(245,215,110,.28)'},gH);
+    const h=document.getElementById('halo-'+pr.lord);if(h){h.setAttribute('stroke','#f5d76e');h.setAttribute('stroke-width',2);h.setAttribute('stroke-dasharray','4 3');h.setAttribute('fill','rgba(245,215,110,.12)')}
+    const [a,b]=S.sr;el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:SRC,'stroke-opacity':.12,'stroke-width':b-a},gDyn);
+    const srIt=(Q,lab)=>{const it=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].map(k=>({lon:Q.natal[k].lon,g:GL[k]+VS,tt:lab+': '+PN[L][k]+' '+fmt(Q.natal[k].lon)}));
+      it.push({lon:Q.cusps[0],g:'AC',small:1,tt:lab+': ASC '+fmt(Q.cusps[0])},{lon:Q.cusps[9],g:'MC',small:1,tt:lab+': MC '+fmt(Q.cusps[9])});return it};
+    const Rs=X.sr,yl=Q=>Q.utc.getUTCFullYear();
+    const angL=(Q,r1,r2,op)=>[Q.cusps[0],Q.cusps[9]].forEach(l=>{const [x1,y1]=xy(l,r1),[x2,y2]=xy(l,r2);el('line',{x1,y1,x2,y2,stroke:SRC,'stroke-width':2,opacity:op},gDyn)});
+    if(!Rs.overlap){angL(Rs,a,b,1);ringGlyphs(srIt(Rs,LT[L].lsr+' '+yl(Rs)),a,b,SRC,10,16)}
+    else{const m=(a+b)/2,wN=Rs.w,opN=.4+.6*wN,opO=1-.6*wN;
+      el('circle',{cx:C,cy:C,r:m,fill:'none',stroke:SRC,'stroke-opacity':.25,'stroke-dasharray':'3 4'},gDyn);
+      angL(Rs.next,m,b,opN);ringGlyphs(srIt(Rs.next,LT[L].lsr+' '+yl(Rs.next)),m,b,SRC,10,14,opN);
+      angL(Rs,a,m,opO);ringGlyphs(srIt(Rs,LT[L].lsr+' '+yl(Rs)),a,m,'#d98fb0',10,14,opO)}}
+  if(on.prog){const [a,b]=S.prog;const P=X.prog.p;el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:PRC,'stroke-opacity':.12,'stroke-width':b-a},gDyn);
+    const it=['Sol','Luna','Mercurio','Venus','Marte'].map(k=>({lon:P[k].lon,g:GL[k]+VS,tt:LT[L].lprog+': '+PN[L][k]+' '+fmt(P[k].lon)}));
+    it.push({lon:P.ASC.lon,g:'AC',small:1,tt:LT[L].lprog+': ASC '+fmt(P.ASC.lon)},{lon:P.MC.lon,g:'MC',small:1,tt:LT[L].lprog+': MC '+fmt(P.MC.lon)});
+    ringGlyphs(it,a,b,PRC,11,16)}
   const act=active(i);
-  act.forEach(x=>{const close=1-x.o/x.orb;const col=COL[x.a];const isM=x.k=='Marte';
-    if(isM){el('path',{d:wedge(D.natal[x.n].h,258,322),fill:col,opacity:(.05+.2*close).toFixed(3)},gH);
-      const h=document.getElementById('halo-'+x.n);if(h){h.setAttribute('stroke',col);h.setAttribute('stroke-width',1.5+2*close);h.setAttribute('fill',col);h.setAttribute('fill-opacity',(.08+.25*close).toFixed(2));if(x.o<=1)h.setAttribute('class','pulse')}}
-    if(!isM&&x.o>x.orb*.6)return;
-    const [x1,y1]=xy(p[x.k][0],174),[x2,y2]=xy(D.natal[x.n].lon,174);
-    el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':isM?(1+3*close):1.2,opacity:(isM?.25+.75*close:.6).toFixed(2),'stroke-dasharray':(x.a=='tri'||x.a=='sext')?'6 5':'',filter:isM&&x.o<=1.5?'url(#glow)':''},gDyn)});
-  const items=TP.concat('Luna').map(k=>({k,lon:p[k][0],r:p[k][1]}));
-  const mAct=act.find(x=>x.k=='Marte');
-  spread(items,8.5).forEach(o=>{const isM=o.k=='Marte';const col=isM?'#ff7a5c':'#a9cfe0';
-    const [a,b]=xy(o.lon,176),[c,d]=xy(o.lon,186);el('line',{x1:a,y1:b,x2:c,y2:d,stroke:col,'stroke-width':1.6},gDyn);
-    if(isM){const [hx,hy]=xy(o.dl,207);const ring=mAct?COL[mAct.a]:'#ff7a5c';
-      el('circle',{cx:hx,cy:hy,r:19,fill:'rgba(255,122,92,.18)',stroke:ring,'stroke-width':mAct?2.5:1,filter:mAct&&mAct.o<=1.5?'url(#glow)':'',class:mAct&&mAct.o<=1?'pulse':''},gDyn)}
-    const [x,y]=xy(o.dl,207);const t=txt(gDyn,x,y,GL[o.k]+VS,{'font-size':isM?23:18,fill:col});
-    if(o.r&&o.k!='Nodo'&&o.k!='Luna'){const [rx,ry]=xy(o.dl,229);txt(gDyn,rx,ry,'℞',{'font-size':10,fill:col,class:'num'})}
-    el('title',{},t).textContent=PN[L][o.k]+' '+fmt(o.lon)+(o.r?' ℞':'')});
-  txt(gDyn,C,C-30,L=='es'?'MARTE':'MARS',{'font-size':13,fill:'#a9b3a8',class:'num','letter-spacing':3});
-  txt(gDyn,C,C,fmt(p.Marte[0])+(p.Marte[1]?' ℞':''),{'font-size':22,fill:'#ff7a5c',class:'num'});
-  txt(gDyn,C,C+28,(L=='es'?'casa ':'house ')+ROM[mh],{'font-size':14,fill:'#e8e5da',class:'num'});
-  txt(gDyn,C,C+48,HT[L][mh],{'font-size':10.5,fill:'#a9b3a8',class:'num'});
-  return act;
-}
+  if(on.tr){const [ri]=S.tr;const mh=houseOf(p.Marte[0]);
+    el('path',{d:wedge(mh,ri,322),fill:'rgba(255,122,92,.11)'},gH);
+    act.forEach(x=>{const close=1-x.o/x.orb;const col=COL[x.a];const isM=x.k=='Marte';
+      if(isM){el('path',{d:wedge(D.natal[x.n].h,258,322),fill:col,opacity:(.05+.2*close).toFixed(3)},gH);
+        const h=document.getElementById('halo-'+x.n);if(h){h.setAttribute('stroke',col);h.setAttribute('stroke-width',1.5+2*close);h.setAttribute('fill',col);h.setAttribute('fill-opacity',(.08+.25*close).toFixed(2));if(x.o<=1)h.setAttribute('class','pulse')}}
+      if(!isM&&x.o>x.orb*.6)return;
+      const [x1,y1]=xy(p[x.k][0],ri-2),[x2,y2]=xy(D.natal[x.n].lon,ri-2);
+      el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':isM?(1+3*close):1.2,opacity:(isM?.25+.75*close:.6).toFixed(2),'stroke-dasharray':(x.a=='tri'||x.a=='sext')?'6 5':'',filter:isM&&x.o<=1.5?'url(#glow)':''},gDyn)});
+    const items=TP.concat('Luna').map(k=>({k,lon:p[k][0],r:p[k][1]}));const mAct=act.find(x=>x.k=='Marte');const sm=ri<150;
+    spread(items,sm?10:8.5).forEach(o=>{const isM=o.k=='Marte';const col=isM?'#ff7a5c':'#a9cfe0';
+      const [a,b]=xy(o.lon,ri),[c,d]=xy(o.lon,ri+10);el('line',{x1:a,y1:b,x2:c,y2:d,stroke:col,'stroke-width':1.6},gDyn);
+      if(isM){const [hx,hy]=xy(o.dl,ri+31);const ring=mAct?COL[mAct.a]:'#ff7a5c';
+        el('circle',{cx:hx,cy:hy,r:sm?15:19,fill:'rgba(255,122,92,.18)',stroke:ring,'stroke-width':mAct?2.5:1,filter:mAct&&mAct.o<=1.5?'url(#glow)':'',class:mAct&&mAct.o<=1?'pulse':''},gDyn)}
+      const [x,y]=xy(o.dl,ri+31);const t=txt(gDyn,x,y,GL[o.k]+VS,{'font-size':isM?(sm?19:23):(sm?15:18),fill:col});
+      if(o.r&&o.k!='Nodo'&&o.k!='Luna'){const [rx,ry]=xy(o.dl,ri+52);txt(gDyn,rx,ry,'℞',{'font-size':sm?8:10,fill:col,class:'num'})}
+      el('title',{},t).textContent=PN[L][o.k]+' '+fmt(o.lon)+(o.r?' ℞':'')});
+    const f=Math.max(.6,Math.min(1,RC/176));
+    txt(gDyn,C,C-30*f,L=='es'?'MARTE':'MARS',{'font-size':13*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
+    txt(gDyn,C,C,fmt(p.Marte[0])+(p.Marte[1]?' ℞':''),{'font-size':22*f,fill:'#ff7a5c',class:'num'});
+    txt(gDyn,C,C+28*f,(L=='es'?'casa ':'house ')+ROM[mh],{'font-size':14*f,fill:'#e8e5da',class:'num'});
+    if(f>.9)txt(gDyn,C,C+48,HT[L][mh],{'font-size':10.5,fill:'#a9b3a8',class:'num'});
+  } else if(X){const f=Math.max(.6,Math.min(1,RC/176));
+    txt(gDyn,C,C-28*f,(L=='es'?'AÑO DE CASA':'HOUSE YEAR'),{'font-size':12*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
+    txt(gDyn,C,C+2*f,ROM[X.prof.house]+' · '+SIGNS[L][X.prof.sign],{'font-size':24*f,fill:'#f5d76e',class:'num'});
+    txt(gDyn,C,C+30*f,GL[X.prof.lord]+VS+' '+PN[L][X.prof.lord],{'font-size':14*f,fill:'#e8e5da'})}
+  renderLayers(ds,X,p.Marte[0]);
+  return act}
+function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span><span><i style="background:rgba(245,215,110,.55);border-radius:2px"></i>${LT[L].prof}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;return s}
+function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=1+(LY.sr?1:0)+(LY.prog?1:0)+(LY.tr?1:0);const wasOpen=box.open;
+  const row=(k,c,lab,dis)=>`<label class="cap"><input type="checkbox" data-ly="${k}"${k=='natal'||LY[k]?' checked':''}${dis?' disabled':''}><i style="background:${c}"></i><span>${lab}</span>${dis?`<small>${T.base}</small>`:''}</label>`;
+  box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${row('tr','#ff7a5c',T.tr)}</div>`;
+  box.open=wasOpen;
+  box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update()})}
+function profWheel(pr){const W=300,c=150,RUL=window.KLayers.RULER;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
+  const arc=(r1,r2,d1,d2)=>{const [a,b]=P(r2,d1),[e,f]=P(r2,d2),[g,h]=P(r1,d2),[i,j]=P(r1,d1);return `M${a} ${b} A${r2} ${r2} 0 0 0 ${e} ${f} L${g} ${h} A${r1} ${r1} 0 0 1 ${i} ${j} Z`};
+  const base=pr.age-pr.age%12;let g='';
+  for(let k=1;k<=12;k++){const d1=180+(k-1)*30,d2=d1+30,dm=d1+15,sg=(pr.ascSign+k-1)%12,cur=k==pr.house;
+    g+=`<path d="${arc(34,146,d1,d2)}" fill="${cur?'rgba(245,215,110,.22)':'rgba(7,16,13,.4)'}" stroke="rgba(201,164,92,.35)"/>`;
+    let [x,y]=P(130,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#c9a45c'}" font-size="15" text-anchor="middle" dominant-baseline="central">${SG[sg]+VS}</text>`;
+    [x,y]=P(103,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#e8e5da'}" font-size="11" text-anchor="middle" dominant-baseline="central" class="num">${ROM[k]}</text>`;
+    [x,y]=P(84,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#a9b3a8'}" font-size="13" text-anchor="middle" dominant-baseline="central">${GL[RUL[sg]]+VS}</text>`;
+    [x,y]=P(60,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#a9b3a8'}" font-size="${cur?13:10.5}" font-weight="${cur?600:400}" text-anchor="middle" dominant-baseline="central" class="num">${base+k-1}</text>`}
+  [146,116,92,72,34].forEach(r=>g+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(201,164,92,.3)"/>`);
+  g+=`<text x="${c}" y="${c}" fill="#f5d76e" font-size="11" text-anchor="middle" dominant-baseline="central" class="num">AC</text>`;
+  return `<svg class="profw" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L=='es'?'Rueda de profecciones':'Profection wheel'}">${g}</svg>`}
+function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
+function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!X||(!LY.sr&&!LY.prog)){box.innerHTML='';return}
+  const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
+  const pt=(t)=>`<span class="adv">${t}</span>`;
+  if(LY.sr){const R=X.sr,pr=X.prof,city=window.KSRCITY||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
+    const ang=R.angular.map(x=>es?`${P[x.k]} está en el ${T.angN[x.a]} del retorno`:`${P[x.k]} sits on the return's ${T.angN[x.a]}`);
+    const one=(Q,es)=>es?`Ascendente del año en ${SG2[Q.ascSign]}, sobre tu casa ${ROM[Q.ascNatH]} natal, y Sol en la casa ${ROM[Q.sunH]} del año, la de ${H[Q.sunH]}`:`Ascendant of the year in ${SG2[Q.ascSign]}, over your natal house ${ROM[Q.ascNatH]}, and Sun in house ${ROM[Q.sunH]} of the year, ${H[Q.sunH]}`;
+    const angs=Q=>Q.angular.map(x=>es?`${P[x.k]} en el ${T.angN[x.a]}`:`${P[x.k]} on the ${T.angN[x.a]}`).join(', ');
+    let srTxt,eyeY,bar='';const N2=R.next,y0=R.utc.getUTCFullYear(),y1=N2.utc.getUTCFullYear();
+    if(!R.overlap){eyeY=`${y0}–${String(y0+1).slice(2)}`;
+      srTxt=es?`Tu año solar empezó el ${dWhen(R.utc)}${cityS?' en '+cityS:''}: ${one(R,1)}, que es lo que este año viene a iluminar.${R.angular.length?' Con '+angs(R)+' del retorno, su tema pesa todo el año.':''}${mh?` Hoy Marte en tránsito pasa por la casa ${ROM[mh]} de tu retorno, la de ${H[mh]}.`:''} Tu próximo retorno empieza a sentirse desde tu anticumpleaños, el ${dWhen(R.anti)}. ${pt(`Por tanto, este año rinde más cuando le das tiempo y presencia a ${H[R.sunH]}.`)}`
+        :`Your solar year began on ${dWhen(R.utc)}${cityS?' in '+cityS:''}: ${one(R,0)}, which is what this year comes to light up.${R.angular.length?' With '+angs(R)+' of the return, its theme weighs all year.':''}${mh?` Today transiting Mars is moving through house ${ROM[mh]} of your return, ${H[mh]}.`:''} Your next return starts to be felt from your anti-birthday, on ${dWhen(R.anti)}. ${pt(`So this year pays off most when you give time and presence to ${H[R.sunH]}.`)}`}
+    else{const pc=Math.round(R.w*100);eyeY=`${y0} → ${y1}`;
+      bar=`<div class="xfade"><span>${y0}</span><div class="xbar"><i style="width:${pc}%"></i></div><span>${y1}</span></div>`;
+      srTxt=es?`Estás en temporada de traslape. Desde tu anticumpleaños, el ${dWhen(R.anti)}, tu retorno de ${y1} ya empezó a sentirse, y el de ${y0} se va apagando hasta tu cumpleaños. Hoy el que entra pesa alrededor de ${pc}%.</p><p><b>El que sale (${dWhen(R.utc)}):</b> ${one(R,1)}${R.angular.length?'; con '+angs(R):''}.</p><p><b>El que entra (${dWhen(N2.utc)}):</b> ${one(N2,1)}${N2.angular.length?'; con '+angs(N2):''}.${mh?` Hoy Marte en tránsito pasa por la casa ${ROM[window.KLY.houseIn(N2.cusps,mlon)]} del retorno que entra.`:''} ${pt(`Por tanto, cierra con calma lo de ${H[R.sunH]} mientras le haces espacio a ${H[N2.sunH]}, que es lo que viene.`)}`
+        :`You are in an overlap season. Since your anti-birthday on ${dWhen(R.anti)}, your ${y1} return has started to be felt, while the ${y0} one fades out until your birthday. Today the incoming one weighs about ${pc}%.</p><p><b>Outgoing (${dWhen(R.utc)}):</b> ${one(R,0)}${R.angular.length?'; with '+angs(R):''}.</p><p><b>Incoming (${dWhen(N2.utc)}):</b> ${one(N2,0)}${N2.angular.length?'; with '+angs(N2):''}.${mh?` Today transiting Mars is moving through house ${ROM[window.KLY.houseIn(N2.cusps,mlon)]} of the incoming return.`:''} ${pt(`So close what belongs to ${H[R.sunH]} calmly while you make room for ${H[N2.sunH]}, which is what is coming.`)}`}
+    out+=`<article class="lycard" style="--c:${SRC}"><span class="eye">${T.srEye} · ${eyeY}</span><h3>${T.srH}</h3><div class="srcity"><span>${T.srCity}: <b>${esc(city)}</b>${window.KSRSAME?` <small>(${T.same})</small>`:''}</span><button type="button" class="srchg">${T.chg}</button><div class="srbox" hidden><input type="text" class="srin" placeholder="${T.ph}" autocomplete="off"><div class="srsug"></div>${window.KSRSAME?'':`<button type="button" class="srbirth">${T.useBirth}</button>`}</div></div>${bar}<p>${srTxt}</p></article>`;
+    const profTxt=es?`Tienes ${pr.age} años: es tu año de casa ${ROM[pr.house]}, en ${SG2[pr.sign]}, la casa de ${H[pr.house]}. El regente del año es ${P[pr.lord]}, que en tu carta natal está en ${SG2[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}. ${pt(`Por tanto, los temas de ${H[pr.house]} marcan el tono de este año, y cada vez que ${P[pr.lord]} se mueva en el cielo lo vas a sentir más de cerca.`)}`
+      :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, in ${SG2[pr.sign]}, the house of ${H[pr.house]}. The lord of the year is ${P[pr.lord]}, which in your natal chart is in ${SG2[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}. ${pt(`So ${H[pr.house]} set the tone of this year, and whenever ${P[pr.lord]} moves in the sky you will feel it more closely.`)}`;
+    out+=`<article class="lycard" style="--c:#f5d76e"><span class="eye">${T.profEye}</span><h3>${T.profH}</h3>${profWheel(pr)}<p>${profTxt}</p></article>`}
+  if(LY.prog){const G=X.prog,ps=G.p;const art=k=>es?(FEM.includes(k)?`tu ${P[k]} progresada`:`tu ${P[k]} progresado`):`your progressed ${P[k]}`;
+    const asp=G.asp.filter(x=>x.k!=x.n).slice(0,2).map(x=>es?`${art(x.k)} hace ${UI[L].asp[x.a]} con tu ${P[x.n]} natal (a ${dm(x.o)})`:`${art(x.k)} makes a ${UI[L].asp[x.a]} to your natal ${P[x.n]} (${dm(x.o)} away)`);
+    const mH=ps.Luna.h;
+    const t=es?`Tu Sol progresado está en ${fmt(ps.Sol.lon)}, en tu casa ${ROM[ps.Sol.h]}, la de ${H[ps.Sol.h]}: es hacia donde madura tu identidad estos años. Tu Luna progresada recorre ${SG2[G.moonSign]} en tu casa ${ROM[mH]} y entra a ${SG2[G.moonNextSign]} hacia el ${dFull(G.moonNext)}.${asp.length?' Ahora mismo '+asp.join(', y ')+'.':''} ${pt(`Por tanto, tu necesidad emocional de esta etapa pasa por ${H[mH]}; ahí vale la pena poner atención y cuidado.`)}`
+      :`Your progressed Sun is at ${fmt(ps.Sol.lon)}, in your house ${ROM[ps.Sol.h]}, ${H[ps.Sol.h]}: that is where your identity is maturing these years. Your progressed Moon is moving through ${SG2[G.moonSign]} in your house ${ROM[mH]} and enters ${SG2[G.moonNextSign]} around ${dFull(G.moonNext)}.${asp.length?' Right now '+asp.join(', and ')+'.':''} ${pt(`So your emotional need in this stage runs through ${H[mH]}; that is where attention and care pay off.`)}`;
+    out+=`<article class="lycard" style="--c:${PRC}"><span class="eye">${T.progEye}</span><h3>${T.progH}</h3><p>${t}</p></article>`}
+  box.innerHTML=out;
+  const sc=box.querySelector('.srcity');if(sc){const bx=sc.querySelector('.srbox'),inp=sc.querySelector('.srin'),sg=sc.querySelector('.srsug');
+    sc.querySelector('.srchg').onclick=()=>{bx.hidden=!bx.hidden;if(!bx.hidden)inp.focus()};
+    inp.oninput=()=>{const r=window.KcitySearch(inp.value);sg.innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')};
+    sg.onclick=e=>{const b=e.target.closest('button');if(b)window.KsetSRCity(+b.dataset.i)};
+    const bb=sc.querySelector('.srbirth');if(bb)bb.onclick=()=>window.KsetSRCity(null)}}
+window.KredrawLayers=()=>update();
+
 const dObj=ds=>new Date(ds+'T12:00:00');
 const diff=(a,b)=>Math.round((dObj(a)-dObj(b))/864e5);
 function dShort(ds){const d=dObj(ds),u=UI[L];return L=='es'?`${d.getDate()} ${u.months[d.getMonth()].slice(0,3)}`:`${u.months[d.getMonth()].slice(0,3)} ${d.getDate()}`}
@@ -797,7 +928,7 @@ function drawTrack(){const tr=document.getElementById('track');tr.querySelectorA
   if(st.length==2){const b=document.createElement('div');b.className='band';b.style.left=pos(st[0])+'%';b.style.width=(pos(st[1])-pos(st[0]))+'%';b.style.background='rgba(255,122,92,.45)';tr.insertBefore(b,slider)}
   D.events.filter(e=>(e.t=='Marte'&&e.kind=='asp'&&e.a!='sext')||(e.kind=='luna'&&e.ecl)).forEach(e=>{const k=dayIndex(e.date);if(k<0)return;const t=document.createElement('div');t.className='tick';t.style.left=(k/N*100)+'%';t.style.background=e.kind=='luna'?'#5fd4a8':COL[e.a];t.style.opacity=.75;tr.insertBefore(t,slider)});
   document.getElementById('keys').innerHTML=`<span>${dShort(days[0].d)}</span><span><i style="background:rgba(255,122,92,.6)"></i>${UI[L].retro}</span><span><i style="background:#ffe9a8;width:3px"></i>${UI[L].key}</span><span><i style="background:#5fd4a8;width:3px"></i>${UI[L].ecl}</span><span>${dShort(days[N].d)}</span>`;
-  document.getElementById('legend').innerHTML=`<span><i style="background:#f5d76e"></i>${UI[L].natal}</span><span><i style="background:#a9cfe0"></i>${UI[L].transit}</span>`+Object.keys(COL).filter(a=>a!='sext').map(a=>`<span><i style="background:${COL[a]}"></i>${AG[a]+VS} ${UI[L].asp[a]}</span>`).join('')}
+  document.getElementById('legend').innerHTML=`<span><i style="background:#f5d76e"></i>${UI[L].natal}</span><span><i style="background:#a9cfe0"></i>${UI[L].transit}</span>`+Object.keys(COL).filter(a=>a!='sext').map(a=>`<span><i style="background:${COL[a]}"></i>${AG[a]+VS} ${UI[L].asp[a]}</span>`).join('')+lyLegend()}
 let filt={};
 function pass(e,f){if(!f||f=='all')return true;if(f=='mars')return e.t=='Marte';if(f=='slow')return e.kind=='asp'&&SLOW.includes(e.t);if(f=='fast')return e.kind=='asp'&&FAST.includes(e.t);if(f=='moon')return e.kind=='luna'}
 function renderMonthsFull(){const box=document.getElementById('months');const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.m);
@@ -834,7 +965,7 @@ function showView(){const v=VIEW;document.getElementById('v-diario').hidden=v!='
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;try{if(location.hash!='#'+VIEW)location.hash=VIEW}catch(e){}showView();window.scrollTo(0,0)});
 window.addEventListener('hashchange',()=>{VIEW=VMAP[location.hash]||'resumen';showView()});
-function setLang(l){L=l;window.KL=l;document.documentElement.lang=l=='es'?'es-MX':'en';
+function setLang(l){L=l;setTimeout(renderCapas,0);window.KL=l;document.documentElement.lang=l=='es'?'es-MX':'en';
   document.querySelectorAll('[data-t]').forEach(n=>n.innerHTML=UI[L][n.dataset.t]);document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l==L));
   document.getElementById('chipHelp').textContent=UI[L].chipHelp;document.getElementById('trackHelp').textContent=UI[L].trackHelp;
   renderSumm();drawStatic();drawTrack();update();renderDBox(true);renderDList();if(DTOK&&!DNOTES)dLoad();renderInfo();renderMonths();renderNatal();renderHist();renderLife()}
@@ -845,7 +976,7 @@ document.getElementById('bNext').onclick=()=>go(+slider.value+1);
 const keyEv=D.events.filter(e=>e.pr>=2);
 document.getElementById('bPrevE').onclick=()=>{const ds=days[+slider.value].d;const e=keyEv.filter(e=>e.date<ds).pop();if(e)go(dayIndex(e.date))};
 document.getElementById('bNextE').onclick=()=>{const ds=days[+slider.value].d;const e=keyEv.find(e=>e.date>ds);if(e)go(dayIndex(e.date))};
-window.KsetLang=setLang;setLang(L);showView();
+window.KsetLang=setLang;setLang(L);renderCapas();showView();
 const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
 {const k=dayIndex(today);go(k>=0?k:(today<days[0].d?0:days.length-1))}
 }
@@ -1190,8 +1321,65 @@ function natal(utc,lat,lon,tabs){
   for(const k in out) out[k].h=houseOf(out[k].lon);
   return {natal:out,cusps:h.cusps};
 }
-const api={zonedToUtc,tzOffsetMin,natal,houses};
+function bodyLon(k,utc){return n360(eclLon(BODIES[k],A.MakeTime(utc)))}
+const api={zonedToUtc,tzOffsetMin,natal,houses,bodyLon,obliquity:utc=>obliquity(A.MakeTime(utc))};
 if(typeof module!=='undefined')module.exports=api; else root.KEngine=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+// Capas: retorno solar + profección anual, progresiones secundarias (Karbonarts)
+(function(root){
+const E=root.KEngine||(typeof require!=='undefined'?require('./engine.js'):null);
+const D2R=Math.PI/180,R2D=180/Math.PI,n360=x=>((x%360)+360)%360;
+const sep=(a,b)=>Math.abs(((a-b+540)%360)-180);
+const RULER=['Marte','Venus','Mercurio','Luna','Sol','Mercurio','Venus','Marte','Júpiter','Saturno','Saturno','Júpiter'];
+const ANG={conj:0,opp:180,sq:90,tri:120,sext:60};
+const YEAR=365.2422*864e5;
+function houseOf(c,l){for(let i=0;i<12;i++){const a=c[i],b=c[(i+1)%12];if(n360(l-a)<n360(b-a))return i+1}return 12}
+// momento exacto en que el Sol vuelve a su grado natal, cerca del cumpleaños de ese año
+function srMoment(sun,birth,year){
+  let t=Date.UTC(year,birth.getUTCMonth(),birth.getUTCDate(),birth.getUTCHours(),birth.getUTCMinutes());
+  for(let i=0;i<8;i++){const d=((sun-E.bodyLon('Sol',new Date(t))+540)%360)-180;t+=d/0.98565*864e5;if(Math.abs(d)<1e-5)break}
+  return new Date(t)}
+function ascFromMc(mc,eps,lat){
+  const e=eps*D2R,f=lat*D2R;const ramc=Math.atan2(Math.sin(mc*D2R)*Math.cos(e),Math.cos(mc*D2R));
+  return n360(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(e)+Math.tan(f)*Math.sin(e)))*R2D)}
+function angOf(R){const angs=[['ASC',R.cusps[0]],['IC',R.cusps[3]],['DC',R.cusps[6]],['MC',R.cusps[9]]];const out=[];
+  ['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].forEach(k=>{angs.forEach(([a,l])=>{if(sep(R.natal[k].lon,l)<=8)out.push({k,a})})});return out}
+function make(ctx){
+  // ctx: birthUtc, lat, lon, srLat, srLon, natal, cusps, tabs
+  const B=ctx.birthUtc, N=ctx.natal, sunN=N.Sol.lon, srC={};
+  function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const r=E.natal(u,ctx.srLat,ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
+  function at(ds){
+    const now=new Date(ds+'T12:00:00Z');
+    let y=now.getUTCFullYear();let R=sr(y);if(R.utc>now){y--;R=sr(y)}
+    // anticumpleaños: el Sol en oposición a su lugar natal; desde ahí el próximo retorno ya actúa
+    const Rn=sr(y+1);let alo=R.utc.getTime(),ahi=Rn.utc.getTime();
+    for(let i=0;i<40;i++){const m=(alo+ahi)/2;if(n360(E.bodyLon('Sol',new Date(m))-sunN)<180)alo=m;else ahi=m}
+    const anti=new Date(ahi), overlap=now>=anti, w=overlap?(now-anti)/(Rn.utc-anti):0;
+    const pack=X=>({utc:X.utc,natal:X.natal,cusps:X.cusps,sunH:X.natal.Sol.h,ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),angular:angOf(X)});
+    const age=y-B.getUTCFullYear();
+    // profección anual (signos enteros desde el Ascendente natal)
+    const ascS=Math.floor(N.ASC.lon/30), pS=(ascS+age)%12, lord=RULER[pS];
+    const prof={age,house:age%12+1,sign:pS,lord,lordNat:N[lord],lordSR:R.natal[lord],ascSign:ascS};
+    const srOut=Object.assign(pack(R),{anti,overlap,w,next:pack(Rn)});
+    // progresiones secundarias: un día después del nacimiento por cada año de vida
+    const yrs=(now-B)/YEAR, pu=new Date(B.getTime()+yrs*864e5);
+    const P=E.natal(pu,ctx.lat,ctx.lon,ctx.tabs).natal;
+    const arc=n360(P.Sol.lon-sunN), pmc=n360(N.MC.lon+arc), pasc=ascFromMc(pmc,E.obliquity(pu),ctx.lat);
+    const pr={}; ['Sol','Luna','Mercurio','Venus','Marte'].forEach(k=>pr[k]={lon:P[k].lon,r:P[k].r,h:houseOf(ctx.cusps,P[k].lon)});
+    pr.ASC={lon:pasc,h:1};pr.MC={lon:pmc,h:10};
+    // fecha del próximo cambio de signo de la Luna progresada (~1° por mes)
+    const mLon=P.Luna.lon, nextSign=(Math.floor(mLon/30)+1)%12;
+    let lo=0,hi=2.6;const ml=f=>E.bodyLon('Luna',new Date(B.getTime()+(yrs+f)*864e5));
+    for(let i=0;i<30;i++){const m=(lo+hi)/2;if(n360(ml(m)-mLon)<n360(nextSign*30-mLon))lo=m;else hi=m}
+    const moonNext=new Date(now.getTime()+hi*YEAR).toISOString().slice(0,10);
+    const asp=[];['Sol','Luna','Mercurio','Venus','Marte','ASC','MC'].forEach(k=>{Object.keys(N).forEach(n=>{if(n==='Lilith')return;if(k===n&&k!=='Luna')return;
+      const d=sep(pr[k].lon,N[n].lon);for(const a in ANG){const o=Math.abs(d-ANG[a]);if(o<=(k==='Luna'?1:1)){asp.push({k,n,a,o})}}})});
+    asp.sort((a,b)=>a.o-b.o);
+    return {sr:srOut,prof,prog:{p:pr,arc,moonSign:Math.floor(mLon/30),moonNext,moonNextSign:nextSign,asp:asp.slice(0,4)}}}
+  return {at,houseIn:houseOf}}
+const api={make,RULER};
+if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <script>// Cálculo de cruces, textos y temporadas para cualquier carta
@@ -1447,7 +1635,7 @@ window.KL=L;
 const T={
  es:{eye:'Karbonarts · reloj de tránsitos',title:'Marte en Virgo <em>en tu carta</em>',
   lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
-  name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',cityPh:'Escribe y elige de la lista',
+  name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',bcity:'¿Dónde pasaste tu último cumpleaños? (opcional)',bcityH:'Es para tu retorno solar. Si lo dejas vacío, usamos tu ciudad de nacimiento.',cityPh:'Escribe y elige de la lista',
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
   eAge:'El reloj está disponible solo para personas de 18 años o más.',eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
@@ -1458,7 +1646,7 @@ const T={
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
-  name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',cityPh:'Type and pick from the list',
+  name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',bcity:'Where did you spend your last birthday? (optional)',bcityH:'It is for your solar return. If you leave it empty, we use your city of birth.',cityPh:'Type and pick from the list',
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
   eAge:'The clock is available only to people aged 18 or older.',eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
@@ -1471,7 +1659,7 @@ const T={
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const ALIAS={'ciudad de mexico':'Mexico City','cdmx':'Mexico City','df':'Mexico City','nueva york':'New York City','new york':'New York City','londres':'London','paris':'Paris','roma':'Rome','munich':'Munich','múnich':'Munich','moscu':'Moscow','pekin':'Beijing','tokio':'Tokyo','ginebra':'Geneva','lisboa':'Lisbon','varsovia':'Warsaw','atenas':'Athens','estambul':'Istanbul','el cairo':'Cairo','berlin':'Berlin','viena':'Vienna','bruselas':'Brussels','copenhague':'Copenhagen','estocolmo':'Stockholm','toronto':'Toronto','montreal':'Montréal','los angeles':'Los Angeles','san francisco':'San Francisco','guadalajara':'Guadalajara','monterrey':'Monterrey'};
 const IDX=C.c.map(r=>norm(r[0]));
-let chosen=null, hl=-1, list=[];
+let chosen=null, hl=-1, list=[], chosen2=null, list2=[];
 function search(q){q=norm(q.trim());if(q.length<2)return[];const al=ALIAS[q];const out=[];
   C.c.forEach((r,i)=>{const n=IDX[i];if((al&&r[0]===al)||n.startsWith(q))out.push(i)});
   if(out.length<8)C.c.forEach((r,i)=>{if(!out.includes(i)&&IDX[i].includes(q))out.push(i)});
@@ -1482,7 +1670,7 @@ function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
   box.classList.toggle('on',list.length>0)}
 function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
 function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOn)}</p>`:`<label class="fld"><span>${esc(t.cupL)}</span><input type="text" id="iCup" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MARTE-XXXXX"><em class="hint">${esc(t.cupHint)}</em></label>`;$('hTime').textContent=t.hTime;
-  $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
+  $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('lBCity').textContent=t.bcity;$('hBCity').textContent=t.bcityH;$('iBCity').placeholder=t.cityPh;if(chosen2!=null)$('iBCity').value=label(chosen2);$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
   if(window.KD){renderCta();updWho()}}
@@ -1493,7 +1681,10 @@ $('iCity').addEventListener('keydown',e=>{const b=$('sug').querySelectorAll('but
   if(e.key==='ArrowDown'){hl=Math.min(b.length-1,hl+1);e.preventDefault()}else if(e.key==='ArrowUp'){hl=Math.max(0,hl-1);e.preventDefault()}else if(e.key==='Enter'&&hl>=0){pick(hl);e.preventDefault();return}else return;
   b.forEach((x,k)=>x.classList.toggle('hl',k===hl))});
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)});
-document.addEventListener('click',e=>{if(!e.target.closest('.city'))$('sug').classList.remove('on')});
+document.addEventListener('click',e=>{if(!e.target.closest('.city'))$('sug').classList.remove('on');if(!e.target.closest('.city2'))$('sug2').classList.remove('on')});
+$('iBCity').addEventListener('input',()=>{chosen2=null;list2=search($('iBCity').value);const box=$('sug2');
+  box.innerHTML=list2.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');box.classList.toggle('on',list2.length>0)});
+$('sug2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=list2[+b.dataset.k];if(i==null)return;chosen2=i;$('iBCity').value=label(i);$('sug2').classList.remove('on')});
 function maskDate(v){const d=v.replace(/\D/g,'').slice(0,8);return d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d}
 function maskTime(v){const d=v.replace(/\D/g,'').slice(0,4);return d.length>2?d.slice(0,2)+':'+d.slice(2):d}
 $('iDate').addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;e.target.value=maskDate(e.target.value)});
@@ -1509,8 +1700,15 @@ function compute(inp){
   const utc=KEngine.zonedToUtc(y,m,d,hh,mi,tz);
   const N=KEngine.natal(utc,r[2],r[3],KTABS);
   const B=KApp.build(N.natal,N.cusps,KST,KTX);
+  window.KLYctx={utc,r,N,city:inp.city};mkLY(inp.bcity);
   const D={natal:B.natal,cusps:B.cusps,days:B.days,events:B.events,months:B.months,tpl:KTX.tpl,inp,city:r};
   buildExtras(D);return D}
+function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[bc]:r;
+  const ok=bc!=null&&!!C.c[bc];window.KSRCITY=label(ok?bc:window.KLYctx.city);window.KSRSAME=!ok;window.KSRTZ=C.tz[sc[4]];
+  window.KLY=KLayers.make({birthUtc:utc,lat:r[2],lon:r[3],srLat:sc[2],srLon:sc[3],natal:N.natal,cusps:N.cusps,tabs:KTABS})}
+window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
+window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{sessionStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
+  chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};
 function houseOf(D,l){return KApp.houseOf(D.cusps,l)}
 function buildExtras(D){
   // sección de Marte en Virgo con la casa de cada quien
@@ -1578,7 +1776,8 @@ function start(inp){
   updWho();renderCta();boot(D);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
-  const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};
+  const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen,bcity:chosen2};
+  if(chosen2==null&&$('iBCity').value.trim()){const s2=search($('iBCity').value);if(s2.length===1)inp.bcity=s2[0];else{$('err').textContent=t.eCity;return}}
   if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
   if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
   {const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const y=+td.slice(0,4)-18;if(inp.date>String(y)+td.slice(4)){$('err').textContent=t.eAge;return}}
@@ -1594,7 +1793,7 @@ texts();
 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch(e){}
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
-  $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
+  $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);if(saved.bcity!=null&&C.c[saved.bcity]){chosen2=saved.bcity;$('iBCity').value=label(chosen2)}
   if(!edit&&UNL)start(saved);
 }
 

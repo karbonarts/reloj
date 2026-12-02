@@ -1,0 +1,55 @@
+// Capas: retorno solar + profección anual, progresiones secundarias (Karbonarts)
+(function(root){
+const E=root.KEngine||(typeof require!=='undefined'?require('./engine.js'):null);
+const D2R=Math.PI/180,R2D=180/Math.PI,n360=x=>((x%360)+360)%360;
+const sep=(a,b)=>Math.abs(((a-b+540)%360)-180);
+const RULER=['Marte','Venus','Mercurio','Luna','Sol','Mercurio','Venus','Marte','Júpiter','Saturno','Saturno','Júpiter'];
+const ANG={conj:0,opp:180,sq:90,tri:120,sext:60};
+const YEAR=365.2422*864e5;
+function houseOf(c,l){for(let i=0;i<12;i++){const a=c[i],b=c[(i+1)%12];if(n360(l-a)<n360(b-a))return i+1}return 12}
+// momento exacto en que el Sol vuelve a su grado natal, cerca del cumpleaños de ese año
+function srMoment(sun,birth,year){
+  let t=Date.UTC(year,birth.getUTCMonth(),birth.getUTCDate(),birth.getUTCHours(),birth.getUTCMinutes());
+  for(let i=0;i<8;i++){const d=((sun-E.bodyLon('Sol',new Date(t))+540)%360)-180;t+=d/0.98565*864e5;if(Math.abs(d)<1e-5)break}
+  return new Date(t)}
+function ascFromMc(mc,eps,lat){
+  const e=eps*D2R,f=lat*D2R;const ramc=Math.atan2(Math.sin(mc*D2R)*Math.cos(e),Math.cos(mc*D2R));
+  return n360(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(e)+Math.tan(f)*Math.sin(e)))*R2D)}
+function angOf(R){const angs=[['ASC',R.cusps[0]],['IC',R.cusps[3]],['DC',R.cusps[6]],['MC',R.cusps[9]]];const out=[];
+  ['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].forEach(k=>{angs.forEach(([a,l])=>{if(sep(R.natal[k].lon,l)<=8)out.push({k,a})})});return out}
+function make(ctx){
+  // ctx: birthUtc, lat, lon, srLat, srLon, natal, cusps, tabs
+  const B=ctx.birthUtc, N=ctx.natal, sunN=N.Sol.lon, srC={};
+  function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const r=E.natal(u,ctx.srLat,ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
+  function at(ds){
+    const now=new Date(ds+'T12:00:00Z');
+    let y=now.getUTCFullYear();let R=sr(y);if(R.utc>now){y--;R=sr(y)}
+    // anticumpleaños: el Sol en oposición a su lugar natal; desde ahí el próximo retorno ya actúa
+    const Rn=sr(y+1);let alo=R.utc.getTime(),ahi=Rn.utc.getTime();
+    for(let i=0;i<40;i++){const m=(alo+ahi)/2;if(n360(E.bodyLon('Sol',new Date(m))-sunN)<180)alo=m;else ahi=m}
+    const anti=new Date(ahi), overlap=now>=anti, w=overlap?(now-anti)/(Rn.utc-anti):0;
+    const pack=X=>({utc:X.utc,natal:X.natal,cusps:X.cusps,sunH:X.natal.Sol.h,ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),angular:angOf(X)});
+    const age=y-B.getUTCFullYear();
+    // profección anual (signos enteros desde el Ascendente natal)
+    const ascS=Math.floor(N.ASC.lon/30), pS=(ascS+age)%12, lord=RULER[pS];
+    const prof={age,house:age%12+1,sign:pS,lord,lordNat:N[lord],lordSR:R.natal[lord],ascSign:ascS};
+    const srOut=Object.assign(pack(R),{anti,overlap,w,next:pack(Rn)});
+    // progresiones secundarias: un día después del nacimiento por cada año de vida
+    const yrs=(now-B)/YEAR, pu=new Date(B.getTime()+yrs*864e5);
+    const P=E.natal(pu,ctx.lat,ctx.lon,ctx.tabs).natal;
+    const arc=n360(P.Sol.lon-sunN), pmc=n360(N.MC.lon+arc), pasc=ascFromMc(pmc,E.obliquity(pu),ctx.lat);
+    const pr={}; ['Sol','Luna','Mercurio','Venus','Marte'].forEach(k=>pr[k]={lon:P[k].lon,r:P[k].r,h:houseOf(ctx.cusps,P[k].lon)});
+    pr.ASC={lon:pasc,h:1};pr.MC={lon:pmc,h:10};
+    // fecha del próximo cambio de signo de la Luna progresada (~1° por mes)
+    const mLon=P.Luna.lon, nextSign=(Math.floor(mLon/30)+1)%12;
+    let lo=0,hi=2.6;const ml=f=>E.bodyLon('Luna',new Date(B.getTime()+(yrs+f)*864e5));
+    for(let i=0;i<30;i++){const m=(lo+hi)/2;if(n360(ml(m)-mLon)<n360(nextSign*30-mLon))lo=m;else hi=m}
+    const moonNext=new Date(now.getTime()+hi*YEAR).toISOString().slice(0,10);
+    const asp=[];['Sol','Luna','Mercurio','Venus','Marte','ASC','MC'].forEach(k=>{Object.keys(N).forEach(n=>{if(n==='Lilith')return;if(k===n&&k!=='Luna')return;
+      const d=sep(pr[k].lon,N[n].lon);for(const a in ANG){const o=Math.abs(d-ANG[a]);if(o<=(k==='Luna'?1:1)){asp.push({k,n,a,o})}}})});
+    asp.sort((a,b)=>a.o-b.o);
+    return {sr:srOut,prof,prog:{p:pr,arc,moonSign:Math.floor(mLon/30),moonNext,moonNextSign:nextSign,asp:asp.slice(0,4)}}}
+  return {at,houseIn:houseOf}}
+const api={make,RULER};
+if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
+})(typeof window!=='undefined'?window:globalThis);

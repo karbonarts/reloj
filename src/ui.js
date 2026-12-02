@@ -17,7 +17,7 @@ window.KL=L;
 const T={
  es:{eye:'Karbonarts · reloj de tránsitos',title:'Marte en Virgo <em>en tu carta</em>',
   lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
-  name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',cityPh:'Escribe y elige de la lista',
+  name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',bcity:'¿Dónde pasaste tu último cumpleaños? (opcional)',bcityH:'Es para tu retorno solar. Si lo dejas vacío, usamos tu ciudad de nacimiento.',cityPh:'Escribe y elige de la lista',
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
   eAge:'El reloj está disponible solo para personas de 18 años o más.',eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
   edit:'Cambiar datos',noTimeWarn:'Sin hora exacta: usamos las 12:00. El Ascendente, el Medio Cielo y las casas son aproximados.',
@@ -28,7 +28,7 @@ const T={
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
  en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
   lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
-  name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',cityPh:'Type and pick from the list',
+  name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',bcity:'Where did you spend your last birthday? (optional)',bcityH:'It is for your solar return. If you leave it empty, we use your city of birth.',cityPh:'Type and pick from the list',
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
   eAge:'The clock is available only to people aged 18 or older.',eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',
   edit:'Change details',noTimeWarn:'No exact time: we use 12:00. The Ascendant, Midheaven and houses are approximate.',
@@ -41,7 +41,7 @@ const T={
 const C=KCITIES, norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const ALIAS={'ciudad de mexico':'Mexico City','cdmx':'Mexico City','df':'Mexico City','nueva york':'New York City','new york':'New York City','londres':'London','paris':'Paris','roma':'Rome','munich':'Munich','múnich':'Munich','moscu':'Moscow','pekin':'Beijing','tokio':'Tokyo','ginebra':'Geneva','lisboa':'Lisbon','varsovia':'Warsaw','atenas':'Athens','estambul':'Istanbul','el cairo':'Cairo','berlin':'Berlin','viena':'Vienna','bruselas':'Brussels','copenhague':'Copenhagen','estocolmo':'Stockholm','toronto':'Toronto','montreal':'Montréal','los angeles':'Los Angeles','san francisco':'San Francisco','guadalajara':'Guadalajara','monterrey':'Monterrey'};
 const IDX=C.c.map(r=>norm(r[0]));
-let chosen=null, hl=-1, list=[];
+let chosen=null, hl=-1, list=[], chosen2=null, list2=[];
 function search(q){q=norm(q.trim());if(q.length<2)return[];const al=ALIAS[q];const out=[];
   C.c.forEach((r,i)=>{const n=IDX[i];if((al&&r[0]===al)||n.startsWith(q))out.push(i)});
   if(out.length<8)C.c.forEach((r,i)=>{if(!out.includes(i)&&IDX[i].includes(q))out.push(i)});
@@ -52,7 +52,7 @@ function showSug(){const box=$('sug');list=search($('iCity').value);hl=-1;
   box.classList.toggle('on',list.length>0)}
 function pick(k){const i=list[k];if(i==null)return;chosen=i;$('iCity').value=label(i);$('sug').classList.remove('on')}
 function texts(){const t=T[L];$('fEye').textContent=t.eye;$('fTitle').innerHTML=t.title;$('fLead').textContent=t.lead;$('lName').textContent=t.name;$('lDate').textContent=t.date;$('lTime').textContent=t.time;$('hDate').textContent=t.hDate;$('fCup').innerHTML=UNL?`<p class="cupMsg ok">${esc(t.cupOn)}</p>`:`<label class="fld"><span>${esc(t.cupL)}</span><input type="text" id="iCup" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MARTE-XXXXX"><em class="hint">${esc(t.cupHint)}</em></label>`;$('hTime').textContent=t.hTime;
-  $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
+  $('lNoTime').textContent=t.notime;$('lCity').textContent=t.city;$('lBCity').textContent=t.bcity;$('hBCity').textContent=t.bcityH;$('iBCity').placeholder=t.cityPh;if(chosen2!=null)$('iBCity').value=label(chosen2);$('iCity').placeholder=t.cityPh;$('bGo').textContent=t.go;$('fPriv').textContent=t.priv;$('bEdit').textContent=t.edit;$('footTxt').textContent=t.foot;
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
   if(chosen!=null)$('iCity').value=label(chosen);
   if(window.KD){renderCta();updWho()}}
@@ -63,7 +63,10 @@ $('iCity').addEventListener('keydown',e=>{const b=$('sug').querySelectorAll('but
   if(e.key==='ArrowDown'){hl=Math.min(b.length-1,hl+1);e.preventDefault()}else if(e.key==='ArrowUp'){hl=Math.max(0,hl-1);e.preventDefault()}else if(e.key==='Enter'&&hl>=0){pick(hl);e.preventDefault();return}else return;
   b.forEach((x,k)=>x.classList.toggle('hl',k===hl))});
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)});
-document.addEventListener('click',e=>{if(!e.target.closest('.city'))$('sug').classList.remove('on')});
+document.addEventListener('click',e=>{if(!e.target.closest('.city'))$('sug').classList.remove('on');if(!e.target.closest('.city2'))$('sug2').classList.remove('on')});
+$('iBCity').addEventListener('input',()=>{chosen2=null;list2=search($('iBCity').value);const box=$('sug2');
+  box.innerHTML=list2.map((i,k)=>{const r=C.c[i];return `<button type="button" data-k="${k}">${esc(r[0])}<small>${esc(C.cn[r[1]][L])}</small></button>`}).join('');box.classList.toggle('on',list2.length>0)});
+$('sug2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=list2[+b.dataset.k];if(i==null)return;chosen2=i;$('iBCity').value=label(i);$('sug2').classList.remove('on')});
 function maskDate(v){const d=v.replace(/\D/g,'').slice(0,8);return d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d}
 function maskTime(v){const d=v.replace(/\D/g,'').slice(0,4);return d.length>2?d.slice(0,2)+':'+d.slice(2):d}
 $('iDate').addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;e.target.value=maskDate(e.target.value)});
@@ -79,8 +82,15 @@ function compute(inp){
   const utc=KEngine.zonedToUtc(y,m,d,hh,mi,tz);
   const N=KEngine.natal(utc,r[2],r[3],KTABS);
   const B=KApp.build(N.natal,N.cusps,KST,KTX);
+  window.KLYctx={utc,r,N,city:inp.city};mkLY(inp.bcity);
   const D={natal:B.natal,cusps:B.cusps,days:B.days,events:B.events,months:B.months,tpl:KTX.tpl,inp,city:r};
   buildExtras(D);return D}
+function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[bc]:r;
+  const ok=bc!=null&&!!C.c[bc];window.KSRCITY=label(ok?bc:window.KLYctx.city);window.KSRSAME=!ok;window.KSRTZ=C.tz[sc[4]];
+  window.KLY=KLayers.make({birthUtc:utc,lat:r[2],lon:r[3],srLat:sc[2],srLon:sc[3],natal:N.natal,cusps:N.cusps,tabs:KTABS})}
+window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
+window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{sessionStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
+  chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};
 function houseOf(D,l){return KApp.houseOf(D.cusps,l)}
 function buildExtras(D){
   // sección de Marte en Virgo con la casa de cada quien
@@ -148,7 +158,8 @@ function start(inp){
   updWho();renderCta();boot(D);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
-  const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen};
+  const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen,bcity:chosen2};
+  if(chosen2==null&&$('iBCity').value.trim()){const s2=search($('iBCity').value);if(s2.length===1)inp.bcity=s2[0];else{$('err').textContent=t.eCity;return}}
   if(!inp.date||inp.date<'1920-01-01'||inp.date>'2026-12-31'){$('err').textContent=t.eDate;return}
   if(!inp.noTime&&!inp.time){$('err').textContent=t.eTime;return}
   {const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const y=+td.slice(0,4)-18;if(inp.date>String(y)+td.slice(4)){$('err').textContent=t.eAge;return}}
@@ -164,7 +175,7 @@ texts();
 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch(e){}
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
-  $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
+  $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);if(saved.bcity!=null&&C.c[saved.bcity]){chosen2=saved.bcity;$('iBCity').value=label(chosen2)}
   if(!edit&&UNL)start(saved);
 }
 

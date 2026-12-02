@@ -79,6 +79,7 @@ function natal(utc,lat,lon,tabs){
   for(const k in out) out[k].h=houseOf(out[k].lon);
   return {natal:out,cusps:h.cusps};
 }
-const api={zonedToUtc,tzOffsetMin,natal,houses};
+function bodyLon(k,utc){return n360(eclLon(BODIES[k],A.MakeTime(utc)))}
+const api={zonedToUtc,tzOffsetMin,natal,houses,bodyLon,obliquity:utc=>obliquity(A.MakeTime(utc))};
 if(typeof module!=='undefined')module.exports=api; else root.KEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
