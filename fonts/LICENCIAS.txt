@@ -1,0 +1,5 @@
+Tipografías incluidas, todas con licencia SIL Open Font License 1.1:
+- LEDS Text (bluetypo/leds_text)
+- LEM Pro (bluetypo/lemfont_uaslp)
+- Jicaleta (Torneo Tipográfico Comunidad 2020)
+Unna y Roboto Flex se cargan desde Google Fonts (OFL).
