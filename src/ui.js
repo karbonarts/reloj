@@ -145,7 +145,8 @@ function afterUnlock(){if(window.KrenderMonths)window.KrenderMonths();if(window.
 document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){const f=b.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return}
   const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.cupF')){ev.preventDefault();ev.target.closest('.cupF').querySelector('.cupGo').click()}});
-window.KSUMM=l=>{const D=window.KD;if(!D)return null;const S=KApp.seasons(D.inp.date,KST);return KApp.summary(D,S.best,D.inp.date,l,KTX)};
+window.KSUMM=l=>{const D=window.KD;if(!D)return null;const S=KApp.seasons(D.inp.date,KST);let LY=null;if(window.KLY){const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const ref=td<'2026-11-25'?'2026-11-25':td>'2027-07-14'?'2027-07-14':td;LY={a:window.KLY.at(ref),z:window.KLY.at('2027-07-14')}}
+  return KApp.summary(D,S.best,D.inp.date,l,KTX,LY)};
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
   if(UNL){$('cta').hidden=true;return}
   $('cta').innerHTML=payBox()+(D.inp.noTime?`<p class="warn" style="margin-top:1.2em">${esc(t.noTimeWarn)}</p>`:'')}

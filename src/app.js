@@ -175,7 +175,9 @@ function monthSummary(m,evs,days,hOf,L,TX){
 }
 
 // Análisis gratuito de toda la temporada en párrafos (máx. 2000 caracteres)
-function summary(D,best,birthISO,L,TX){
+const ASCQ={es:['iniciativa, valentía y arranques','constancia, cuerpo y disfrute','curiosidad, palabra y movimiento','cuidado, raíces y emoción','brillo, creatividad y corazón','orden, oficio y salud','vínculos, equilibrio y acuerdos','intensidad, entrega y transformación','búsqueda, viajes y sentido','estructura, metas y responsabilidad','libertad, amistades y futuro','sensibilidad, intuición y entrega'],
+ en:['initiative, courage and fresh starts','steadiness, the body and pleasure','curiosity, words and movement','care, roots and emotion','radiance, creativity and heart','order, craft and health','bonds, balance and agreements','intensity, commitment and transformation','searching, travel and meaning','structure, goals and responsibility','freedom, friendship and the future','sensitivity, intuition and surrender']};
+function summary(D,best,birthISO,L,TX,LY){
   const P=PNAME[L],n=D.natal,hOf=l=>houseOf(D.cusps,l),HT=TX.tpl.house[L],NA=TX.tpl.na[L],TR=TX.tpl.tr[L];
   const es=L==='es';const MON=ds=>MES[L][+ds.slice(5,7)-1];
   const join=a=>a.length>1?a.slice(0,-1).join(', ')+(es?' y ':' and ')+a[a.length-1]:a[0];
@@ -185,6 +187,17 @@ function summary(D,best,birthISO,L,TX){
   let p1=es?`Del 25 de noviembre de 2026 al 14 de julio de 2027, Marte en Virgo trabaja en tu casa ${ROM[hv]}, la de ${HT[hv]}. Ahí vas a poner tu energía estos ocho meses, y ahí también puede asomar la prisa.`:`From November 25, 2026 to July 14, 2027, Mars in Virgo works in your house ${ROM[hv]}, the house of ${HT[hv]}. That is where your energy goes for these eight months, and where haste may show up too.`;
   if(inV.length)p1+=es?` Naciste con ${join(inV.map((k,i)=>(i===0&&k==='Sol'?'el ':i===0&&k==='Luna'?'la ':'')+P[k]))} en Virgo, así que esta temporada te habla de forma muy directa.`:` You were born with your ${join(inV.map(k=>P[k]))} in Virgo, so this season speaks to you very directly.`;
   S.push({p:10,t:p1});
+  // 1b. el marco del año: profección y retorno solar vigente
+  if(LY&&LY.a){const A=LY.a,Z=LY.z,pr=A.prof,R=A.sr,SG=SIGNS[L],ln=pr.lordNat,fd=d=>{const x=typeof d==='string'?d:d.toISOString().slice(0,10);return es?`${+x.slice(8)} de ${MES[L][+x.slice(5,7)-1]} de ${x.slice(0,4)}`:`${MES[L][+x.slice(5,7)-1]} ${+x.slice(8)}, ${x.slice(0,4)}`};
+    const mR=houseOf(R.cusps,165);
+    let t=es?`Esta temporada la vives dentro de tu año de casa ${ROM[pr.house]}, en ${SG[pr.sign]}: la profección pone al frente ${HT[pr.house]}, y el regente del año es ${P[pr.lord]}, que en tu carta está en ${SG[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}.`
+      :`You live this season inside your house ${ROM[pr.house]} year, in ${SG[pr.sign]}: the profection puts ${HT[pr.house]} up front, and the lord of the year is ${P[pr.lord]}, which in your chart sits in ${SG[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}.`;
+    if(Z&&Z.prof.house!==pr.house)t+=es?` Desde tu cumpleaños pasas a tu año de casa ${ROM[Z.prof.house]}, regido por ${P[Z.prof.lord]}, y el acento se mueve hacia ${HT[Z.prof.house]}.`:` From your birthday you move into your house ${ROM[Z.prof.house]} year, ruled by ${P[Z.prof.lord]}, and the focus shifts to ${HT[Z.prof.house]}.`;
+    t+=es?` Tu retorno solar vigente, el de ${R.year}, tiene el Ascendente del año en ${SG[R.ascSign]}: un tono de ${ASCQ.es[R.ascSign]}. Su Sol cae en la casa ${ROM[R.sunH]} del retorno, la de ${HT[R.sunH]}, y Virgo, por donde camina Marte, cae en su casa ${ROM[mR]}, así que el tránsito también mueve ${HT[mR]}.`
+      :` Your current solar return, the ${R.year} one, has this year's Ascendant in ${SG[R.ascSign]}: a tone of ${ASCQ.en[R.ascSign]}. Its Sun falls in house ${ROM[R.sunH]} of the return, ${HT[R.sunH]}, and Virgo, where Mars walks, falls in its house ${ROM[mR]}, so the transit also stirs ${HT[mR]}.`;
+    if(Z&&Z.sr.year!==R.year)t+=es?` Desde tu anticumpleaños, el ${fd(R.end)}, toma el relevo tu retorno de ${Z.sr.year}, con Ascendente en ${SG[Z.sr.ascSign]}: ${ASCQ.es[Z.sr.ascSign]}.`:` From your anti-birthday on ${fd(R.end)}, your ${Z.sr.year} return takes over, with its Ascendant in ${SG[Z.sr.ascSign]}: ${ASCQ.en[Z.sr.ascSign]}.`;
+    else if(Z&&Z.sr.overlap)t+=es?` En la recta final de la temporada ya se está gestando tu retorno de ${Z.sr.next.year}, con Ascendente en ${SG[Z.sr.next.ascSign]}, que entra en vigor el ${fd(Z.sr.end)}.`:` In the final stretch of the season your ${Z.sr.next.year} return is already taking shape, with its Ascendant in ${SG[Z.sr.next.ascSign]}, taking effect on ${fd(Z.sr.end)}.`;
+    S.push({p:9.6,t});}
   // 2. los tres tiempos en tu carta
   S.push({p:8,t:es?`Avanzar, del 25 de noviembre al 10 de enero: Marte arranca en tu casa ${ROM[hs]} y empuja proyectos de ${HT[hs]}. Revisar, del 10 de enero al 1 de abril: Marte retrocede${hl!==hr?` hasta tu casa ${ROM[hl]}`:''} y te pide repasar ${HT[hl]}. Integrar, del 1 de abril al 14 de julio: retoma su marcha, vuelve a Virgo el 14 de mayo y cierra entrando en Libra por tu casa ${ROM[hli]}, la de ${HT[hli]}.`:`Move forward, November 25 to January 10: Mars starts in your house ${ROM[hs]} and pushes matters of ${HT[hs]}. Review, January 10 to April 1: Mars moves backward${hl!==hr?` into your house ${ROM[hl]}`:''} and asks you to revisit ${HT[hl]}. Integrate, April 1 to July 14: it moves forward again, returns to Virgo on May 14 and closes by entering Libra through your house ${ROM[hli]}, the house of ${HT[hli]}.`});
   // 3. cruces fuertes de Marte con puntos personales
@@ -211,9 +224,9 @@ function summary(D,best,birthISO,L,TX){
   if(best){const y=best.a.slice(0,4),y2=best.e.slice(0,4);const yr=y===y2?y:`${y}-${y2.slice(2)}`;const born=birthISO>=best.a&&birthISO<=best.e;
     S.push({p:5,t:born?(es?'Naciste durante una temporada de Marte en Virgo muy parecida a esta: es un regreso a tu origen y a la manera en que aprendiste a actuar.':'You were born during a Mars in Virgo season very similar to this one: it is a return to your origins and to the way you learned to act.'):(es?`La vez que Marte hizo un camino más parecido en tu vida fue en ${yr}. Recordar qué vivías entonces te da pistas de lo que puede volver ahora.`:`The time Mars took the most similar path in your life was ${yr}. Remembering what you lived then gives you clues about what may come back now.`)})}
   // 7. cierre
-  S.push({p:9.5,t:(es?'Por tanto, la temporada te invita a ':'So this season invites you to ')+ACT[L][hv]+(es?'. Tu mejor aliado es el método: rutinas claras, pasos pequeños y cuidado del cuerpo.':'. Your best ally is method: clear routines, small steps and care for your body.')});
+  S.push({p:9.5,t:(es?'Por tanto, la temporada te invita a ':'So this season invites you to ')+ACT[L][hv]+(LY&&LY.a?(es?`, con la mirada puesta en ${HT[LY.a.prof.house]}, que es el tema de tu año`:`, keeping an eye on ${HT[LY.a.prof.house]}, the theme of your year`):'')+(es?'. Tu mejor aliado es el método: rutinas claras, pasos pequeños y cuidado del cuerpo.':'. Your best ally is method: clear routines, small steps and care for your body.')});
   const out=S.slice();const len=a=>a.map(x=>x.t).join(' ').length;
-  while(len(out)>2000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
+  while(len(out)>3000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
   return out.map(x=>x.t);
 }
 
