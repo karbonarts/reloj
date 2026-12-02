@@ -80,3 +80,14 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"Space Grotesk
 .toast .batrow,.toast small{flex:none}
 .toast .batrow{flex-direction:column;gap:2px;align-items:center}
 .wheelwrap+.legend{margin:0 0 6px;gap:4px 12px}
+
+.rsov{position:fixed;inset:0;z-index:999;background:rgba(3,8,6,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+.rsbox{width:100%;max-width:420px;background:#0d1714;border:1px solid rgba(245,215,110,.35);border-radius:20px;padding:22px 20px}
+.rsbox .eye{display:block;font-family:"Space Grotesk",sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.rsbox h2{font-weight:400;color:var(--natal);margin:.3em 0 .8em;font-size:1.5rem}
+.rsbox .dfld{display:block;margin-bottom:10px}
+.rsbox .dfld span{display:block;font-family:"Space Grotesk",sans-serif;font-size:.72rem;color:var(--muted);margin-bottom:4px}
+.rsbox .dfld input{width:100%;box-sizing:border-box;font:16px "Space Grotesk",sans-serif;color:var(--ink);background:rgba(7,16,13,.65);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.rsbox .dmsg{font-family:"Space Grotesk",sans-serif;font-size:.85rem;color:#ff8a7a;min-height:1em;margin:.4em 0;line-height:1.5}
+.rsbox .dmsg.ok{color:#5fd4a8}
+.rsbox .dgo{display:block;width:100%;font-family:"Space Grotesk",sans-serif;font-weight:500;background:var(--natal);color:#14110a;border:0;border-radius:999px;padding:13px 20px;min-height:48px;cursor:pointer;margin-top:6px}

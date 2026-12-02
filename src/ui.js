@@ -167,4 +167,24 @@ if(saved&&saved.city!=null&&C.c[saved.city]){
   $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);
   if(!edit&&UNL)start(saved);
 }
+
+// Pantalla para elegir contraseña nueva desde el enlace del correo
+function checkReset(){let tok=null;const m=location.hash.match(/^#reset=([a-f0-9]{64})$/);if(!m)return;tok=m[1];
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
+  const es=L==='es';const API=window.KAPI||'https://karbonarts.com/reloj-api/api.php';
+  const T=es?{h:'Elige tu contraseña nueva',p1:'Contraseña nueva (mínimo 8 caracteres)',p2:'Repite la contraseña',go:'Guardar contraseña',short:'La contraseña debe tener al menos 8 caracteres.',match:'Las contraseñas no coinciden.',bad:'Este enlace ya no sirve: se usó o pasó más de 1 hora. Pide uno nuevo en "¿Olvidaste tu contraseña?".',net:'No hay conexión con el servidor. Intenta de nuevo.',ok:'Listo, tu contraseña cambió y tu diario ya está abierto en este aparato. Genera tu reloj con tus datos para verlo.',cont:'Continuar'}
+    :{h:'Choose your new password',p1:'New password (at least 8 characters)',p2:'Repeat the password',go:'Save password',short:'The password must have at least 8 characters.',match:'The passwords do not match.',bad:'This link no longer works: it was used or more than 1 hour passed. Ask for a new one under "Forgot your password?".',net:'No connection with the server. Try again.',ok:'Done, your password changed and your journal is open on this device. Generate your clock with your details to see it.',cont:'Continue'};
+  const w=document.createElement('div');w.className='rsov';
+  w.innerHTML=`<div class="rsbox"><span class="eye">Karbonarts</span><h2>${T.h}</h2><label class="dfld"><span>${T.p1}</span><input type="password" class="r1" autocomplete="new-password"></label><label class="dfld"><span>${T.p2}</span><input type="password" class="r2" autocomplete="new-password"></label><p class="dmsg"></p><button type="button" class="dgo">${T.go}</button></div>`;
+  document.body.appendChild(w);const q=x=>w.querySelector(x);
+  q('.dgo').onclick=async()=>{const a=q('.r1').value,b=q('.r2').value,msg=q('.dmsg');msg.className='dmsg';
+    if(q('.dgo').dataset.done){w.remove();return}
+    if(a.length<8){msg.textContent=T.short;return}if(a!==b){msg.textContent=T.match;return}
+    q('.dgo').disabled=true;let j={};try{const r=await fetch(API+'?a=reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok,password:a})});j=await r.json()}catch(e){j={error:'net'}}
+    q('.dgo').disabled=false;
+    if(j.token){try{localStorage.setItem('kb-diario-tok',j.token);localStorage.setItem('kb-diario-ai',j.consent_ai?'1':'0')}catch(e){}
+      w.querySelectorAll('.dfld').forEach(x=>x.remove());msg.textContent=T.ok;msg.className='dmsg ok';q('.dgo').textContent=T.cont;q('.dgo').dataset.done='1'}
+    else msg.textContent=j.error==='password'?T.short:j.error==='net'?T.net:T.bad}}
+checkReset();window.addEventListener('hashchange',checkReset);
+
 })();
