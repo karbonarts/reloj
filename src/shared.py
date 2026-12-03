@@ -177,6 +177,7 @@ LAYERS_CSS = '''
 .lycard p{margin:0;font-family:"LEDS Text",serif;font-size:1rem;line-height:1.55;font-feature-settings:"onum"}
 .lycard .adv{color:#c9a45c}
 .lycard p+p{margin-top:.6em}
+.lysub{display:block;font-family:"Jicaleta","Unna",serif;font-size:1.02rem;color:#f0a6c8;margin-bottom:.15em}
 .lycard b{font-weight:500;color:var(--ink,#e8e5da)}
 .xfade{display:flex;align-items:center;gap:10px;margin:.2em 0 .7em;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
 .xbar{flex:1;height:6px;border-radius:3px;background:rgba(217,143,176,.25);overflow:hidden}
