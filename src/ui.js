@@ -83,8 +83,9 @@ function compute(inp){
   const utc=KEngine.zonedToUtc(y,m,d,hh,mi,tz);
   const N=KEngine.natal(utc,r[2],r[3],KTABS);
   const B=KApp.build(N.natal,N.cusps,KST,KTX);
+  try{B.simM=KApp.similar(inp.date,KST.wins,N.natal,N.cusps,'Marte',{a:'2026-11-25',e:'2027-07-15',r:1,rl:160.43,dl:140.93},B.days.map(d=>d.p.Marte[0]))}catch(e){B.simM=null}
   window.KLYctx={utc,r,N,city:inp.city};mkLY(inp.bcity);
-  const D={natal:B.natal,cusps:B.cusps,days:B.days,events:B.events,months:B.months,tpl:KTX.tpl,inp,city:r};
+  const D={natal:B.natal,cusps:B.cusps,days:B.days,events:B.events,months:B.months,tpl:KTX.tpl,inp,city:r,simM:B.simM};
   buildExtras(D);return D}
 function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[bc]:r;
   const ok=bc!=null&&!!C.c[bc];window.KSRCITY=label(ok?bc:window.KLYctx.city);window.KSRSAME=!ok;window.KSRTZ=C.tz[sc[4]];
@@ -104,22 +105,32 @@ function buildExtras(D){
 }
 function fmtD(ds,l){const d=new Date(ds+'T12:00:00Z');const m=MES[l][d.getUTCMonth()];return l==='es'?`${d.getUTCDate()} ${m.slice(0,3)} ${d.getUTCFullYear()}`:`${m.slice(0,3)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`}
 function shortD(ds,l){const d=new Date(ds+'T12:00:00Z');const m=MES[l][d.getUTCMonth()];return l==='es'?`${d.getUTCDate()} ${m.slice(0,3)}`:`${m.slice(0,3)} ${d.getUTCDate()}`}
+function lj(a,l){return a.length>1?a.slice(0,-1).join(', ')+(l==='es'?' y ':' and ')+a[a.length-1]:(a[0]||'')}
+function simText(sim,l,TK,yrs,gap){const P=PN[l],es=l==='es',pl=es?PNAME_ES[TK]:PNAME_EN[TK];const parts=[];
+  if(sim){if(sim.shared.length){const nm=sim.shared.map(k=>k==='ASC'?(es?'tu Ascendente':'your Ascendant'):k==='MC'?(es?'tu Medio Cielo':'your Midheaven'):(es?'tu '+P[k]:'your '+P[k]));parts.push(es?`${pl} tocó los mismos puntos de tu carta que toca ahora: ${lj(nm,l)}`:`${pl} touched the same points of your chart it touches now: ${lj(nm,l)}`)}
+    if(sim.same.includes('Saturno'))parts.push(es?`Saturno estaba en tu casa ${ROM[sim.hsat]}, igual que hoy`:`Saturn was in your house ${ROM[sim.hsat]}, just like today`);
+    if(sim.same.includes('Júpiter'))parts.push(es?`Júpiter estaba en tu casa ${ROM[sim.hjup]}, igual que hoy`:`Jupiter was in your house ${ROM[sim.hjup]}, just like today`);
+    if(sim.prof)parts.push(es?`vivías el mismo año de profección, el de tu casa ${ROM[sim.prof]}`:`you were in the same profection year, your house ${ROM[sim.prof]}`)}
+  const head=es?`De todas tus temporadas, la que más se parece a esta en tu propia carta es la de ${yrs}, hace ${gap} años.`:`Of all your seasons, the one that most resembles this one in your own chart is ${yrs}, ${gap} years ago.`;
+  const pj=parts.length>1?parts.slice(0,-1).join('; ')+(es?'; y ':'; and ')+parts[parts.length-1]:(parts[0]||'');
+  return head+(parts.length?(es?' Entonces ':' Back then ')+pj+'.':(es?' Es la que mejor repite el recorrido del tránsito.':' It is the one that best repeats the path of the transit.'))+(es?' Por eso no es la misma para todas las personas: depende de tu carta.':' That is why it is not the same for everyone: it depends on your chart.')}
+const PNAME_ES={Marte:'Marte',Venus:'Venus'},PNAME_EN={Marte:'Mars',Venus:'Venus'};
 function histTexts(D,l){
   const birth=D.inp.date, S=KApp.seasons(birth,KST), hv=houseOf(D,165), H=KTX.tpl.house[l], P=PN[l];
   const ageAt=ds=>{const [by,bm,bd]=birth.split('-').map(Number);const [y,m,d]=ds.split('-').map(Number);return Math.max(0,y-by-((m<bm||(m===bm&&d<bd))?1:0))};
   const rows=S.life.map(w=>({a:fmtD(w.a<birth?birth:w.a,l),e:fmtD(w.e,l),age:ageAt(w.a<birth?birth:w.a),r:w.rx,y:w.a.slice(0,4)===w.e.slice(0,4)?w.a.slice(0,4):w.a.slice(0,4)+'–'+w.e.slice(2,4),key:w.a}));
   const inV=Object.keys(D.natal).filter(k=>k!=='ASC'&&k!=='MC'&&Math.floor(D.natal[k].lon/30)===5).map(k=>P[k]);
-  const longnote={};let match=null;const b=S.best;
-  if(b){const bornIn=b.a<=birth&&birth<=b.e;const yrs=b.a.slice(0,4)+(l==='es'?' a ':' to ')+b.e.slice(0,4);const gap=2027-+b.rd.slice(0,4);
+  const longnote={};let match=null;const sim=D.simM;const b=sim?sim.w:S.best;
+  if(b){const bornIn=b.a<=birth&&birth<=b.e;const yrs=b.a.slice(0,4)+(l==='es'?' a ':' to ')+b.e.slice(0,4);const gap=2027-+b.a.slice(0,4);
     longnote[b.a.slice(0,4)]=bornIn?(l==='es'?'El cielo con el que naciste, y la más parecida a este tránsito.':'The sky you were born under, and the closest match to this transit.'):(l==='es'?'La más parecida a este tránsito.':'The closest match to this transit.');
     const SG=KApp.SIGNS[l],deg=x=>`${Math.floor(x%30)}° ${SG[Math.floor(x/30)]}`;
-    const cr=[[l==='es'?'Entra en Virgo':'Enters Virgo',fmtD(b.a,l),fmtD('2026-11-25',l)],[l==='es'?'Se pone retrógrado':'Turns retrograde',shortD(b.rd,l)+' · '+deg(b.rl),shortD('2027-01-10',l)+' · '+deg(160.43)]];
+    const cr=[[l==='es'?'Entra en Virgo':'Enters Virgo',fmtD(b.a,l),fmtD('2026-11-25',l)]];if(b.r)cr.push([l==='es'?'Se pone retrógrado':'Turns retrograde',shortD(b.rd,l)+' · '+deg(b.rl),shortD('2027-01-10',l)+' · '+deg(160.43)]);
     if(b.leo)cr.push([l==='es'?'Regresa a Leo':'Back to Leo',shortD(b.back,l),shortD('2027-02-21',l)]);
-    cr.push([l==='es'?'Retoma su paso directo':'Turns direct',shortD(b.dd,l)+' · '+deg(b.dl),shortD('2027-04-01',l)+' · '+deg(140.93)]);
+    if(b.r)cr.push([l==='es'?'Retoma su paso directo':'Turns direct',shortD(b.dd,l)+' · '+deg(b.dl),shortD('2027-04-01',l)+' · '+deg(140.93)]);
     if(b.leo&&b.ret)cr.push([l==='es'?'Vuelve a Virgo':'Returns to Virgo',shortD(b.ret,l),shortD('2027-05-14',l)]);
     cr.push([l==='es'?'Sale de Virgo':'Leaves Virgo',shortD(b.e,l),shortD('2027-07-15',l)]);
     match={eye:l==='es'?'La más parecida':'The closest match',title:(bornIn?(l==='es'?'El cielo con el que naciste, ':'The sky you were born under, '):'')+yrs,
-      text:(l==='es'?`De todas tus temporadas, la que más se parece a este tránsito es la de ${yrs}. Marte repite recorridos muy parecidos cada cierto número de años; esta vez el eco llega ${gap} años después.`:`Of all your seasons, the one that most resembles this transit is ${yrs}. Mars repeats very similar paths every so many years; this time the echo arrives ${gap} years later.`)+(bornIn?(l==='es'?' Y naciste justo en ella: este tránsito repite el cielo de tu nacimiento.':' And you were born right in it: this transit repeats the sky of your birth.'):''),
+      text:simText(sim,l,'Marte',yrs,gap)+(bornIn?(l==='es'?' Y naciste justo en ella: este tránsito repite el cielo de tu nacimiento.':' And you were born right in it: this transit repeats the sky of your birth.'):''),
       cols:['',yrs,'2026'+(l==='es'?' a ':' to ')+'2027'],rows:cr,
       why:l==='es'?`Por eso esta temporada funciona como un eco: lo que se movió entonces en tu casa ${ROM[hv]}, la de ${H[hv]}, puede volver a aparecer, ahora con la experiencia que tienes hoy.`:`That is why this season works as an echo: what moved back then in your house ${ROM[hv]}, the house of ${H[hv]}, may come back, now with the experience you have today.`};}
   if(rows.length&&rows[0].key<=birth&&!longnote[rows[0].key.slice(0,4)])longnote[rows[0].key.slice(0,4)]=l==='es'?'El cielo con el que naciste.':'The sky you were born under.';
@@ -133,6 +144,44 @@ function histTexts(D,l){
     close:n?(l==='es'?'El tránsito actual, de noviembre de 2026 a julio de 2027, es el siguiente de esta lista.':'The current transit, from November 2026 to July 2027, is the next one on this list.'):(l==='es'?'Este es tu primer Marte en Virgo largo: lo que empieces ahora marca el tono de los siguientes.':'This is your first long Mars in Virgo: what you start now sets the tone for the next ones.'),
     match,rows}};
 }
+
+// ===== Extras del modo Venus: info y temporadas =====
+function buildVenusExtras(D,V){
+  const hs=houseOf(D,225),P0=PN;const out={info:{},hist:{}};
+  ['es','en'].forEach(l=>{const P=P0[l],H=KTX.tpl.house[l],es=l==='es';
+    const inS=Object.keys(D.natal).filter(k=>k!=='ASC'&&k!=='MC'&&Math.floor(D.natal[k].lon/30)===7).map(k=>P[k]);
+    const line=(es?`En tu carta, Escorpio cae en tu casa ${ROM[hs]}, la de ${H[hs]}. Ahí es donde Venus revisa lo que amas y lo que vales estos meses.`:`In your chart, Scorpio falls in your house ${ROM[hs]}, the house of ${H[hs]}. That is where Venus reviews what you love and what you are worth these months.`)+(inS.length?(es?` Naciste con ${lj(inS,l)} en Escorpio, así que este tránsito te habla de forma muy directa.`:` You were born with ${lj(inS,l)} in Scorpio, so this transit speaks to you very directly.`):'');
+    const I=VINFO[l];out.info[l]={eye:I.eye,title:I.title,lead:I.lead,items:I.items.map(([t,h])=>[t,h.replace('{{SCOHOUSE}}',esc(line))])};
+    out.hist[l]=histTextsV(D,l,V,hs)});
+  return out}
+function histTextsV(D,l,sim,hs){const es=l==='es',H=KTX.tpl.house[l],birth=D.inp.date;
+  const ageAt=ds=>{const [by,bm,bd]=birth.split('-').map(Number);const [y,m,d]=ds.split('-').map(Number);return Math.max(0,y-by-((m<bm||(m===bm&&d<bd))?1:0))};
+  const life=KSTV.wins.filter(w=>w.e>birth);
+  const rows=life.map(w=>({a:fmtD(w.a<birth?birth:w.a,l),e:fmtD(w.e,l),age:ageAt(w.a<birth?birth:w.a),r:w.rx,y:w.a.slice(0,4)===w.e.slice(0,4)?w.a.slice(0,4):w.a.slice(0,4)+'–'+w.e.slice(2,4),key:w.a}));
+  const longnote={};let match=null;const b=sim&&sim.w;
+  if(b){const bornIn=b.a<=birth&&birth<=b.e;const yrs=b.a.slice(0,4)===b.e.slice(0,4)?b.a.slice(0,4):b.a.slice(0,4)+(es?' a ':' to ')+b.e.slice(0,4);const gap=2026-+b.a.slice(0,4);
+    longnote[b.a.slice(0,4)]=bornIn?(es?'El cielo con el que naciste, y la más parecida en tu carta.':'The sky you were born under, and the closest match in your chart.'):(es?'La más parecida en tu carta.':'The closest match in your chart.');
+    const SG=KApp.SIGNS[l],deg=x=>`${Math.floor(x%30)}° ${SG[Math.floor(x/30)]}`;
+    const cr=[[es?'Entra en Escorpio':'Enters Scorpio',fmtD(b.a,l),fmtD('2026-09-10',l)]];
+    if(b.r)cr.push([es?'Se pone retrógrada':'Turns retrograde',shortD(b.rd,l)+' · '+deg(b.rl),shortD('2026-10-03',l)+' · '+deg(218.49)]);
+    if(b.lib)cr.push([es?'Regresa a Libra':'Back to Libra',shortD(b.back,l),shortD('2026-10-25',l)]);
+    if(b.r)cr.push([es?'Retoma su paso directo':'Turns direct',shortD(b.dd,l)+' · '+deg(b.dl),shortD('2026-11-13',l)+' · '+deg(202.86)]);
+    if(b.lib&&b.ret)cr.push([es?'Vuelve a Escorpio':'Returns to Scorpio',shortD(b.ret,l),shortD('2026-12-04',l)]);
+    cr.push([es?'Sale de Escorpio':'Leaves Scorpio',shortD(b.e,l),shortD('2027-01-07',l)]);
+    match={eye:es?'La más parecida':'The closest match',title:(bornIn?(es?'El cielo con el que naciste, ':'The sky you were born under, '):'')+yrs,
+      text:simText(sim,l,'Venus',yrs,gap)+(bornIn?(es?' Y naciste justo en ella.':' And you were born right in it.'):''),
+      cols:['',yrs,'2026'+(es?' a ':' to ')+'2027'],rows:cr,
+      why:es?`Por eso esta temporada funciona como un eco: lo que se movió entonces en tu casa ${ROM[hs]}, la de ${H[hs]}, y en tus afectos puede volver a aparecer, ahora con la experiencia que tienes hoy.`:`That is why this season works as an echo: what moved back then in your house ${ROM[hs]}, the house of ${H[hs]}, and in your affections may come back, now with the experience you have today.`}}
+  if(rows.length&&rows[0].key<=birth&&!longnote[rows[0].key.slice(0,4)])longnote[rows[0].key.slice(0,4)]=es?'El cielo con el que naciste.':'The sky you were born under.';
+  const n=rows.length,nr=rows.filter(r=>r.r).length;
+  return {tab1:T[l].tab1,tab2:T[l].tab2,eye:'',title:'',lead:'',labels:{},cards:[],
+   life:{eye:es?'En tu propia vida':'In your own life',title:es?'Tus temporadas de Venus en Escorpio':'Your Venus in Scorpio seasons',
+    lead:es?`Desde que naciste, Venus ha pasado ${n} ${n===1?'vez':'veces'} por Escorpio, casi una vez al año, y ${nr} ${nr===1?'de ellas':'de ellas'} con retro, cada ocho años. Cada paso cruzó tu casa ${ROM[hs]}, la de ${H[hs]}.`:`Since you were born, Venus has moved through Scorpio ${n} ${n===1?'time':'times'}, almost once a year, and ${nr} of them with a retrograde, every eight years. Each pass crossed your house ${ROM[hs]}, the house of ${H[hs]}.`,
+    qs:es?[`¿Qué pasó en los temas de tu casa ${ROM[hs]}: ${H[hs]}?`,'¿Empezó, se transformó o terminó una relación importante?','¿Cambió tu manera de ganar, gastar o compartir dinero?','¿Viviste celos, una lucha de poder o un secreto que salió a la luz?','¿Qué aprendiste sobre lo que vales y lo que mereces?']:[`What happened in the themes of your house ${ROM[hs]}: ${H[hs]}?`,'Did an important relationship begin, transform or end?','Did the way you earn, spend or share money change?','Did you go through jealousy, a power struggle or a secret coming to light?','What did you learn about your worth and what you deserve?'],
+    qtitle:es?'Preguntas para recordar':'Questions to help you remember',long:es?'Estancias largas, con Venus retrógrada':'Long stays, with Venus retrograde',longnote,
+    all:es?`Todos los pasos (${n})`:`All ${n} passes`,age:es?'edad':'age',retro:es?'retrógrada':'retrograde',
+    close:es?'El tránsito actual, de septiembre de 2026 a enero de 2027, es el siguiente de esta lista.':'The current transit, from September 2026 to January 2027, is the next one on this list.',
+    match,rows}}}
 function updWho(){const D=window.KD;if(!D)return;const r=D.city;$('whoName').textContent=D.inp.name||'';
   $('whoData').textContent=`${fmtD(D.inp.date,L)} · ${D.inp.noTime?(L==='es'?'hora desconocida':'time unknown'):D.inp.time} · ${r[0]}, ${C.cn[r[1]][L]}`}
 function payHref(){const D=window.KD;const r=D.city;
@@ -146,7 +195,7 @@ function afterUnlock(){if(window.KrenderMonths)window.KrenderMonths();if(window.
 document.addEventListener('click',ev=>{const b=ev.target.closest('.cupT');if(b){const f=b.nextElementSibling;f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus();return}
   const g=ev.target.closest('.cupGo');if(g){const box=g.closest('.cup');const ok=tryCup(box.querySelector('input').value);const m=box.querySelector('.cupMsg');m.textContent=ok?T[L].cupOk:T[L].cupBad;m.className='cupMsg '+(ok?'ok':'bad');if(ok&&window.KD)setTimeout(afterUnlock,700)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.cupF')){ev.preventDefault();ev.target.closest('.cupF').querySelector('.cupGo').click()}});
-window.KSUMM=l=>{const D=window.KD;if(!D)return null;const S=KApp.seasons(D.inp.date,KST);let LY=null;if(window.KLY){const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const ref=td<'2026-11-25'?'2026-11-25':td>'2027-07-14'?'2027-07-14':td;LY={a:window.KLY.at(ref),z:window.KLY.at('2027-07-14')}}
+window.KSUMM=l=>{const D=window.KD;if(!D)return null;if(window.KTK==='Venus'&&window.KDV){const V=window.KDV;let LY=null;if(window.KLY){const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const ref=td<'2026-09-10'?'2026-09-10':td>'2027-01-07'?'2027-01-07':td;LY={a:window.KLY.at(ref)}}return KApp.summaryV(V,V.simV&&V.simV.w,D.inp.date,l,KTX,LY)}const S=KApp.seasons(D.inp.date,KST);if(D.simM)S.best=D.simM.w;let LY=null;if(window.KLY){const td=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});const ref=td<'2026-11-25'?'2026-11-25':td>'2027-07-14'?'2027-07-14':td;LY={a:window.KLY.at(ref),z:window.KLY.at('2027-07-14')}}
   return KApp.summary(D,S.best,D.inp.date,l,KTX,LY)};
 function renderCta(){const D=window.KD;if(!D)return;const t=T[L];
   if(UNL){$('cta').hidden=true;return}
@@ -157,7 +206,8 @@ function start(inp){
   window.KPERSON=[inp.date,inp.noTime?'':inp.time,inp.city].join('|');
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
-  let BD=D;if(window.KTK==='Venus'){const N=window.KLYctx.N;const V=KApp.build(N.natal,N.cusps,KSTV,KTX,'Venus');BD=Object.assign({},D,{days:V.days,events:V.events,months:V.months})}
+  let BD=D;if(window.KTK==='Venus'){const N=window.KLYctx.N;const V=KApp.build(N.natal,N.cusps,KSTV,KTX,'Venus');let sv=null;try{sv=KApp.similar(D.inp.date,KSTV.wins,N.natal,N.cusps,'Venus',{a:'2026-09-10',e:'2027-01-07',r:1,rl:218.49,dl:202.86},V.days.filter(x=>x.d>='2026-09-10').map(x=>x.p.Venus[0]))}catch(e){}
+    const VX=buildVenusExtras(D,sv);BD=Object.assign({},D,{days:V.days,events:V.events,months:V.months,info:VX.info,hist:VX.hist,simV:sv});window.KDV=BD}else window.KDV=null;
   updWho();renderCta();boot(BD);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];

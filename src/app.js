@@ -187,6 +187,44 @@ const PROFT={es:['','identidad y comienzos','dinero y recursos','comunicación y
  en:['','identity and beginnings','money and resources','communication and surroundings','home and roots','creativity and romance','work and routine','partnership and associations','transformation and shared resources','travel, study and philosophy','career and reputation','friendships and projects','retreat and introspection']};
 const ASCQ={es:['iniciativa, valentía y arranques','constancia, cuerpo y disfrute','curiosidad, palabra y movimiento','cuidado, raíces y emoción','brillo, creatividad y corazón','orden, oficio y salud','vínculos, equilibrio y acuerdos','intensidad, entrega y transformación','búsqueda, viajes y sentido','estructura, metas y responsabilidad','libertad, amistades y futuro','sensibilidad, intuición y entrega'],
  en:['initiative, courage and fresh starts','steadiness, the body and pleasure','curiosity, words and movement','care, roots and emotion','radiance, creativity and heart','order, craft and health','bonds, balance and agreements','intensity, commitment and transformation','searching, travel and meaning','structure, goals and responsibility','freedom, friendship and the future','sensitivity, intuition and surrender']};
+
+const VACT={es:['','mostrarte como eres y amar tu propio reflejo','darte el valor que tienes y revisar lo que ganas y lo que gastas','decir lo que sientes y escuchar de verdad','sanar la raíz de tus afectos y hacer de tu casa un refugio','volver a jugar, a crear y a enamorarte de algo','cuidar tu cuerpo con cariño y disfrutar tu día a día','hablar claro en tus vínculos y elegir con quién te comprometes','abrirte a la intimidad y soltar lo que ya cumplió su ciclo','apasionarte por aprender, viajar o creer en algo','amar tu vocación y pedir el reconocimiento que mereces','encontrar a tu gente y soñar en compañía','sanar en silencio y perdonar lo que pesa'],
+ en:['','show up as you are and love your own reflection','give yourself the worth you have and review what you earn and spend','say what you feel and truly listen','heal the root of your affections and make your home a refuge','play, create and fall in love with something again','care for your body with tenderness and enjoy your daily life','speak clearly in your bonds and choose who you commit to','open up to intimacy and let go of what has completed its cycle','grow passionate about learning, travel or believing in something','love your vocation and ask for the recognition you deserve','find your people and dream in company','heal in silence and forgive what weighs on you']};
+function summaryV(D,best,birthISO,L,TX,LY){
+  const P=PNAME[L],n=D.natal,hOf=l=>houseOf(D.cusps,l),HT=TX.tpl.house[L],NA=TX.tpl.na[L],TR=TX.tpl.tr[L];
+  const es=L==='es';const MON=ds=>MES[L][+ds.slice(5,7)-1];
+  const join=a=>a.length>1?a.slice(0,-1).join(', ')+(es?' y ':' and ')+a[a.length-1]:a[0];
+  const hs=hOf(225),h0=hOf(214),hl=hOf(202.86),hx=hOf(239.9);const S=[];
+  const inS=Object.keys(n).filter(k=>n[k]&&n[k].lon>=210&&n[k].lon<240&&!['Nodo','Quirón','Lilith'].includes(k));
+  let p1=es?`Del 10 de septiembre de 2026 al 7 de enero de 2027, Venus en Escorpio pasa por tu casa ${ROM[hs]}, la de ${HT[hs]}. Ahí revisas lo que amas, lo que deseas y lo que vales, y ahí también pueden asomar los celos o la necesidad de control.`:`From September 10, 2026 to January 7, 2027, Venus in Scorpio moves through your house ${ROM[hs]}, the house of ${HT[hs]}. That is where you review what you love, what you desire and what you are worth, and where jealousy or the need for control may show up too.`;
+  if(inS.length)p1+=es?` Naciste con ${join(inS.map(k=>P[k]))} en Escorpio, así que este tránsito te habla de forma muy directa.`:` You were born with your ${join(inS.map(k=>P[k]))} in Scorpio, so this transit speaks to you very directly.`;
+  S.push({p:10,t:p1});
+  if(LY&&LY.a){const A=LY.a,pr=A.prof,R=A.sr,SG=SIGNS[L],ln=pr.lordNat;const mR=houseOf(R.cusps,225);
+    let t=es?`Este tránsito lo vives dentro de tu año de casa ${ROM[pr.house]}, en ${SG[pr.sign]}: la profección pone al frente ${PROFT[L][pr.house]}, y el regente del año es ${P[pr.lord]}, que en tu carta está en ${SG[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}.`:`You live this transit inside your house ${ROM[pr.house]} year, in ${SG[pr.sign]}: the profection puts ${PROFT[L][pr.house]} up front, and the lord of the year is ${P[pr.lord]}, which in your chart sits in ${SG[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}.`;
+    if(pr.lord==='Venus')t+=es?' Como Venus es el regente de tu año, este tránsito pesa todavía más.':' Since Venus rules your year, this transit weighs even more.';
+    t+=es?` Tu retorno solar vigente, el de ${R.year}, tiene el Ascendente del año en ${SG[R.ascSign]}: un tono de ${ASCQ.es[R.ascSign]}. Escorpio, por donde camina Venus, cae en su casa ${ROM[mR]}, así que el tránsito también mueve ${HT[mR]}.`:` Your current solar return, the ${R.year} one, has this year's Ascendant in ${SG[R.ascSign]}: a tone of ${ASCQ.en[R.ascSign]}. Scorpio, where Venus walks, falls in its house ${ROM[mR]}, so the transit also stirs ${HT[mR]}.`;
+    S.push({p:9.6,t})}
+  S.push({p:8,t:es?`Llegar, del 10 de septiembre al 3 de octubre: Venus entra a tu casa ${ROM[h0]} y despierta el deseo de vínculos verdaderos en ${HT[h0]}. Revisar, del 3 de octubre al 13 de noviembre: Venus retrocede${hl!==h0?` hasta tu casa ${ROM[hl]}`:''} y te pide repasar ${HT[hl]}. Integrar, del 13 de noviembre al 7 de enero: retoma su marcha, vuelve a Escorpio el 4 de diciembre y sale hacia Sagitario por tu casa ${ROM[hx]}, la de ${HT[hx]}.`:`Arrive, September 10 to October 3: Venus enters your house ${ROM[h0]} and awakens the wish for true bonds in ${HT[h0]}. Review, October 3 to November 13: Venus moves back${hl!==h0?` into your house ${ROM[hl]}`:''} and asks you to go over ${HT[hl]}. Integrate, November 13 to January 7: it moves forward again, returns to Scorpio on December 4 and leaves for Sagittarius through your house ${ROM[hx]}, the house of ${HT[hx]}.`});
+  const PERS=['Sol','Luna','ASC','MC','Mercurio','Venus','Marte'];
+  const SH={es:{conj:'se une a',opp:'se opone a',sq:'tensa'},en:{conj:'joins',opp:'opposes',sq:'squares'}}[L];
+  const g={};D.events.filter(e=>e.kind==='asp'&&e.t==='Venus'&&PERS.includes(e.n)&&['conj','opp','sq'].includes(e.a)).forEach(e=>{const k=e.n+'|'+e.a;(g[k]=g[k]||[]).push(e)});
+  const W={Sol:7,Luna:7,ASC:6,MC:6,Venus:5,Marte:5,Mercurio:4},WA={conj:3,opp:2,sq:1};
+  const top=Object.keys(g).sort((a,b)=>{const[x,y]=a.split('|'),[u,v]=b.split('|');return (W[u]+WA[v]+g[b].length)-(W[x]+WA[y]+g[a].length)}).slice(0,3);
+  if(top.length){const parts=top.map(k=>{const[nn,a]=k.split('|');const ms=join([...new Set(g[k].map(e=>MON(e.date)))]);
+      if(nn==='Venus'&&a==='conj')return es?`En ${ms} Venus vuelve a tu Venus natal: es tu retorno de Venus, un nuevo ciclo anual para tus afectos y tu valor propio.`:`In ${ms} Venus returns to your natal Venus: your Venus return, a new yearly cycle for your affections and self-worth.`;
+      return es?`En ${ms} Venus ${SH[a]} tu ${P[nn]} natal y pone en juego ${NA[nn]}.`:`In ${ms} Venus ${SH[a]} your natal ${P[nn]} and puts ${NA[nn]} in play.`});
+    parts[0]=parts[0][0].toLowerCase()+parts[0].slice(1);S.push({p:9,t:(es?'Los momentos más intensos: ':'The most intense moments: ')+parts.join(' ')})}
+  const SL=['Plutón','Neptuno','Urano','Saturno','Júpiter'];const seen=new Set();const byT={};
+  D.events.filter(e=>e.kind==='asp'&&SL.includes(e.t)&&['Sol','Luna','ASC','MC','Venus'].includes(e.n)&&['conj','opp','sq'].includes(e.a)).forEach(e=>{const k=e.t+e.n;if(seen.has(k))return;seen.add(k);(byT[e.t]=byT[e.t]||[]).push(`${NA[e.n]} (${MON(e.date)})`)});
+  const bg=SL.filter(t=>byT[t]).slice(0,2).map(t=>`${TR[t]} ${join(byT[t].slice(0,2))}.`);
+  if(bg.length)S.push({p:6,t:(es?'De fondo, el cielo lento también se mueve en tu carta. ':'In the background, the slow planets are also moving in your chart. ')+bg.join(' ')});
+  const mh=hOf(165);S.push({p:7,t:es?`Escorpio lo rige Marte, que ahora camina por Virgo en tu casa ${ROM[mh]}, la de ${HT[mh]}: lo que deseas en ${HT[hs]} se concreta a través de ${HT[mh]}, con método y paciencia.`:`Scorpio is ruled by Mars, now walking through Virgo in your house ${ROM[mh]}, the house of ${HT[mh]}: what you desire in ${HT[hs]} takes shape through ${HT[mh]}, with method and patience.`});
+  if(best){const y=best.a.slice(0,4),y2=best.e.slice(0,4);const yr=y===y2?y:`${y}-${y2.slice(2)}`;const born=birthISO>=best.a&&birthISO<=best.e;
+    S.push({p:5,t:born?(es?'Naciste durante una temporada de Venus en Escorpio muy parecida a esta: es un regreso a tu manera original de amar.':'You were born during a Venus in Scorpio season very similar to this one: a return to your original way of loving.'):(es?`La temporada de Venus en Escorpio que más se parece a esta en tu carta fue en ${yr}. Recordar qué vivías entonces en tus afectos te da pistas de lo que puede volver ahora.`:`The Venus in Scorpio season most similar to this one in your chart was ${yr}. Remembering what you lived then in your affections gives you clues about what may come back now.`)})}
+  S.push({p:9.5,t:(es?'Por tanto, este tránsito te invita a ':'So this transit invites you to ')+VACT[L][hs]+(LY&&LY.a?(es?`, con la mirada puesta en ${PROFT[L][LY.a.prof.house]}, que es el tema de tu año`:`, keeping an eye on ${PROFT[L][LY.a.prof.house]}, the theme of your year`):'')+(es?'. Tu mejor aliada es la honestidad: con lxs demás y contigo.':'. Your best ally is honesty: with others and with yourself.')});
+  const out=S.slice();const len=a=>a.map(x=>x.t).join(' ').length;
+  while(len(out)>3000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
+  return out.map(x=>x.t)}
 function summary(D,best,birthISO,L,TX,LY){
   const P=PNAME[L],n=D.natal,hOf=l=>houseOf(D.cusps,l),HT=TX.tpl.house[L],NA=TX.tpl.na[L],TR=TX.tpl.tr[L];
   const es=L==='es';const MON=ds=>MES[L][+ds.slice(5,7)-1];
@@ -241,6 +279,30 @@ function summary(D,best,birthISO,L,TX,LY){
 }
 
 // temporadas pasadas de Marte en Virgo y la más parecida
+
+// temporada más parecida, calculada sobre la carta de la persona
+function similar(birthISO,wins,natal,cusps,TK,cur,curLons){
+  const E=root.KEngine;if(!E)return null;
+  const sep=(a,b)=>Math.abs(((a-b+540)%360)-180);
+  const PTS=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','ASC','MC'].filter(k=>natal[k]);
+  const AA={conj:0,opp:180,sq:90,tri:120};
+  const hitsOf=lons=>{const S=new Set();PTS.forEach(k=>{const L0=natal[k].lon;for(const a in AA){if(lons.some(l=>Math.abs(sep(l,L0)-AA[a])<=1))S.add(k+'|'+a)}});return S};
+  const lonsW=w=>{const o=[];const e=Date.parse(w.e+'T12:00:00Z');for(let t=Date.parse(w.a+'T12:00:00Z');t<=e;t+=864e5)o.push(E.bodyLon(TK,new Date(t)));return o};
+  const mid=w=>new Date((Date.parse(w.a+'T12:00:00Z')+Date.parse(w.e+'T12:00:00Z'))/2);
+  const SL=['Júpiter','Saturno','Urano','Neptuno','Plutón'];
+  const ctx=t=>{const o={};SL.forEach(k=>o[k]=houseOf(cusps,E.bodyLon(k,t)));return o};
+  const [by,bm,bd]=birthISO.split('-').map(Number);
+  const prof=t=>{const y=t.getUTCFullYear(),m=t.getUTCMonth()+1,d=t.getUTCDate();const age=Math.max(0,y-by-((m<bm||(m===bm&&d<bd))?1:0));return age%12+1};
+  const stHits=(rl,dl)=>{const o=new Set();PTS.forEach(k=>{[rl,dl].forEach(x=>{if(x==null)return;[0,90,180].forEach(A=>{if(Math.abs(sep(x,natal[k].lon)-A)<=2.5)o.add(k)})})});return o};
+  const cS=hitsOf(curLons),cm=mid(cur),cC=ctx(cm),cP=prof(cm),cSt=stHits(cur.rl,cur.dl);
+  const pool=wins.filter(w=>w.e>birthISO&&(!cur.r||w.r));
+  let best=null;
+  (pool.length?pool:wins.filter(w=>w.e>birthISO)).forEach(w=>{const wm=mid(w),S=hitsOf(lonsW(w)),C=ctx(wm),Pf=prof(wm),St=stHits(w.rl,w.dl);
+    const inter=[...S].filter(x=>cS.has(x)),uni=new Set([...S,...cS]).size||1;
+    const same=['Júpiter','Saturno'].filter(k=>C[k]===cC[k]);const stS=[...St].filter(k=>cSt.has(k));
+    let sc=8*inter.length/uni+2*stS.length+(same.includes('Saturno')?2:0)+(same.includes('Júpiter')?1.5:0)+(Pf===cP?2:0);
+    if(!best||sc>best.sc+1e-9||(Math.abs(sc-best.sc)<1e-9&&w.a>best.w.a))best={w,sc,shared:[...new Set(inter.map(x=>x.split('|')[0]))],stShared:stS,same,prof:Pf===cP?cP:0,hsat:C['Saturno'],hjup:C['Júpiter']}});
+  return best}
 function seasons(birthISO,ST){
   const doy=ds=>{const d=new Date(ds+'T12:00:00Z');return Math.round((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)};
   const cd=(a,b)=>{const x=Math.abs(doy(a)-doy(b));return Math.min(x,365-x)};
@@ -250,6 +312,6 @@ function seasons(birthISO,ST){
   life.forEach(w=>{ if(!w.r)return; let s=cd(w.a,cur.a)+cd(w.rd,cur.rd)+Math.abs(w.rl-cur.rl)*2+cd(w.dd,cur.dd)+cd(w.e,cur.e); s+=w.leo?0:60; if(s<bs){bs=s;best=w} });
   return {life,best};
 }
-const api={addPassDates,tipOther,summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
+const api={summaryV,similar,addPassDates,tipOther,summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
 if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
 })(typeof window!=='undefined'?window:globalThis);

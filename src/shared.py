@@ -221,7 +221,7 @@ def layers(s, rep):
 # ---- Tránsito elegible: Marte en Virgo o Venus en Escorpio ----
 TK_JS = r'''
 const TK=window.KTK||'Marte',TKC=TK=='Venus'?'#7fd8b4':'#ff7a5c',TKR=TK=='Venus'?'rgba(127,216,180,.45)':'rgba(255,122,92,.45)';
-if(TK=='Venus'){document.documentElement.style.setProperty('--mars','#7fd8b4');const st=document.createElement('style');st.textContent='#infosec{display:none}';document.head.appendChild(st)}
+if(TK=='Venus'){document.documentElement.style.setProperty('--mars','#7fd8b4');}
 if(TK=='Venus'){const SW=(o,f)=>{for(const k in o){if(typeof o[k]=='string')o[k]=f(o[k]);else if(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))SW(o[k],f)}};
   SW(UI.es,t=>t.replace('Marte en Virgo','Venus en Escorpio').replace(/Marte retrógrado/g,'Venus retrógrada').replace(/Marte retro/g,'Venus retro').replace(/Marte/g,'Venus'));
   SW(UI.en,t=>t.replace('Mars in Virgo','Venus in Scorpio').replace(/Mars/g,'Venus'))}
@@ -239,6 +239,16 @@ def transit_mode(s, rep):
     s = rep("b.style.background='rgba(255,122,92,.45)';tr.insertBefore(b,slider)}", "b.style.background=TKR;tr.insertBefore(b,slider)}", s)
     s = rep("D.events.filter(e=>(e.t=='Marte'&&e.kind=='asp'&&e.a!='sext')", "D.events.filter(e=>(e.t==TK&&e.kind=='asp'&&e.a!='sext')", s)
     s = rep('<span><i style="background:rgba(255,122,92,.6)"></i>${UI[L].retro}</span>', '<span><i style="background:${TKR}"></i>${UI[L].retro}</span>', s)
+    s = rep("const wt=SLOW.includes(x.k)||x.k=='Marte'?1:.65;", "const wt=SLOW.includes(x.k)||x.k==TK?1:.65;", s)
+    s = rep("const lv=act.filter(x=>x.k==TK||x.o<=x.orb*.6).slice(0,5);", "const RK=x=>(x.k==TK?1000:0)+pila(x)*(x.app||x.o<=1?1:.5);const lvA=act.filter(x=>x.k==TK||x.o<=x.orb*.6).sort((a,b)=>RK(b)-RK(a));const lv=lvA.filter(x=>x.k==TK).slice(0,5).concat(lvA.filter(x=>x.k!=TK).slice(0,3));", s)
+    s = rep("const tm=act.find(x=>(x.k==TK&&x.o<=1.5)||(SLOW.includes(x.k)&&x.o<=.5));", "const GR=x=>pila(x)*(x.app||x.o<=1?1:.5);const tm=act.filter(x=>SLOW.includes(x.k)&&x.k!='Nodo').sort((a,b)=>GR(b)-GR(a))[0];const tlab=document.getElementById('tlab');", s)
+    s = rep("toast.classList.add('on');toast.onclick=()=>openLive(tm,findEvent(tm.k,tm.n,tm.a,ds))}", "toast.classList.add('on');toast.onclick=()=>openLive(tm,findEvent(tm.k,tm.n,tm.a,ds));if(tlab){tlab.textContent=L=='es'?'Tránsito general más relevante':'Most relevant general transit';tlab.hidden=false}}", s)
+    s = rep("toast.classList.add('on');toast.onclick=()=>openEv(exEv)}", "toast.classList.add('on');toast.onclick=()=>openEv(exEv);if(tlab){tlab.textContent=L=='es'?'Evento del día':'Event of the day';tlab.hidden=false}}", s)
+    s = rep("  else toast.classList.remove('on');", "  else{toast.classList.remove('on');if(tlab)tlab.hidden=true}", s)
+    s = rep('<div class="toastrow"><button class="toast" id="toast"></button></div>', '<div class="toastrow"><span class="tlab" id="tlab" hidden></span><button class="toast" id="toast"></button></div>', s)
+    s = s.replace('</style>', '.toastrow{flex-direction:column;align-items:center;gap:6px}.tlab{font-family:"Roboto Flex",sans-serif;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#c9a45c)}</style>', 1)
+    s = rep("'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock']", "TK=='Venus'?'Venus en Escorpio en tu carta':'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance',TK=='Venus'?'Venus in Scorpio in your chart':'Mars in Virgo in your chart','See my clock']", s)
+    s = rep("function sRef(y){return String(y)", "function sRef(y){return (window.KTK=='Venus'?'v-':'')+String(y)", s)
     s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TK=='Venus'?7:5)?TKC:'#c9a45c'", s)
     s = rep("if(f=='mars')return e.t=='Marte';", "if(f=='mars')return e.t==TK;", s)
     return s

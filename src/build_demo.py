@@ -72,7 +72,7 @@ s = shared.og_meta(s)
 LIB = open('/home/claude/demo/node_modules/astronomy-engine/astronomy.browser.min.js').read()
 ENG = open('/home/claude/demo/engine.js').read() + '\n' + open('/home/claude/demo/layers.js').read()
 APP = open('/home/claude/demo/app.js').read()
-UIJS = open('/home/claude/demo/ui.js').read()
+UIJS = open('/home/claude/demo/venus_texts.js').read() + '\n' + open('/home/claude/demo/ui.js').read()
 def J(path):
     return open(path).read().replace('</', '<\\/')
 data = '<script>window.KTABS=%s;window.KST=%s;window.KSTV=%s;window.KTX=%s;window.KCITIES=%s;</script>' % (
