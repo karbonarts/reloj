@@ -439,6 +439,10 @@ h1,h2,.brand{font-family:"Unna",Georgia,serif;font-weight:400}
 h3,.date,details.inf summary,details.hc summary b,.match h3,.life h3.sub,.lrow b,.natalgrid span{font-family:"Jicaleta","Unna",serif;font-weight:400;font-style:normal}
 .ui,.wheel .num,.when,.eye,.keys,.legend,.pct,.mstat,.help,.natalgrid em,.natalgrid small,.todaym span,.lcol h4,.infbody h4,.hcbody h4,.brand small,footer,.foot,.life ol li::before,.lrow small,details.month summary .n{font-family:"Roboto Flex","LEM Pro",sans-serif;font-variation-settings:"wdth" 88}
 .tabs button{letter-spacing:0;padding-left:4px;padding-right:4px;font-size:.76rem}
+.live{align-items:stretch!important}
+.live .lh{font-family:"Roboto Flex","LEM Pro",sans-serif;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 -2px;text-align:center}
+.live>.chip{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left}
+.live .lnone{align-self:start}
 </style>
 </head>
 <body>
@@ -990,7 +994,12 @@ function update(){const i=+slider.value,ds=days[i].d,p=days[i].p;
     return `<button class="chip${x.o<=1?' ex':''}" style="--c:${c}" data-j="${j}"><span class="g">${GL[x.k]+VS} ${AG[x.a]+VS} ${GL[x.n]+VS}</span><span class="ct">${esc(UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]))}</span><small>${dm(x.o)} · ${st}</small><span class="batrow">${bat(x)}</span></button>`};
   const GOOD=['conj','tri','sext'];const gi=lv.map((x,j)=>[x,j]).filter(([x])=>GOOD.includes(x.a)),bi=lv.map((x,j)=>[x,j]).filter(([x])=>!GOOD.includes(x.a));
   const CH=L=='es'?['Aspectos favorables','Aspectos retadores','Ninguno hoy']:['Supportive aspects','Challenging aspects','None today'];
-  document.getElementById('live').innerHTML=lv.length?`<div class="lcol"><h4>${CH[0]}</h4>${gi.length?gi.map(([x,j])=>chipH(x,j)).join(''):`<p class="lnone">${CH[2]}</p>`}</div><div class="lcol"><h4>${CH[1]}</h4>${bi.length?bi.map(([x,j])=>chipH(x,j)).join(''):`<p class="lnone">${CH[2]}</p>`}</div>`:`<p class="empty">${UI[L].none}</p>`;
+  const cell=(a)=>a?chipH(a[0],a[1]):'<div class="lgap"></div>';let rows=`<h4 class="lh">${CH[0]}</h4><h4 class="lh">${CH[1]}</h4>`;
+  if(!gi.length)rows+=`<p class="lnone">${CH[2]}</p>`+(bi.length?cell(bi[0]):`<p class="lnone">${CH[2]}</p>`);
+  else if(!bi.length)rows+=cell(gi[0])+`<p class="lnone">${CH[2]}</p>`;
+  else rows+=cell(gi[0])+cell(bi[0]);
+  for(let r=1;r<Math.max(gi.length,bi.length);r++)rows+=cell(gi[r])+cell(bi[r]);
+  document.getElementById('live').innerHTML=lv.length?rows:`<p class="empty">${UI[L].none}</p>`;
   document.getElementById('live').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const x=lv[+b.dataset.j];const e=findEvent(x.k,x.n,x.a,ds);openLive(x,e)});
   const tm=act.find(x=>(x.k=='Marte'&&x.o<=1.5)||(SLOW.includes(x.k)&&x.o<=.5));
   const toast=document.getElementById('toast');
