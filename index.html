@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tu reloj de Marte en Virgo | Karbonarts</title>
-<meta name="description" content="Pon tus datos de nacimiento y mira cómo Marte en Virgo 2026-2027 cruza tu carta natal, día por día.">
+<title>Reloj de tránsitos | Karbonarts</title>
+<meta name="description" content="Descubre cómo los tránsitos tocan tu carta natal, día por día: Marte en Virgo, Venus en Escorpio, tu retorno solar, profecciones y progresiones.">
 <meta name="theme-color" content="#07100d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Karbonarts">
@@ -418,6 +418,8 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"LEM Pro",sans
 .lycard .adv{color:#c9a45c}
 .lycard p+p{margin-top:.6em}
 .lysub{display:block;font-family:"Jicaleta","Unna",serif;font-size:1.02rem;color:var(--c);margin-bottom:.15em}
+.lpath{margin:.2em 0 .6em;padding-left:1.1em;font-family:"LEDS Text",serif;font-size:.95rem;line-height:1.5;font-feature-settings:"onum"}
+.lpath li{margin:.15em 0}
 .lycard b{font-weight:500;color:var(--ink,#e8e5da)}
 .xfade{display:flex;align-items:center;gap:10px;margin:.2em 0 .7em;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
 .xbar{flex:1;height:6px;border-radius:3px;background:rgba(217,143,176,.25);overflow:hidden}
@@ -560,7 +562,7 @@ const UI={
   asp:{conj:'conjunción',opp:'oposición',sq:'cuadratura',tri:'trígono',sext:'sextil'},
   live:(t,a,n)=>`${t} en tránsito en ${a} con tu ${n} natal`,chipT:(t,n)=>`${t} → tu ${n} natal`,now:'Ahora a',exactOn:'Exacto el',never:(o,d)=>`En este periodo no llega a ser exacto: lo más cerca que queda es a ${o}, el ${d}.`,
   chipHelp:'Cada ficha es un aspecto activo hoy. La pila muestra qué tanto te mueve: se llena conforme el aspecto se acerca a su perfeccionamiento y según qué tan importante es el punto de tu carta que toca. Tócala para leer qué significa.',
-  trackHelp:'Línea de tiempo del tránsito. La franja sombreada es el periodo de Marte retrógrado. Cada rayita es un día en que Marte en tránsito perfecciona un aspecto, es decir, llega al grado exacto de un punto de tu carta natal (con el color del aspecto), o un eclipse.',key5:'tránsitos clave'},
+  trackHelp:'Línea de tiempo del tránsito. La franja sombreada es el periodo de Marte retrógrado. Cada raya es un día en que Marte en tránsito perfecciona un aspecto, es decir, llega al grado exacto de un punto de tu carta natal (con el color del aspecto), o un eclipse.',key5:'tránsitos clave'},
  en:{h1:'Mars in Virgo',sideEye:'On this date',sideH:'What crosses',tlEye:'Month by month',tlH:'The path of Mars',
   tlP:'In the full version, each month comes with a plain-language summary and its 5 key transits with their\u00a0meaning.',
   natH:'Your natal chart',natP:'The starting point: the sky when you were born. It is the yellow ring of the clock.',
@@ -810,6 +812,38 @@ function venusCard(ds,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`;
   if(hl.length)o+=`<p>${sub(es?'Fechas que tocan tu carta':'Dates that touch your chart')}${hl.join('; ')}.</p>`;
   o+=`<p>${pt(es?`Por tanto, intenciona un vínculo o un proyecto que te apasione de verdad en ${H[h2[0]]}, y date el valor que mereces.`:`So set an intention for a bond or a project that truly moves you in ${H[h2[0]]}, and give yourself the worth you deserve.`)}</p>`;
   return `<article class="lycard" style="--c:${VEC}"><span class="eye">${T.veEye}</span><h3>${T.veH}</h3>${o}</article>`}
+// ---- regente del Ascendente del retorno (regente del año) ----
+const RUL2={0:['Marte'],1:['Venus'],2:['Mercurio'],3:['Luna'],4:['Sol'],5:['Mercurio'],6:['Venus'],7:['Marte','Plutón'],8:['Júpiter'],9:['Saturno'],10:['Saturno','Urano'],11:['Júpiter','Neptuno']};
+const PBIO={es:{Sol:'El Sol es tu centro: identidad, vitalidad y propósito. Donde brilla, ahí quieres ser visto.',Luna:'La Luna es tu mundo emocional: necesidades, memoria, hogar y cuidado. Marca cómo te sientes seguro.',Mercurio:'Mercurio es la mente y la palabra: cómo piensas, aprendes, hablas, negocias y te mueves en tu entorno.',Venus:'Venus es el amor, el placer, la belleza y el valor: lo que te atrae, cómo te vinculas y cuánto crees que vales.',Marte:'Marte es la acción y el deseo: tu impulso, tu coraje, cómo defiendes lo que quieres y cómo manejas el enojo.',Júpiter:'Júpiter es la expansión: oportunidades, crecimiento, fe, estudios y viajes. Donde está, la vida se abre.',Saturno:'Saturno es la estructura: responsabilidad, límites, tiempo y madurez. Lo que construyes con él, se queda.',Urano:'Urano es el cambio súbito: libertad, innovación y rupturas que despiertan.',Neptuno:'Neptuno es lo sutil: sueños, intuición, arte y espiritualidad, y también la confusión.',Plutón:'Plutón es la transformación profunda: poder, crisis y renacimiento.'},
+ en:{Sol:'The Sun is your center: identity, vitality and purpose. Where it shines, you want to be seen.',Luna:'The Moon is your emotional world: needs, memory, home and care. It shows how you feel safe.',Mercurio:'Mercury is mind and word: how you think, learn, speak, negotiate and move around your surroundings.',Venus:'Venus is love, pleasure, beauty and worth: what attracts you, how you bond and how much you believe you are worth.',Marte:'Mars is action and desire: your drive, your courage, how you defend what you want and how you handle anger.',Júpiter:'Jupiter is expansion: opportunities, growth, faith, study and travel. Where it sits, life opens up.',Saturno:'Saturn is structure: responsibility, limits, time and maturity. What you build with it lasts.',Urano:'Uranus is sudden change: freedom, innovation and awakening breaks.',Neptuno:'Neptune is the subtle: dreams, intuition, art and spirituality, and also confusion.',Plutón:'Pluto is deep transformation: power, crisis and rebirth.'}};
+const PATHC={};
+function lordPath(k,a,b){const key=k+a.getTime();if(PATHC[key])return PATHC[key];const E=window.KEngine,out=[];if(!E)return out;
+  let t=a.getTime(),end=b.getTime(),prev=E.bodyLon(k,new Date(t)),pd=null;
+  for(t+=864e5;t<=end;t+=864e5){const l=E.bodyLon(k,new Date(t));const d=((l-prev+540)%360)-180;
+    if(Math.floor(l/30)!==Math.floor(prev/30))out.push({t:'ing',d:new Date(t),s:Math.floor((d>=0?l:prev)/30)==Math.floor(l/30)?Math.floor(l/30):Math.floor(l/30),lon:l,back:d<0});
+    if(pd!==null&&(pd<0)!==(d<0))out.push({t:d<0?'R':'D',d:new Date(t-864e5),lon:prev});
+    pd=d;prev=l}
+  return PATHC[key]=out}
+function lordCard(R,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`,sub=t=>`<span class="lysub">${t}</span>`;
+  const ks=RUL2[R.ascSign];let o='';const fm=d=>dWhen(d);const fem=k=>['Luna','Venus'].includes(k);
+  o+=`<p>${es?`Tu retorno de ${R.year} tiene el Ascendente en ${SG2[R.ascSign]}, así que ${ks.length>1?`los regentes de tu año son ${P[ks[0]]} y ${P[ks[1]]}`:`${fem(ks[0])?'la regente':'el regente'} de tu año es ${P[ks[0]]}`}. ${ks.length>1?'Son los planetas que llevan':'Es el planeta que lleva'} el timón de este periodo, del ${fm(R.start)} al ${fm(R.end)}.`:`Your ${R.year} return has its Ascendant in ${SG2[R.ascSign]}, so ${ks.length>1?`the rulers of your year are ${P[ks[0]]} and ${P[ks[1]]}`:`the ruler of your year is ${P[ks[0]]}`}. ${ks.length>1?'They are the planets':'It is the planet'} at the helm of this period, from ${fm(R.start)} to ${fm(R.end)}.`}</p>`;
+  ks.forEach(k=>{const rs=R.natal[k],nn=D.natal[k];if(!rs||!nn)return;
+    const rsS=Math.floor(rs.lon/30),nS=Math.floor(nn.lon/30),rsNat=houseOf(rs.lon);
+    const sp=Math.abs(((rs.lon-nn.lon+540)%360)-180);const AS=[['conj',0],['sext',60],['sq',90],['tri',120],['opp',180]].find(([a,v])=>Math.abs(sp-v)<=6);
+    let rel=es?`En tu retorno, ${P[k]} está en ${SG2[rsS]}, en la casa ${ROM[rs.h]} del año (${H[rs.h]})${rs.r?', y retrógrad'+(fem(k)?'a':'o'):''}; cae sobre tu casa ${ROM[rsNat]} natal. En tu carta de nacimiento está en ${SG2[nS]}, en tu casa ${ROM[nn.h]}.`:`In your return, ${P[k]} is in ${SG2[rsS]}, in house ${ROM[rs.h]} of the year (${H[rs.h]})${rs.r?', and retrograde':''}; it falls on your natal house ${ROM[rsNat]}. In your birth chart it is in ${SG2[nS]}, in your house ${ROM[nn.h]}.`;
+    rel+=AS?(es?` Los dos ${P[k]} hacen ${UI[L].asp[AS[0]]}: ${['conj','tri','sext'].includes(AS[0])?'el año habla tu mismo idioma, y lo que eres de origen te ayuda':'el año te pide ajustar la manera en que usas esta energía desde siempre'}.`:` The two ${P[k]}s make a ${UI[L].asp[AS[0]]}: ${['conj','tri','sext'].includes(AS[0])?'the year speaks your own language, and who you are at heart helps you':'the year asks you to adjust the way you have always used this energy'}.`):(rsS===nS?(es?' Está en el mismo signo que en tu carta natal: el año refuerza tu manera natural de vivir esta energía.':' It is in the same sign as in your natal chart: the year reinforces your natural way of living this energy.'):(es?` Cambia de terreno: de ${SG2[nS]} pasa a ${SG2[rsS]}, así que este año lo vives de una forma distinta a la de siempre.`:` It changes ground: from ${SG2[nS]} to ${SG2[rsS]}, so this year you live it differently than usual.`));
+    let path='';
+    if(k==='Luna')path=es?'La Luna recorre todo el zodiaco cada mes, así que este año pon atención a tus lunas nuevas y llenas, y a los días en que la Luna pasa por tu casa del retorno.':'The Moon goes around the whole zodiac every month, so this year pay attention to your new and full moons, and to the days the Moon crosses your return house.';
+    else{const ev=lordPath(k,R.start,R.end);const sgOf=l=>SG2[Math.floor(l/30)];
+      const lines=ev.filter(e=>k!=='Sol'||e.t!=='ing').map(e=>e.t==='ing'?(es?`${fm(e.d)}: ${e.back?'regresa a':'entra a'} ${sgOf(e.lon)}, en tu casa ${ROM[houseOf(e.lon)]}`:`${fm(e.d)}: ${e.back?'goes back to':'enters'} ${sgOf(e.lon)}, in your house ${ROM[houseOf(e.lon)]}`):e.t==='R'?(es?`${fm(e.d)}: se pone retrógrad${fem(k)?'a':'o'} en ${Math.floor(e.lon%30)}° de ${sgOf(e.lon)}`:`${fm(e.d)}: turns retrograde at ${Math.floor(e.lon%30)}° ${sgOf(e.lon)}`):(es?`${fm(e.d)}: retoma su paso directo en ${Math.floor(e.lon%30)}° de ${sgOf(e.lon)}`:`${fm(e.d)}: turns direct at ${Math.floor(e.lon%30)}° ${sgOf(e.lon)}`));
+      const nR=ev.filter(e=>e.t==='R').length;
+      path=(k==='Sol'?(es?'El Sol recorre los doce signos a lo largo del año; tus meses clave son los que pasa por tu casa del retorno. ':'The Sun moves through all twelve signs over the year; your key months are when it crosses your return house. '):'')+
+        (k!=='Sol'?(nR?(es?`Este año se pone retrógrad${fem(k)?'a':'o'} ${nR===1?'una vez':nR+' veces'}: momentos para revisar los temas que gobierna.`:`This year it turns retrograde ${nR===1?'once':nR+' times'}: moments to review the themes it rules.`):(es?'Este año no se pone retrógrad'+(fem(k)?'a':'o')+': su energía avanza sin pausas.':'This year it does not turn retrograde: its energy moves forward without pauses.')):'')+
+        (lines.length?`</p><ul class="lpath">${lines.map(x=>`<li>${x}</li>`).join('')}</ul><p>`:'')}
+    o+=`<p>${sub(P[k])}${PBIO[es?'es':'en'][k]} ${rel}</p><p>${sub(es?`El paso de ${P[k]} durante tu año`:`${P[k]}'s path through your year`)}${path}</p>`});
+  o+=`<p>${pt(es?`Por tanto, cada vez que ${ks.map(k=>P[k]).join(es?' o ':' or ')} se mueva en el cielo, tu año lo resiente: sus estaciones y cambios de signo son tus fechas para revisar y decidir.`:`So whenever ${ks.map(k=>P[k]).join(' or ')} moves in the sky, your year feels it: its stations and sign changes are your dates to review and decide.`)}</p>`;
+  return `<article class="lycard" style="--c:#e8b6d0"><span class="eye">${es?'Regente del año · retorno solar':'Ruler of the year · solar return'}</span><h3>${es?(ks.length>1?`${P[ks[0]]} y ${P[ks[1]]}, regentes de tu año`:`${P[ks[0]]}, ${fem(ks[0])?'regente':'regente'} de tu año`):(ks.length>1?`${P[ks[0]]} and ${P[ks[1]]}, rulers of your year`:`${P[ks[0]]}, ruler of your year`)}</h3>${o.replace(/<p><\/p>/g,'')}</article>`}
+
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
 function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&TK!='Venus'){box.innerHTML='';return}
   const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
@@ -832,6 +866,7 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     const PF=PROFT[es?'es':'en'],ages=[0,1,2,3,4,5,6].map(c=>pr.house-1+12*c).join(', ');
     const profTxt=es?`Tienes ${pr.age} años: es tu año de casa ${ROM[pr.house]}, la de ${PF[pr.house]}. En tu carta esa casa cae en ${SG2[pr.sign]}. La casa ${ROM[pr.house]} se activa a los ${ages} años. El regente del año es ${P[pr.lord]}, que en tu carta natal está en ${SG2[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}. ${pt(`Por tanto, ${PF[pr.house]} marcan el tono de este año, y cada vez que ${P[pr.lord]} se mueva en el cielo lo vas a sentir más de cerca.`)}`
       :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, ${PF[pr.house]}. In your chart that house falls in ${SG2[pr.sign]}. House ${ROM[pr.house]} activates at ages ${ages}. The lord of the year is ${P[pr.lord]}, which in your natal chart is in ${SG2[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}. ${pt(`So ${PF[pr.house]} set the tone of this year, and whenever ${P[pr.lord]} moves in the sky you will feel it more closely.`)}`;
+    out+=lordCard(R,es,T,H,P,SG2);
     out+=`<article class="lycard" style="--c:#f5d76e"><span class="eye">${T.profEye}</span><h3>${T.profH}</h3>${profWheel(pr)}<p>${profTxt}</p></article>`}
   if(LY.prog&&X){const G=X.prog,ps=G.p;const art=k=>es?(FEM.includes(k)?`tu ${P[k]} progresada`:`tu ${P[k]} progresado`):`your progressed ${P[k]}`;
     const asp=G.asp.filter(x=>x.k!=x.n).slice(0,2).map(x=>es?`${art(x.k)} hace ${UI[L].asp[x.a]} con tu ${P[x.n]} natal (a ${dm(x.o)})`:`${art(x.k)} makes a ${UI[L].asp[x.a]} to your natal ${P[x.n]} (${dm(x.o)} away)`);
@@ -1863,8 +1898,8 @@ let L=((navigator.language||'es').slice(0,2)==='en')?'en':'es';
 try{const s=localStorage.getItem('kb-lang');if(s)L=s}catch(e){}
 window.KL=L;
 const T={
- es:{eye:'Karbonarts · reloj de tránsitos',title:'Marte en Virgo <em>en tu carta</em>',
-  lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
+ es:{eye:'Karbonarts · reloj de tránsitos',title:'Reloj de <em>tránsitos</em>',
+  lead:'Descubre cómo los tránsitos tocan tu carta natal, día por día. Elige el reloj de Marte en Virgo o el de Venus en Escorpio, mueve la flecha por el calendario y suma capas: tu retorno solar con su profección, tus progresiones y la temporada de tu vida que más se parece a esta. Escribe tus datos de nacimiento para empezar.',
   name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',bcity:'¿Dónde pasaste tu último cumpleaños? (opcional)',bcityH:'Es para tu retorno solar. Si lo dejas vacío, usamos tu ciudad de nacimiento.',cityPh:'Escribe y elige de la lista',
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
   eAge:'El reloj está disponible solo para personas de 18 años o más.',eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
@@ -1874,8 +1909,8 @@ const T={
   sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
   payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupL:'Cupón de acceso',cupHint:'Por ahora, el reloj se abre solo con un cupón de Karbonarts.',cupNeed:'Escribe tu cupón de acceso para generar tu reloj.',cupOn:'✓ Cupón activo',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
- en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
-  lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
+ en:{eye:'Karbonarts · transit clock',title:'Transit <em>clock</em>',
+  lead:'Discover how the transits touch your natal chart, day by day. Choose the Mars in Virgo clock or the Venus in Scorpio clock, move the pointer across the calendar and add layers: your solar return with its profection, your progressions and the season of your life most like this one. Enter your birth data to begin.',
   name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',bcity:'Where did you spend your last birthday? (optional)',bcityH:'It is for your solar return. If you leave it empty, we use your city of birth.',cityPh:'Type and pick from the list',
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
   eAge:'The clock is available only to people aged 18 or older.',eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',

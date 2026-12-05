@@ -188,6 +188,8 @@ LAYERS_CSS = '''
 .lycard .adv{color:#c9a45c}
 .lycard p+p{margin-top:.6em}
 .lysub{display:block;font-family:"Jicaleta","Unna",serif;font-size:1.02rem;color:var(--c);margin-bottom:.15em}
+.lpath{margin:.2em 0 .6em;padding-left:1.1em;font-family:"LEDS Text",serif;font-size:.95rem;line-height:1.5;font-feature-settings:"onum"}
+.lpath li{margin:.15em 0}
 .lycard b{font-weight:500;color:var(--ink,#e8e5da)}
 .xfade{display:flex;align-items:center;gap:10px;margin:.2em 0 .7em;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
 .xbar{flex:1;height:6px;border-radius:3px;background:rgba(217,143,176,.25);overflow:hidden}
@@ -248,6 +250,7 @@ def transit_mode(s, rep):
     s = rep('<div class="toastrow"><button class="toast" id="toast"></button></div>', '<div class="toastrow"><span class="tlab" id="tlab" hidden></span><button class="toast" id="toast"></button></div>', s)
     s = s.replace('</style>', '.toastrow{flex-direction:column;align-items:center;gap:6px}.tlab{font-family:"Roboto Flex",sans-serif;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#c9a45c)}</style>', 1)
     s = rep("'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock']", "TK=='Venus'?'Venus en Escorpio en tu carta':'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance',TK=='Venus'?'Venus in Scorpio in your chart':'Mars in Virgo in your chart','See my clock']", s)
+    s = s.replace('Cada rayita es un día', 'Cada raya es un día')
     s = rep("function sRef(y){return String(y)", "function sRef(y){return (window.KTK=='Venus'?'v-':'')+String(y)", s)
     s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TK=='Venus'?7:5)?TKC:'#c9a45c'", s)
     s = rep("if(f=='mars')return e.t=='Marte';", "if(f=='mars')return e.t==TK;", s)

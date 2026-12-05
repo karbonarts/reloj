@@ -15,8 +15,8 @@ let L=((navigator.language||'es').slice(0,2)==='en')?'en':'es';
 try{const s=localStorage.getItem('kb-lang');if(s)L=s}catch(e){}
 window.KL=L;
 const T={
- es:{eye:'Karbonarts · reloj de tránsitos',title:'Marte en Virgo <em>en tu carta</em>',
-  lead:'Del 25 de noviembre de 2026 al 14 de julio de 2027 Marte recorre Virgo, se pone retrógrado y regresa a Leo. Escribe tus datos de nacimiento y mira, día por día, cómo cruza tu carta natal.',
+ es:{eye:'Karbonarts · reloj de tránsitos',title:'Reloj de <em>tránsitos</em>',
+  lead:'Descubre cómo los tránsitos tocan tu carta natal, día por día. Elige el reloj de Marte en Virgo o el de Venus en Escorpio, mueve la flecha por el calendario y suma capas: tu retorno solar con su profección, tus progresiones y la temporada de tu vida que más se parece a esta. Escribe tus datos de nacimiento para empezar.',
   name:'Tu nombre (opcional)',date:'Fecha de nacimiento',time:'Hora de nacimiento',notime:'No sé mi hora exacta',city:'Ciudad de nacimiento',bcity:'¿Dónde pasaste tu último cumpleaños? (opcional)',bcityH:'Es para tu retorno solar. Si lo dejas vacío, usamos tu ciudad de nacimiento.',cityPh:'Escribe y elige de la lista',
   go:'Generar mi reloj',priv:'El cálculo se hace en tu navegador. Tus datos no se envían a ningún lado.',
   eAge:'El reloj está disponible solo para personas de 18 años o más.',eDate:'Escribe tu fecha de nacimiento como día/mes/año, por ejemplo 11/02/1980.',eTime:'Escribe tu hora en formato de 24 horas, por ejemplo 13:06, o marca que no la sabes.',hDate:'Día / mes / año',hTime:'Formato de 24 h: la 1:06 pm es 13:06',eCity:'Elige tu ciudad de la lista. Si no aparece, elige la más cercana.',
@@ -26,8 +26,8 @@ const T={
   sumEye:'Tu temporada en resumen',sumH:'Marte en Virgo en tu carta',sumGo:'Ver mi reloj',sumBtn:'✦ Ver el resumen de tu temporada',
   payH:'¿Quieres conocer tu reloj completo?',payP:'Entiende tus ciclos de mejor manera conociendo cómo este tránsito te ha afectado en el\u00a0pasado.',payB:'Suscríbete',payNote:'$500 MXN · pago con Mercado\u00a0Pago',payNoteWa:'$500 MXN',cupB:'Tengo un cupón',cupL:'Cupón de acceso',cupHint:'Por ahora, el reloj se abre solo con un cupón de Karbonarts.',cupNeed:'Escribe tu cupón de acceso para generar tu reloj.',cupOn:'✓ Cupón activo',cupPh:'Escribe tu cupón',cupGo:'Abrir',cupBad:'Ese cupón no es válido. Revisa que esté bien escrito.',cupOk:'Listo, tu reloj completo está abierto.',
   foot:'José Carlos Barranco Ávila · Karbonarts · Casas Placidus · zodiaco tropical'},
- en:{eye:'Karbonarts · transit clock',title:'Mars in Virgo <em>in your chart</em>',
-  lead:'From November 25, 2026 to July 14, 2027 Mars moves through Virgo, turns retrograde and goes back to Leo. Enter your birth data and see, day by day, how it crosses your natal chart.',
+ en:{eye:'Karbonarts · transit clock',title:'Transit <em>clock</em>',
+  lead:'Discover how the transits touch your natal chart, day by day. Choose the Mars in Virgo clock or the Venus in Scorpio clock, move the pointer across the calendar and add layers: your solar return with its profection, your progressions and the season of your life most like this one. Enter your birth data to begin.',
   name:'Your name (optional)',date:'Date of birth',time:'Time of birth',notime:'I don\'t know my exact time',city:'City of birth',bcity:'Where did you spend your last birthday? (optional)',bcityH:'It is for your solar return. If you leave it empty, we use your city of birth.',cityPh:'Type and pick from the list',
   go:'Create my clock',priv:'The calculation happens in your browser. Your data is not sent anywhere.',
   eAge:'The clock is available only to people aged 18 or older.',eDate:'Enter your date of birth as day/month/year, for example 11/02/1980.',eTime:'Enter your time in 24-hour format, for example 13:06, or tick that you don\'t know it.',hDate:'Day / month / year',hTime:'24-hour format: 1:06 pm is 13:06',eCity:'Pick your city from the list. If it is not there, pick the closest one.',

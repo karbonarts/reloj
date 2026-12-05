@@ -8,7 +8,7 @@ def rep(a, b, s, n=1):
 
 s = src
 s = rep('<html lang="en">', '<html lang="es-MX">', s)
-s = rep('<title>Mars in Virgo in the chart of __NAME__</title>', '<title>Tu reloj de Marte en Virgo | Karbonarts</title>\n<meta name="description" content="Pon tus datos de nacimiento y mira cómo Marte en Virgo 2026-2027 cruza tu carta natal, día por día.">', s)
+s = rep('<title>Mars in Virgo in the chart of __NAME__</title>', '<title>Reloj de tránsitos | Karbonarts</title>\n<meta name="description" content="Descubre cómo los tránsitos tocan tu carta natal, día por día: Marte en Virgo, Venus en Escorpio, tu retorno solar, profecciones y progresiones.">', s)
 s = rep('<meta name="robots" content="noindex">\n', '', s)
 # encabezado con nombre y datos dinámicos + idiomas
 s = rep('  <div class="brand"><span data-t="h1"></span> · __NAME__<small>__BIRTH__</small></div>',
