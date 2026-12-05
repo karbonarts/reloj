@@ -76,6 +76,7 @@ function isoTime(v){const m=v.trim().match(/^(\d{1,2})\D?(\d{2})$/);if(!m)return
 function showDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`}
 $('iNoTime').addEventListener('change',()=>{$('iTime').disabled=$('iNoTime').checked});
 
+window.KTK=(()=>{try{return sessionStorage.getItem('ktr')==='Venus'?'Venus':'Marte'}catch(e){return 'Marte'}})();
 function compute(inp){
   const r=C.c[inp.city];const tz=C.tz[r[4]];
   const [y,m,d]=inp.date.split('-').map(Number);const [hh,mi]=(inp.noTime?'12:00':inp.time).split(':').map(Number);
@@ -156,7 +157,8 @@ function start(inp){
   window.KPERSON=[inp.date,inp.noTime?'':inp.time,inp.city].join('|');
   const D=compute(inp);window.KD=D;
   $('intro').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('bEdit').hidden=false;
-  updWho();renderCta();boot(D);window.scrollTo(0,0);
+  let BD=D;if(window.KTK==='Venus'){const N=window.KLYctx.N;const V=KApp.build(N.natal,N.cusps,KSTV,KTX,'Venus');BD=Object.assign({},D,{days:V.days,events:V.events,months:V.months})}
+  updWho();renderCta();boot(BD);window.scrollTo(0,0);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   const inp={name:$('iName').value.trim().slice(0,40),date:isoDate($('iDate').value),time:isoTime($('iTime').value),noTime:$('iNoTime').checked,city:chosen,bcity:chosen2};

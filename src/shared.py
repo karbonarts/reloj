@@ -6,12 +6,22 @@ def chips_cols(t, rep):
     return `<button class="chip${x.o<=1?' ex':''}" style="--c:${c}" data-j="${j}"><span class="g">${GL[x.k]+VS} ${AG[x.a]+VS} ${GL[x.n]+VS}</span><span class="ct">${esc(UI[L].live(PN[L][x.k],UI[L].asp[x.a],PN[L][x.n]))}</span><small>${dm(x.o)} · ${st}</small><span class="batrow">${bat(x)}</span></button>`};
   const GOOD=['conj','tri','sext'];const gi=lv.map((x,j)=>[x,j]).filter(([x])=>GOOD.includes(x.a)),bi=lv.map((x,j)=>[x,j]).filter(([x])=>!GOOD.includes(x.a));
   const CH=L=='es'?['Aspectos favorables','Aspectos retadores','Ninguno hoy']:['Supportive aspects','Challenging aspects','None today'];
-  document.getElementById('live').innerHTML=lv.length?`<div class="lcol"><h4>${CH[0]}</h4>${gi.length?gi.map(([x,j])=>chipH(x,j)).join(''):`<p class="lnone">${CH[2]}</p>`}</div><div class="lcol"><h4>${CH[1]}</h4>${bi.length?bi.map(([x,j])=>chipH(x,j)).join(''):`<p class="lnone">${CH[2]}</p>`}</div>`:`<p class="empty">${UI[L].none}</p>`;"""
+  const cell=(a)=>a?chipH(a[0],a[1]):'<div class="lgap"></div>';let rows=`<h4 class="lh">${CH[0]}</h4><h4 class="lh">${CH[1]}</h4>`;
+  if(!gi.length)rows+=`<p class="lnone">${CH[2]}</p>`+(bi.length?cell(bi[0]):`<p class="lnone">${CH[2]}</p>`);
+  else if(!bi.length)rows+=cell(gi[0])+`<p class="lnone">${CH[2]}</p>`;
+  else rows+=cell(gi[0])+cell(bi[0]);
+  for(let r=1;r<Math.max(gi.length,bi.length);r++)rows+=cell(gi[r])+cell(bi[r]);
+  document.getElementById('live').innerHTML=lv.length?rows:`<p class="empty">${UI[L].none}</p>`;"""
     return t[:i] + new + t[j:]
 
 CSS = '''
 .live{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;overflow:visible!important;scroll-snap-type:none;align-items:start}
 .live .empty{grid-column:1/-1}
+.live{align-items:stretch!important}
+.live .lh{font-family:"Roboto Flex","LEM Pro",sans-serif;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 -2px;text-align:center}
+.live>.chip{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left}
+.live .lnone{align-self:start}
+
 .lcol{display:flex;flex-direction:column;gap:8px;min-width:0}
 .lcol h4{font-family:"Space Grotesk",sans-serif;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 2px;text-align:center}
 .lcol .chip{width:100%}
@@ -177,11 +187,13 @@ LAYERS_CSS = '''
 .lycard p{margin:0;font-family:"LEDS Text",serif;font-size:1rem;line-height:1.55;font-feature-settings:"onum"}
 .lycard .adv{color:#c9a45c}
 .lycard p+p{margin-top:.6em}
-.lysub{display:block;font-family:"Jicaleta","Unna",serif;font-size:1.02rem;color:#f0a6c8;margin-bottom:.15em}
+.lysub{display:block;font-family:"Jicaleta","Unna",serif;font-size:1.02rem;color:var(--c);margin-bottom:.15em}
 .lycard b{font-weight:500;color:var(--ink,#e8e5da)}
 .xfade{display:flex;align-items:center;gap:10px;margin:.2em 0 .7em;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--muted)}
 .xbar{flex:1;height:6px;border-radius:3px;background:rgba(217,143,176,.25);overflow:hidden}
 .xbar i{display:block;height:100%;background:linear-gradient(90deg,#d98fb0,#f0a6c8)}
+.caph{font-family:"Roboto Flex",sans-serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:12px 6px 2px;border-top:1px solid rgba(232,229,218,.07)}
+.cap input[type=radio]{accent-color:#c9a45c}
 .srcity{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:.1em 0 .7em;font-family:"LEM Pro",sans-serif;font-size:.82rem;color:var(--muted)}
 .srcity b{color:var(--ink,#e8e5da);font-weight:500}
 .srchg,.srbirth{font-family:"LEM Pro",sans-serif;font-size:.8rem;background:none;border:1px solid rgba(240,166,200,.5);color:#f0a6c8;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
@@ -204,3 +216,50 @@ def layers(s, rep):
     s = rep("window.KsetLang=setLang;setLang(L);showView();", "window.KsetLang=setLang;setLang(L);renderCapas();showView();", s)
     s = rep("function setLang(l){L=l;", "function setLang(l){L=l;setTimeout(renderCapas,0);", s)
     return s.replace('</style>', LAYERS_CSS + '</style>', 1)
+
+
+# ---- Tránsito elegible: Marte en Virgo o Venus en Escorpio ----
+TK_JS = r'''
+const TK=window.KTK||'Marte',TKC=TK=='Venus'?'#7fd8b4':'#ff7a5c',TKR=TK=='Venus'?'rgba(127,216,180,.45)':'rgba(255,122,92,.45)';
+if(TK=='Venus'){document.documentElement.style.setProperty('--mars','#7fd8b4');const st=document.createElement('style');st.textContent='#infosec{display:none}';document.head.appendChild(st)}
+if(TK=='Venus'){const SW=(o,f)=>{for(const k in o){if(typeof o[k]=='string')o[k]=f(o[k]);else if(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))SW(o[k],f)}};
+  SW(UI.es,t=>t.replace('Marte en Virgo','Venus en Escorpio').replace(/Marte retrógrado/g,'Venus retrógrada').replace(/Marte retro/g,'Venus retro').replace(/Marte/g,'Venus'));
+  SW(UI.en,t=>t.replace('Mars in Virgo','Venus in Scorpio').replace(/Mars/g,'Venus'))}
+'''
+def transit_mode(s, rep):
+    s = rep("const SIGNS={es:", TK_JS + "const SIGNS={es:", s)
+    s = rep("const ORB=k=>k=='Marte'?10:", "const ORB=k=>k==TK?(TK=='Venus'?8:10):", s)
+    s = rep("return out.sort((x,y)=>(y.k=='Marte')-(x.k=='Marte')||", "return out.sort((x,y)=>(y.k==TK)-(x.k==TK)||", s)
+    s = rep("e.t=='Marte'?'#ff7a5c':'#c9a45c'}", "e.t==TK?TKC:'#c9a45c'}", s)
+    s = rep("  const mh=houseOf(p.Marte[0]);\n  document.getElementById('mstat').innerHTML=`<b>♂${VS} ${fmt(p.Marte[0])}${p.Marte[1]?' ℞':''}</b> · ${UI[L].house} ${ROM[mh]}`;",
+            "  const mh=houseOf(p[TK][0]);\n  document.getElementById('mstat').innerHTML=`<b>${GL[TK]}${VS} ${fmt(p[TK][0])}${p[TK][1]?' ℞':''}</b> · ${UI[L].house} ${ROM[mh]}`;", s)
+    s = rep("const lv=act.filter(x=>x.k=='Marte'||", "const lv=act.filter(x=>x.k==TK||", s)
+    s = rep("const tm=act.find(x=>(x.k=='Marte'&&x.o<=1.5)", "const tm=act.find(x=>(x.k==TK&&x.o<=1.5)", s)
+    s = rep("const st=D.events.filter(e=>e.kind=='station'&&e.t=='Marte').map(e=>e.date);", "const st=D.events.filter(e=>e.kind=='station'&&e.t==TK).map(e=>e.date);", s)
+    s = rep("b.style.background='rgba(255,122,92,.45)';tr.insertBefore(b,slider)}", "b.style.background=TKR;tr.insertBefore(b,slider)}", s)
+    s = rep("D.events.filter(e=>(e.t=='Marte'&&e.kind=='asp'&&e.a!='sext')", "D.events.filter(e=>(e.t==TK&&e.kind=='asp'&&e.a!='sext')", s)
+    s = rep('<span><i style="background:rgba(255,122,92,.6)"></i>${UI[L].retro}</span>', '<span><i style="background:${TKR}"></i>${UI[L].retro}</span>', s)
+    s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TK=='Venus'?7:5)?TKC:'#c9a45c'", s)
+    s = rep("if(f=='mars')return e.t=='Marte';", "if(f=='mars')return e.t==TK;", s)
+    return s
+
+
+# ---- Vista previa al compartir (Open Graph) ----
+OG = '''<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karbonarts">
+<meta property="og:title" content="Tu reloj de tránsitos | Karbonarts">
+<meta property="og:description" content="Mira día por día cómo el cielo cruza tu carta natal: Marte en Virgo, Venus en Escorpio, tu retorno solar y más.">
+<meta property="og:url" content="https://reloj.karbonarts.com/">
+<meta property="og:image" content="https://reloj.karbonarts.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rueda astral del reloj de tránsitos de Karbonarts">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tu reloj de tránsitos | Karbonarts">
+<meta name="twitter:description" content="Mira día por día cómo el cielo cruza tu carta natal.">
+<meta name="twitter:image" content="https://reloj.karbonarts.com/og.jpg">
+'''
+def og_meta(s):
+    if 'og:image' in s: return s
+    return s.replace('<meta name="theme-color" content="#07100d">', '<meta name="theme-color" content="#07100d">\n' + OG, 1)

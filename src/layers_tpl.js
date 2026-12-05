@@ -5,11 +5,11 @@ const PROFT={es:['','identidad y comienzos','dinero y recursos','comunicación y
 
 let LY={sr:false,prog:false,tr:true,ve:false};const VEC='#7fd8b4',VE_END='2027-01-07';try{const v=JSON.parse(localStorage.getItem('kb-capas')||'null');if(v)LY=Object.assign(LY,v)}catch(e){}
 const FEM=['Luna','Venus'];
-const LT={es:{h:'Capas',on:n=>n==1?'1 activa':n+' activas',natal:'Carta natal',base:'base',sr:'Retorno solar + profección',prog:'Progresiones',tr:'Tránsitos · Marte en Virgo',ve:'Tránsitos · Venus en Escorpio',lve:'Venus en Escorpio',veEye:'Tránsito · Venus en Escorpio',veH:'Venus en tu carta',
+const LT={es:{h:'Capas',on:n=>n==1?'1 activa':n+' activas',natal:'Carta natal',base:'base',sr:'Retorno solar + profección',prog:'Progresiones',tr:'Marte en Virgo',ve:'Venus en Escorpio',pick:'Tránsito (elige uno)',lve:'Venus en Escorpio',veEye:'Tránsito · Venus en Escorpio',veH:'Venus en tu carta',
   lsr:'Retorno solar',lprog:'Progresadas',prof:'Año de profección',
   srEye:'Retorno solar',srH:'Tu año solar',profEye:'Profección anual',profH:'El tema de tu año',progEye:'Progresiones secundarias',progH:'Tu reloj interno',
   angN:{ASC:'Ascendente',IC:'Fondo del Cielo',DC:'Descendente',MC:'Medio Cielo'},yr:'año',lord:'regente del año',house:'casa',srCity:'Ciudad de tu cumpleaños',same:'la de tu nacimiento',chg:'Cambiar',useBirth:'Usar mi ciudad de nacimiento',ph:'Escribe y elige de la lista'},
- en:{h:'Layers',on:n=>n+' on',natal:'Natal chart',base:'base',sr:'Solar return + profection',prog:'Progressions',tr:'Transits · Mars in Virgo',ve:'Transits · Venus in Scorpio',lve:'Venus in Scorpio',veEye:'Transit · Venus in Scorpio',veH:'Venus in your chart',
+ en:{h:'Layers',on:n=>n+' on',natal:'Natal chart',base:'base',sr:'Solar return + profection',prog:'Progressions',tr:'Mars in Virgo',ve:'Venus in Scorpio',pick:'Transit (choose one)',lve:'Venus in Scorpio',veEye:'Transit · Venus in Scorpio',veH:'Venus in your chart',
   lsr:'Solar return',lprog:'Progressed',prof:'Profection year',
   srEye:'Solar return',srH:'Your solar year',profEye:'Annual profection',profH:'The theme of your year',progEye:'Secondary progressions',progH:'Your inner clock',
   angN:{ASC:'Ascendant',IC:'IC',DC:'Descendant',MC:'Midheaven'},yr:'year',lord:'lord of the year',house:'house',srCity:'City of your birthday',same:'your birth city',chg:'Change',useBirth:'Use my birth city',ph:'Type and pick from the list'}};
@@ -22,7 +22,7 @@ function ringGlyphs(items,r1,r2,col,gap,size,op){op=op==null?1:op;
 function drawDyn(i){
   gDyn.innerHTML='';gH.innerHTML='';const p=days[i].p,ds=days[i].d;
   NP.forEach(n=>{const h=document.getElementById('halo-'+n);if(h){h.setAttribute('stroke','none');h.setAttribute('fill','none');h.removeAttribute('class');h.removeAttribute('stroke-dasharray')}});
-  const X=(LY.sr||LY.prog)?lyData(ds):null;const on={sr:LY.sr&&X,prog:LY.prog&&X,tr:LY.tr||LY.ve};
+  const X=(LY.sr||LY.prog)?lyData(ds):null;const on={sr:LY.sr&&X,prog:LY.prog&&X,tr:true};
   let r=236;const S={};if(on.sr){const wd=X.sr.overlap?64:50;S.sr=[r-wd,r];r-=wd}if(on.prog){S.prog=[r-48,r];r-=48}if(on.tr){S.tr=[r-60,r];r-=60}
   const RC=r;
   Object.values(S).forEach(([a])=>el('circle',{cx:C,cy:C,r:a,fill:'none',stroke:'rgba(169,207,224,.3)','stroke-width':1},gDyn));
@@ -45,10 +45,9 @@ function drawDyn(i){
     it.push({lon:P.ASC.lon,g:'AC',small:1,tt:LT[L].lprog+': ASC '+fmt(P.ASC.lon)},{lon:P.MC.lon,g:'MC',small:1,tt:LT[L].lprog+': MC '+fmt(P.MC.lon)});
     ringGlyphs(it,a,b,PRC,11,16)}
   const act=active(i);
-  if(on.tr){const [ri]=S.tr;const mh=houseOf(p.Marte[0]);const vOn=LY.ve&&ds<=VE_END;
-    const FOC={};if(LY.tr)FOC.Marte='#ff7a5c';if(vOn)FOC.Venus=VEC;
-    if(LY.tr)el('path',{d:wedge(mh,ri,322),fill:'rgba(255,122,92,.11)'},gH);
-    if(vOn)el('path',{d:wedge(houseOf(p.Venus[0]),ri,322),fill:'rgba(127,216,180,.10)'},gH);
+  if(on.tr){const [ri]=S.tr;const mh=houseOf(p[TK][0]);
+    const FOC={[TK]:TKC};
+    el('path',{d:wedge(mh,ri,322),fill:TK=='Venus'?'rgba(127,216,180,.10)':'rgba(255,122,92,.11)'},gH);
     act.forEach(x=>{const close=1-x.o/x.orb;const col=COL[x.a];const isF=!!FOC[x.k];
       if(isF){el('path',{d:wedge(D.natal[x.n].h,258,322),fill:col,opacity:(.05+.2*close).toFixed(3)},gH);
         const h=document.getElementById('halo-'+x.n);if(h){h.setAttribute('stroke',x.k=='Venus'?VEC:col);h.setAttribute('stroke-width',1.5+2*close);h.setAttribute('fill',col);h.setAttribute('fill-opacity',(.08+.25*close).toFixed(2));if(x.k=='Venus')h.setAttribute('stroke-dasharray','5 3');if(x.o<=1)h.setAttribute('class','pulse')}}
@@ -63,7 +62,7 @@ function drawDyn(i){
       const [x,y]=xy(o.dl,ri+31);const t=txt(gDyn,x,y,GL[o.k]+VS,{'font-size':fc?(sm?19:23):(sm?15:18),fill:col});
       if(o.r&&o.k!='Nodo'&&o.k!='Luna'){const [rx,ry]=xy(o.dl,ri+52);txt(gDyn,rx,ry,'℞',{'font-size':sm?8:10,fill:col,class:'num'})}
       el('title',{},t).textContent=PN[L][o.k]+' '+fmt(o.lon)+(o.r?' ℞':'')});
-    const f=Math.max(.6,Math.min(1,RC/176));const ck=LY.tr?'Marte':'Venus',cc=LY.tr?'#ff7a5c':VEC,chh=houseOf(p[ck][0]);
+    const f=Math.max(.6,Math.min(1,RC/176));const ck=TK,cc=TKC,chh=houseOf(p[ck][0]);
     txt(gDyn,C,C-30*f,ck=='Marte'?(L=='es'?'MARTE':'MARS'):'VENUS',{'font-size':13*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
     txt(gDyn,C,C,fmt(p[ck][0])+(p[ck][1]?' ℞':''),{'font-size':22*f,fill:cc,class:'num'});
     txt(gDyn,C,C+28*f,(L=='es'?'casa ':'house ')+ROM[chh],{'font-size':14*f,fill:'#e8e5da',class:'num'});
@@ -72,13 +71,15 @@ function drawDyn(i){
     txt(gDyn,C,C-28*f,(L=='es'?'AÑO DE CASA':'HOUSE YEAR'),{'font-size':12*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
     txt(gDyn,C,C+2*f,ROM[X.prof.house]+' · '+SIGNS[L][X.prof.sign],{'font-size':24*f,fill:'#f5d76e',class:'num'});
     txt(gDyn,C,C+30*f,GL[X.prof.lord]+VS+' '+PN[L][X.prof.lord],{'font-size':14*f,fill:'#e8e5da'})}
-  renderLayers(ds,X,p.Marte[0]);
+  renderLayers(ds,X,p[TK][0]);
   return act}
-function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span><span><i style="background:rgba(245,215,110,.55);border-radius:2px"></i>${LT[L].prof}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;if(LY.ve)s+=`<span><i style="background:${VEC}"></i>${LT[L].lve}</span>`;return s}
-function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=1+(LY.sr?1:0)+(LY.prog?1:0)+(LY.tr?1:0)+(LY.ve?1:0);const wasOpen=box.open;
+function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span><span><i style="background:rgba(245,215,110,.55);border-radius:2px"></i>${LT[L].prof}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;return s}
+function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=2+(LY.sr?1:0)+(LY.prog?1:0);const wasOpen=box.open;
   const row=(k,c,lab,dis)=>`<label class="cap"><input type="checkbox" data-ly="${k}"${k=='natal'||LY[k]?' checked':''}${dis?' disabled':''}><i style="background:${c}"></i><span>${lab}</span>${dis?`<small>${T.base}</small>`:''}</label>`;
-  box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${row('ve',VEC,T.ve)}${row('tr','#ff7a5c',T.tr)}</div>`;
+  const rad=(k,c,lab)=>`<label class="cap"><input type="radio" name="ktr" value="${k}"${TK==k?' checked':''}><i style="background:${c}"></i><span>${lab}</span></label>`;
+  box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}<div class="caph">${T.pick}</div>${rad('Venus',VEC,T.ve)}${rad('Marte','#ff7a5c',T.tr)}</div>`;
   box.open=wasOpen;
+  box.querySelectorAll('input[name=ktr]').forEach(x=>x.onchange=()=>{try{sessionStorage.setItem('ktr',x.value)}catch(e){}location.reload()});
   box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update()})}
 function profWheel(pr){const W=300,c=150,RUL=window.KLayers.RULER;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
   const arc=(r1,r2,d1,d2)=>{const [a,b]=P(r2,d1),[e,f]=P(r2,d2),[g,h]=P(r1,d2),[i,j]=P(r1,d1);return `M${a} ${b} A${r2} ${r2} 0 0 0 ${e} ${f} L${g} ${h} A${r1} ${r1} 0 0 1 ${i} ${j} Z`};
@@ -124,8 +125,8 @@ const PLK={es:{Sol:'tu identidad y propósito',Luna:'tus emociones y necesidades
  en:{Sol:'your identity and purpose',Luna:'your emotions and needs',Mercurio:'your ideas, your words and what you learn',Venus:'affection, pleasure and money',Marte:'your drive, your desire and your battles',Júpiter:'growth and opportunity',Saturno:'responsibility, limits and maturity',Urano:'sudden change and freedom',Neptuno:'sensitivity, dreams and confusion',Plutón:'transformation and power'}};
 const ANGQ={es:{ASC:'se vuelve parte de cómo te muestras y de tu cuerpo',MC:'se juega en público, en tu carrera, tu reputación y tus metas',DC:'llega a través de tu pareja, socios y personas clave',IC:'se vive en casa, con la familia y en tu mundo privado'},
  en:{ASC:'becomes part of how you show up and of your body',MC:'plays out in public, in your career, your reputation and your goals',DC:'arrives through your partner, associates and key people',IC:'is lived at home, with family and in your private world'}};
-function marsHits(R){const pts=[['ASC',R.cusps[0]],['MC',R.cusps[9]],['Sol',R.natal.Sol.lon],['Luna',R.natal.Luna.lon]];const AA={conj:0,opp:180,sq:90};const out=[];
-  pts.forEach(([k,l])=>{for(const a in AA){let best=null;days.forEach((d,i)=>{const s=Math.abs(((d.p.Marte[0]-l+540)%360)-180);const o=Math.abs(s-AA[a]);if(o<=1){if(!best||o<best.o)best={k,a,o,d:d.d};}else if(best&&o>1.5){out.push(best);best=null}});if(best)out.push(best)}});
+function marsHits(R,B){B=B||'Marte';const pts=[['ASC',R.cusps[0]],['MC',R.cusps[9]],['Sol',R.natal.Sol.lon],['Luna',R.natal.Luna.lon]];const AA={conj:0,opp:180,sq:90};const out=[];
+  pts.forEach(([k,l])=>{for(const a in AA){let best=null;days.forEach((d,i)=>{const s=Math.abs(((d.p[B][0]-l+540)%360)-180);const o=Math.abs(s-AA[a]);if(o<=1){if(!best||o<best.o)best={k,a,o,d:d.d};}else if(best&&o>1.5){out.push(best);best=null}});if(best)out.push(best)}});
   return out.sort((x,y)=>x.d<y.d?-1:1)}
 function srDeep(R,es,T,H,P,SG2,cityS,detail){const L2=es?'es':'en';let o='';const sub=t=>`<span class="lysub">${t}</span>`;
   const mcS=Math.floor(R.cusps[9]/30),mcNat=window.KLY.houseIn(D.cusps,R.cusps[9]);
@@ -137,17 +138,17 @@ function srDeep(R,es,T,H,P,SG2,cityS,detail){const L2=es?'es':'en';let o='';cons
     o+=`<p>${sub(es?'Lo que más pesa':'What weighs most')}${parts.join('. ')}.${es?' Los planetas en ángulos marcan el año entero.':' Planets on the angles mark the whole year.'}</p>`}
   if(detail){const sh=R.natal.Saturno.h,mh=R.natal.Marte.h;
     o+=`<p>${sub(es?'Los nuevos retos':'New challenges')}${es?`Saturno en la casa ${ROM[sh]} del retorno marca dónde toca madurar y poner límites: ${H[sh]}. Lo que construyas ahí con paciencia se queda. El Marte de tu retorno está en ${SG2[Math.floor(R.natal.Marte.lon/30)]}, en la casa ${ROM[mh]}: ahí está tu fuerza de acción del año, y también donde es más fácil chocar.`:`Saturn in house ${ROM[sh]} of the return shows where you need to mature and set limits: ${H[sh]}. What you build there patiently will last. Your return Mars is in ${SG2[Math.floor(R.natal.Marte.lon/30)]}, in house ${ROM[mh]}: that is your drive for the year, and also where clashes come easiest.`}</p>`;
-    const nh=[...new Set([150,165,179.9].map(l=>houseOf(l)))],rh=[...new Set([150,165,179.9].map(l=>window.KLY.houseIn(R.cusps,l)))];
+    const RG=TK=='Venus'?[210,225,239.9]:[150,165,179.9],TKS={es:TK=='Venus'?'Venus en Escorpio':'Marte en Virgo',en:TK=='Venus'?'Venus in Scorpio':'Mars in Virgo'};const nh=[...new Set(RG.map(l=>houseOf(l)))],rh=[...new Set(RG.map(l=>window.KLY.houseIn(R.cusps,l)))];
     const lst=a=>a.map(h=>ROM[h]).join(es?' y ':' and '),tops=a=>a.map(h=>H[h]).join(es?' y de ':' and ');
-    const art=k=>k=='ASC'?'Ascendente':k=='MC'?'Medio Cielo':P[k],fem=k=>k=='Luna';const hits=marsHits(R).slice(0,4).map(x=>es?`${dFull(x.d)}: Marte ${x.a=='conj'?'se une '+(fem(x.k)?'a la ':'al '):x.a=='opp'?'se opone '+(fem(x.k)?'a la ':'al '):'tensa '+(fem(x.k)?'la ':'el ')}${art(x.k)} de tu retorno`:`${dFull(x.d)}: Mars ${({conj:'joins',opp:'opposes',sq:'squares'})[x.a]} your return ${x.k=='ASC'?'Ascendant':x.k=='MC'?'Midheaven':P[x.k]}`);
-    o+=`<p>${sub(es?'Marte en Virgo dentro de tu año':'Mars in Virgo inside your year')}${es?`Marte en Virgo trabaja en ${nh.length>1?'tus casas':'tu casa'} ${lst(nh)} ${nh.length>1?'natales, las':'natal, la'} de ${tops(nh)}, y al mismo tiempo en ${rh.length>1?'las casas':'la casa'} ${lst(rh)} de tu retorno, ${rh.length>1?'las':'la'} de ${tops(rh)}. Es decir: lo que el tránsito mueve en ${H[nh[0]]} se juega este año a través de ${H[rh[0]]}. Con un retorno de Ascendente en ${SG2[R.ascSign]}, Virgo te pide aterrizar ese impulso en pasos concretos.${D.natal.Marte&&Math.floor(D.natal.Marte.lon/30)==5?' Como naciste con Marte en Virgo, esta temporada es además tu retorno de Marte: el arranque de un nuevo ciclo de dos años para tu forma de actuar.':''}${Math.floor(R.natal.Marte.lon/30)==5?' Y el Marte de tu propio retorno también está en Virgo, así que el tránsito subraya la manera de actuar que marca todo tu año.':''}`:`Mars in Virgo works in your natal ${nh.length>1?'houses':'house'} ${lst(nh)}, ${tops(nh)}, and at the same time in ${rh.length>1?'houses':'house'} ${lst(rh)} of your return, ${tops(rh)}. In other words, what the transit stirs in ${H[nh[0]]} plays out this year through ${H[rh[0]]}. With a ${SG2[R.ascSign]} Ascendant return, Virgo asks you to ground that drive in concrete steps.${D.natal.Marte&&Math.floor(D.natal.Marte.lon/30)==5?' Since you were born with Mars in Virgo, this season is also your Mars return: the start of a new two-year cycle for the way you act.':''}${Math.floor(R.natal.Marte.lon/30)==5?' And your own return Mars is in Virgo too, so the transit underlines the way of acting that marks your whole year.':''}`}${hits.length?(es?' Fechas en que Marte toca los puntos de tu retorno: ':' Dates when Mars touches the points of your return: ')+hits.join('; ')+'.':''}</p>`}
+    const art=k=>k=='ASC'?'Ascendente':k=='MC'?'Medio Cielo':P[k],fem=k=>k=='Luna';const hits=marsHits(R,TK).slice(0,4).map(x=>es?`${dFull(x.d)}: ${PN.es[TK]} ${x.a=='conj'?'se une '+(fem(x.k)?'a la ':'al '):x.a=='opp'?'se opone '+(fem(x.k)?'a la ':'al '):'tensa '+(fem(x.k)?'la ':'el ')}${art(x.k)} de tu retorno`:`${dFull(x.d)}: ${PN.en[TK]} ${({conj:'joins',opp:'opposes',sq:'squares'})[x.a]} your return ${x.k=='ASC'?'Ascendant':x.k=='MC'?'Midheaven':P[x.k]}`);
+    o+=`<p>${sub(es?TKS.es+' dentro de tu año':TKS.en+' inside your year')}${es?`${TKS.es} trabaja en ${nh.length>1?'tus casas':'tu casa'} ${lst(nh)} ${nh.length>1?'natales, las':'natal, la'} de ${tops(nh)}, y al mismo tiempo en ${rh.length>1?'las casas':'la casa'} ${lst(rh)} de tu retorno, ${rh.length>1?'las':'la'} de ${tops(rh)}. Es decir: lo que el tránsito mueve en ${H[nh[0]]} se juega este año a través de ${H[rh[0]]}. Con un retorno de Ascendente en ${SG2[R.ascSign]}, ${TK=='Venus'?'Escorpio te pide llevar ese deseo a lo profundo, con honestidad.':'Virgo te pide aterrizar ese impulso en pasos concretos.'}${TK=='Venus'?(Math.floor(D.natal.Venus.lon/30)==7?' Como naciste con Venus en Escorpio, este tránsito toca tu propio terreno: es momento de reencontrarte con tu manera de amar.':'')+(Math.floor(R.natal.Venus.lon/30)==7?' Y la Venus de tu retorno también está en Escorpio, así que el tránsito subraya lo que amas y valoras todo el año.':''):''}${TK=='Marte'&&D.natal.Marte&&Math.floor(D.natal.Marte.lon/30)==5?' Como naciste con Marte en Virgo, esta temporada es además tu retorno de Marte: el arranque de un nuevo ciclo de dos años para tu forma de actuar.':''}${TK=='Marte'&&Math.floor(R.natal.Marte.lon/30)==5?' Y el Marte de tu propio retorno también está en Virgo, así que el tránsito subraya la manera de actuar que marca todo tu año.':''}`:`${TKS.en} works in your natal ${nh.length>1?'houses':'house'} ${lst(nh)}, ${tops(nh)}, and at the same time in ${rh.length>1?'houses':'house'} ${lst(rh)} of your return, ${tops(rh)}. In other words, what the transit stirs in ${H[nh[0]]} plays out this year through ${H[rh[0]]}. With a ${SG2[R.ascSign]} Ascendant return, ${TK=='Venus'?'Scorpio asks you to take that desire deep, with honesty.':'Virgo asks you to ground that drive in concrete steps.'}${TK=='Venus'?(Math.floor(D.natal.Venus.lon/30)==7?' Since you were born with Venus in Scorpio, this transit touches your own ground: a time to meet your way of loving again.':'')+(Math.floor(R.natal.Venus.lon/30)==7?' And your return Venus is in Scorpio too, so the transit underlines what you love and value all year.':''):''}${TK=='Marte'&&D.natal.Marte&&Math.floor(D.natal.Marte.lon/30)==5?' Since you were born with Mars in Virgo, this season is also your Mars return: the start of a new two-year cycle for the way you act.':''}${TK=='Marte'&&Math.floor(R.natal.Marte.lon/30)==5?' And your own return Mars is in Virgo too, so the transit underlines the way of acting that marks your whole year.':''}`}${hits.length?(es?` Fechas en que ${PN.es[TK]} toca los puntos de tu retorno: `:` Dates when ${PN.en[TK]} touches the points of your return: `)+hits.join('; ')+'.':''}</p>`}
   return o}
 
 function venusCard(ds,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`;const sub=t=>`<span class="lysub">${t}</span>`;
   const uniq=a=>[...new Set(a)],lst=a=>a.map(h=>ROM[h]).join(es?' y ':' and '),tops=a=>a.map(h=>H[h]).join(es?' y de ':' and ');
   const hs=uniq([202,210,217.9].map(l=>houseOf(l))),h2=uniq([210,225,239.9].map(l=>houseOf(l)));
   const nv=D.natal.Venus,nvS=Math.floor(nv.lon/30),mh=houseOf(165);
-  const i0=days.findIndex(d=>d.d>='2026-12-04'),i1=days.findIndex(d=>d.d>'2027-01-07');
+  const i0=0,i1=days.findIndex(d=>d.d>'2027-01-07');
   const KEYS=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','ASC','MC'],AA={conj:0,opp:180,sq:90,tri:120,sext:60};const hits=[];
   if(i0>=0)KEYS.forEach(k=>{if(!D.natal[k])return;const l=D.natal[k].lon;for(const a in AA){let best=null;for(let i=i0;i<(i1<0?days.length:i1);i++){const v=days[i].p.Venus[0];const o=Math.abs(Math.abs(((v-l+540)%360)-180)-AA[a]);if(o<=1&&(!best||o<best.o))best={k,a,o,d:days[i].d}}if(best)hits.push(best)}});
   hits.sort((x,y)=>x.d<y.d?-1:1);
@@ -163,7 +164,7 @@ function venusCard(ds,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`;
   o+=`<p>${pt(es?`Por tanto, intenciona un vínculo o un proyecto que te apasione de verdad en ${H[h2[0]]}, y date el valor que mereces.`:`So set an intention for a bond or a project that truly moves you in ${H[h2[0]]}, and give yourself the worth you deserve.`)}</p>`;
   return `<article class="lycard" style="--c:${VEC}"><span class="eye">${T.veEye}</span><h3>${T.veH}</h3>${o}</article>`}
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
-function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&!LY.ve){box.innerHTML='';return}
+function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&TK!='Venus'){box.innerHTML='';return}
   const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
   const pt=(t)=>`<span class="adv">${t}</span>`;
   if(LY.sr&&X){const R=X.sr,pr=X.prof,city=window.KSRCITY||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
@@ -191,7 +192,7 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     const t=es?`Tu Sol progresado está en ${fmt(ps.Sol.lon)}, en tu casa ${ROM[ps.Sol.h]}, la de ${H[ps.Sol.h]}: es hacia donde madura tu identidad estos años. Tu Luna progresada recorre ${SG2[G.moonSign]} en tu casa ${ROM[mH]} y entra a ${SG2[G.moonNextSign]} hacia el ${dFull(G.moonNext)}.${asp.length?' Ahora mismo '+asp.join(', y ')+'.':''} ${pt(`Por tanto, tu necesidad emocional de esta etapa pasa por ${H[mH]}; ahí vale la pena poner atención y cuidado.`)}`
       :`Your progressed Sun is at ${fmt(ps.Sol.lon)}, in your house ${ROM[ps.Sol.h]}, ${H[ps.Sol.h]}: that is where your identity is maturing these years. Your progressed Moon is moving through ${SG2[G.moonSign]} in your house ${ROM[mH]} and enters ${SG2[G.moonNextSign]} around ${dFull(G.moonNext)}.${asp.length?' Right now '+asp.join(', and ')+'.':''} ${pt(`So your emotional need in this stage runs through ${H[mH]}; that is where attention and care pay off.`)}`;
     out+=`<article class="lycard" style="--c:${PRC}"><span class="eye">${T.progEye}</span><h3>${T.progH}</h3><p>${t}</p></article>`}
-  if(LY.ve)out+=venusCard(ds,es,T,H,P,SG2);
+  if(TK=='Venus')out=venusCard(ds,es,T,H,P,SG2)+out;
   box.innerHTML=out;
   const sc=box.querySelector('.srcity');if(sc){const bx=sc.querySelector('.srbox'),inp=sc.querySelector('.srin'),sg=sc.querySelector('.srsug');
     sc.querySelector('.srchg').onclick=()=>{bx.hidden=!bx.hidden;if(!bx.hidden)inp.focus()};

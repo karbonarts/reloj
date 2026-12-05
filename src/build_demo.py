@@ -66,15 +66,17 @@ CSS = open('/home/claude/demo/form.css').read()+"\n#v-historia section.hist:not(
 s = rep('<p class="second">${esc(F.match.second)}</p>', '${F.match.second?`<p class="second">${esc(F.match.second)}</p>`:\'\'}', s)
 s = rep('</style>', CSS + CSS2 + '\n</style>', s)
 s = shared.layers(s, rep)
+s = shared.transit_mode(s, rep)
 s = shared.fonts(s)
+s = shared.og_meta(s)
 LIB = open('/home/claude/demo/node_modules/astronomy-engine/astronomy.browser.min.js').read()
 ENG = open('/home/claude/demo/engine.js').read() + '\n' + open('/home/claude/demo/layers.js').read()
 APP = open('/home/claude/demo/app.js').read()
 UIJS = open('/home/claude/demo/ui.js').read()
 def J(path):
     return open(path).read().replace('</', '<\\/')
-data = '<script>window.KTABS=%s;window.KST=%s;window.KTX=%s;window.KCITIES=%s;</script>' % (
-    J('/home/claude/demo/tabs.json'), J('/home/claude/demo/static.json'), J('/home/claude/demo/texts.json'), J('/home/claude/demo/cities.json'))
+data = '<script>window.KTABS=%s;window.KST=%s;window.KSTV=%s;window.KTX=%s;window.KCITIES=%s;</script>' % (
+    J('/home/claude/demo/tabs.json'), J('/home/claude/demo/static.json'), J('/home/claude/venus/static_venus.json'), J('/home/claude/demo/texts.json'), J('/home/claude/demo/cities.json'))
 s = rep('</body>', '<script>%s</script>\n<script>%s</script>\n<script>%s</script>\n%s\n<script>%s</script>\n</body>' % (LIB, ENG, APP, data, UIJS), s)
 assert '—' not in s.replace(LIB, '')
 open('/home/claude/demo/index.html', 'w').write(s)

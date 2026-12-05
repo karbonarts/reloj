@@ -17,7 +17,8 @@ function fmt(lon,L){lon=Math.round(lon*60)/60;const s=Math.floor(lon/30)%12;cons
 function houseOf(cusps,l){for(let i=0;i<12;i++){const a=cusps[i],b=cusps[(i+1)%12];if(n360(l-a)<n360(b-a))return i+1}return 12}
 function addDays(ds,f){const t=Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10))+f*864e5;return new Date(t).toISOString().slice(0,10)}
 
-function build(natal,cusps,ST,TX){
+let TK='Marte';
+function build(natal,cusps,ST,TX,tk){TK=tk||'Marte';
   const days=ST.days.map(r=>{const p={};DAYKEYS.forEach((k,i)=>p[k]=r[i+1]);return {d:r[0],p}});
   const NP=Object.keys(natal).filter(k=>natal[k]);
   const hOf=l=>houseOf(cusps,l);
@@ -34,22 +35,22 @@ function build(natal,cusps,ST,TX){
           hits.forEach((h,k)=>{ const p0=days[h.i].p[t]; raw.push({date:addDays(days[h.i].d,h.fr>0.5?1:0),kind:'asp',t,n,a,lon:n360(p0[0]+norm(days[h.i+1].p[t][0]-p0[0])*h.fr),r:!!p0[1],pass:hits.length>1?k+1:0,npass:hits.length}); });
         });});});});
   // entradas a casas
-  ['Marte','Júpiter','Saturno','Urano','Neptuno','Plutón','Nodo'].forEach(t=>{
+  [...new Set([TK,'Marte','Júpiter','Saturno','Urano','Neptuno','Plutón','Nodo'])].forEach(t=>{
     cusps.forEach((c,ci)=>{ for(let i=0;i<days.length-1;i++){ const f0=norm(days[i].p[t][0]-c), f1=norm(days[i+1].p[t][0]-c);
       if(((f0<=0&&f1>0)||(f0>=0&&f1<0))&&Math.abs(f0)<10){ const r=!!days[i].p[t][1]; const hh=(r&&t!=='Nodo')?(ci===0?12:ci):ci+1;
         raw.push({date:days[i+1].d,kind:'house',t,h:hh,lon:c,r}); } } }); });
   // eventos generales del cielo
-  ST.gen.forEach(g=>raw.push(Object.assign({t:g.kind==='luna'?null:'Marte'},g)));
+  ST.gen.forEach(g=>raw.push(Object.assign({t:g.kind==='luna'?null:TK},g)));
   // textos
   const out=raw.filter(e=>e.date>=days[0].d&&e.date<=days[days.length-1].d).map(e=>{
     const it={date:e.date,kind:e.kind,t:e.t||null,n:e.n||null,a:e.a||null,lon:e.lon,h:hOf(e.lon),ecl:e.ecl||null,ph:e.ph||null,r:e.r,pass:e.pass,npass:e.npass,dir:e.dir,sign:e.sign,etype:e.etype};
     ['es','en'].forEach(L=>{const b=texts(it,L,natal,hOf,TX);it[L]={title:b[0],text:b[1],sub:b[2]};it.tags=b[3]});
-    let pr=1; if(e.t==='Marte'||(e.kind==='luna'&&e.ecl))pr=3; else if(SLOW.includes(e.t)||e.kind==='station')pr=2; if(e.kind==='luna'&&!e.ecl)pr=1; it.pr=pr;
+    let pr=1; if(e.t===TK||(e.kind==='luna'&&e.ecl))pr=3; else if(SLOW.includes(e.t)||e.kind==='station')pr=2; if(e.kind==='luna'&&!e.ecl)pr=1; it.pr=pr;
     let sc=10; const t=e.t,a=e.a,k=e.kind;
-    if(k==='luna'&&e.ecl)sc=100; else if(k==='asp'&&t==='Marte'&&['conj','opp','sq'].includes(a))sc=90+(e.n==='Marte'?5:0);
-    else if((k==='station'||k==='ingress')&&t==='Marte')sc=85; else if(k==='house'&&t==='Marte')sc=80;
+    if(k==='luna'&&e.ecl)sc=100; else if(k==='asp'&&t===TK&&['conj','opp','sq'].includes(a))sc=90+(e.n===TK?5:0);
+    else if((k==='station'||k==='ingress')&&t===TK)sc=85; else if(k==='house'&&t===TK)sc=80;
     else if(k==='asp'&&SLOW.includes(t)&&['conj','opp','sq'].includes(a))sc=70; else if(k==='luna')sc=60;
-    else if(k==='asp'&&t==='Marte')sc=50; else if(k==='house')sc=40; else if(k==='asp'&&['conj','opp','sq'].includes(a))sc=30;
+    else if(k==='asp'&&t===TK)sc=50; else if(k==='house')sc=40; else if(k==='asp'&&['conj','opp','sq'].includes(a))sc=30;
     it.sc=sc; return it; });
   out.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:y.pr-x.pr);
   const bym={}; out.forEach(o=>(bym[o.date.slice(0,7)]=bym[o.date.slice(0,7)]||[]).push(o));
@@ -88,8 +89,8 @@ const FRAME={es:{conj:'este tránsito te invita a',opp:'este tránsito te pide, 
  en:{conj:'this transit invites you to',opp:'this transit asks you, in dialogue with others, to',sq:'the tension of this transit pushes you to',tri:'this transit gives you a tailwind to',sext:'this transit opens the door for you to'}};
 const MODE={es:{Marte:'con coraje y sin dejarlo para después','Júpiter':'con confianza y generosidad',Saturno:'con paciencia y compromiso',Urano:'atreviéndote a hacerlo distinto',Neptuno:'dejándote guiar por la intuición','Plutón':'a fondo y sin miedo a transformarte',Nodo:'porque ahí está tu rumbo de crecimiento',Sol:'con presencia y claridad',Mercurio:'poniéndolo en palabras',Venus:'con gusto y cariño'},
  en:{Marte:'with courage and without putting it off','Júpiter':'with confidence and generosity',Saturno:'with patience and commitment',Urano:'daring to do it differently',Neptuno:'letting your intuition guide you','Plutón':'deeply and without fear of transforming',Nodo:'because that is where your growth lies',Sol:'with presence and clarity',Mercurio:'by putting it into words',Venus:'with pleasure and care'}};
-const HARD={es:{Marte:'Cuida que la prisa o el enojo no decidan por ti.',Saturno:'Si algo se siente pesado, avanza paso a paso.',Urano:'Si algo cambia de golpe, dale espacio antes de reaccionar.',Neptuno:'Si algo se ve confuso, espera a tener claridad antes de decidir.','Plutón':'Si surge una lucha de poder, elige qué soltar.','Júpiter':'Cuida no prometer más de lo que puedes cumplir.'},
- en:{Marte:'Make sure haste or anger do not decide for you.',Saturno:'If something feels heavy, move one step at a time.',Urano:'If something changes suddenly, give it room before reacting.',Neptuno:'If something looks unclear, wait for clarity before deciding.','Plutón':'If a power struggle arises, choose what to let go of.','Júpiter':'Be careful not to promise more than you can deliver.'}};
+const HARD={es:{Venus:'Cuida que los celos, la necesidad de control o la duda sobre tu valor no decidan por ti.',Marte:'Cuida que la prisa o el enojo no decidan por ti.',Saturno:'Si algo se siente pesado, avanza paso a paso.',Urano:'Si algo cambia de golpe, dale espacio antes de reaccionar.',Neptuno:'Si algo se ve confuso, espera a tener claridad antes de decidir.','Plutón':'Si surge una lucha de poder, elige qué soltar.','Júpiter':'Cuida no prometer más de lo que puedes cumplir.'},
+ en:{Venus:'Make sure jealousy, the need for control or doubts about your worth do not decide for you.',Marte:'Make sure haste or anger do not decide for you.',Saturno:'If something feels heavy, move one step at a time.',Urano:'If something changes suddenly, give it room before reacting.',Neptuno:'If something looks unclear, wait for clarity before deciding.','Plutón':'If a power struggle arises, choose what to let go of.','Júpiter':'Be careful not to promise more than you can deliver.'}};
 function interp(t,n,a,hn,L){const h=n==='ASC'?1:n==='MC'?10:hn;const pre=L==='es'?'Por tanto, ':'So ';
   let s=`${pre}${FRAME[L][a]} ${ACT[L][h]}, ${MODE[L][t]||''}.`.replace(', .','.');
   if((a==='sq'||a==='opp')&&HARD[L][t])s+=' '+HARD[L][t];return s}
@@ -109,9 +110,9 @@ function tipOther(e,h,L){const A=ACT[L][h];const es=L==='es';
   if(e.kind==='house')return (es?'Por tanto, es momento de ':'So it is time to ')+A+(MODE[L][e.t]?', '+MODE[L][e.t]:'')+'.';
   if(e.kind==='station')return e.dir==='R'?(es?`Por tanto, baja el ritmo y revisa tus planes antes de ${A}.`:`So slow down and review your plans before you ${A}.`):(es?`Por tanto, retoma con decisión lo que pausaste: es momento de ${A}.`:`So pick up what you paused with decision: it is time to ${A}.`);
   if(e.kind==='ingress'){const s=e.sign;
-    if(s===4)return es?`Por tanto, vuelve sobre lo que dejaste a medias y date permiso de ${A}.`:`So go back to what you left half-done and give yourself permission to ${A}.`;
-    if(s===6)return es?`Por tanto, cierra lo que empezaste y prepárate para ${A}.`:`So close what you started and get ready to ${A}.`;
-    return es?`Por tanto, es momento de ${A}, con método y constancia.`:`So it is time to ${A}, with method and consistency.`}
+    if((TK==='Marte'&&s===4)||(TK==='Venus'&&s===6))return es?`Por tanto, vuelve sobre lo que dejaste a medias y date permiso de ${A}.`:`So go back to what you left half-done and give yourself permission to ${A}.`;
+    if((TK==='Marte'&&s===6)||(TK==='Venus'&&s===8))return es?`Por tanto, cierra lo que empezaste y prepárate para ${A}.`:`So close what you started and get ready to ${A}.`;
+    return TK==='Venus'?(es?`Por tanto, es momento de ${A}, con pasión y honestidad.`:`So it is time to ${A}, with passion and honesty.`):(es?`Por tanto, es momento de ${A}, con método y constancia.`:`So it is time to ${A}, with method and consistency.`)}
   if(e.kind==='luna'){const nw=e.ph==='new';
     if(e.ecl)return nw?(es?`Por tanto, abre la puerta a algo nuevo: es momento de ${A}.`:`So open the door to something new: it is time to ${A}.`):(es?`Por tanto, deja ir lo que ya se terminó y haz espacio para ${A}.`:`So let go of what has ended and make room to ${A}.`);
     return nw?(es?`Por tanto, escribe una intención concreta: ${A}.`:`So write down a concrete intention: ${A}.`):(es?`Por tanto, reconoce lo que ya cosechaste y date permiso de ${A}.`:`So acknowledge what you have harvested and give yourself permission to ${A}.`)}
@@ -123,6 +124,8 @@ function texts(e,L,natal,hOf,TX){
     const hn=natal[n].h;
     let txt=`${TX.tpl.tr[L][t]} ${TX.tpl.na[L][n]}. ${TX.tpl.feel[L][a]} `+(L==='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${P[n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${P[n]} in house ${ROM[hn]}, the house of ${H[hn]}.`);
     txt+=' '+interp(t,n,a,hn,L);
+    if(t==='Venus'&&n==='Venus'&&a==='conj'){title=L==='es'?'Tu retorno de Venus: Venus en tránsito sobre tu Venus natal':'Your Venus return: transiting Venus on your natal Venus';
+      txt=(L==='es'?'Venus vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo anual para tus afectos, tu placer y tu manera de valorarte. ':'Venus returns to the exact degree it held when you were born: a new yearly cycle begins for your affections, your pleasure and the way you value yourself. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+interp(t,n,a,hn,L)}
     if(t==='Marte'&&n==='Marte'&&a==='conj'){title=L==='es'?'Tu retorno de Marte: Marte en tránsito sobre tu Marte natal':'Your Mars return: transiting Mars on your natal Mars';
       txt=(L==='es'?'Marte vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo de unos dos años para tu deseo, tu fuerza y tu manera de actuar. ':'Mars returns to the exact degree it held when you were born: a new cycle of about two years begins for your desire, your strength and the way you act. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+(L==='es'?`Por tanto, es un buen momento para arrancar de nuevo con lo que deseas: ${ACT.es[h]}.`:`So it is a good moment to restart what you desire: ${ACT.en[h]}.`)}
     if(e.npass>1){const ord={es:{1:'el primero',2:'el segundo',3:'el tercero'},en:{1:'the first',2:'the second',3:'the third'}}[L][e.pass]||'';
@@ -131,20 +134,25 @@ function texts(e,L,natal,hOf,TX){
     const sub=e.pass?(TX.tpl.pass[L][e.pass]||'')+(L==='es'?` de ${e.npass}`:` of ${e.npass}`):'';
     return [title,txt,sub,[GLYPH[t],AGL[a],GLYPH[n]]]}
   if(e.kind==='house'){const t=e.t,hh=e.h;e.h=hh;
-    const es={'Marte':'Ahí se concentra tu energía y tu impulso de hacer; también ahí puede aparecer la prisa o la fricción. Ponle método, que Virgo lo agradece.','Júpiter':'Ahí se abren oportunidades y crece la confianza.','Saturno':'Ahí toca construir con paciencia y asumir responsabilidades.','Urano':'Ahí llegan cambios repentinos y ganas de libertad.','Neptuno':'Ahí se afina la intuición y conviene cuidar la claridad.','Plutón':'Ahí empieza un proceso profundo de transformación.','Nodo':'Ahí se marca el rumbo de crecimiento de los próximos meses.'};
-    const en={'Marte':'Your energy and drive gather there; haste or friction may show up there too. Give it method, Virgo will thank you.','Júpiter':'Opportunities open and confidence grows there.','Saturno':'It is time to build patiently and take on responsibility there.','Urano':'Sudden changes and a thirst for freedom arrive there.','Neptuno':'Intuition sharpens there; protect your clarity.','Plutón':'A deep process of transformation begins there.','Nodo':'It marks the direction of growth for the coming months.'};
+    const es={'Venus':'Ahí se mueven tus afectos, tu placer y tu sentido del propio valor; Escorpio pide hondura y honestidad.','Marte':'Ahí se concentra tu energía y tu impulso de hacer; también ahí puede aparecer la prisa o la fricción. Ponle método, que Virgo lo agradece.','Júpiter':'Ahí se abren oportunidades y crece la confianza.','Saturno':'Ahí toca construir con paciencia y asumir responsabilidades.','Urano':'Ahí llegan cambios repentinos y ganas de libertad.','Neptuno':'Ahí se afina la intuición y conviene cuidar la claridad.','Plutón':'Ahí empieza un proceso profundo de transformación.','Nodo':'Ahí se marca el rumbo de crecimiento de los próximos meses.'};
+    const en={'Venus':'Your affections, your pleasure and your sense of worth move there; Scorpio asks for depth and honesty.','Marte':'Your energy and drive gather there; haste or friction may show up there too. Give it method, Virgo will thank you.','Júpiter':'Opportunities open and confidence grows there.','Saturno':'It is time to build patiently and take on responsibility there.','Urano':'Sudden changes and a thirst for freedom arrive there.','Neptuno':'Intuition sharpens there; protect your clarity.','Plutón':'A deep process of transformation begins there.','Nodo':'It marks the direction of growth for the coming months.'};
     const title=L==='es'?`${P[t]} entra en tu casa ${ROM[hh]}`:`${P[t]} enters your house ${ROM[hh]}`;
     let txt=(L==='es'?`${P[t]} empieza a recorrer tu casa ${ROM[hh]}: ${H[hh]}. `:`${P[t]} begins moving through your house ${ROM[hh]}: ${H[hh]}. `)+(L==='es'?es:en)[t];
     if(e.r)txt+=L==='es'?' Entra en retrógrado, así que es un regreso a temas que ya habías tocado.':' It enters retrograde, so it is a return to themes you already touched.';
     txt+=' '+tipOther(e,hh,L);
     return [title,txt,'',[GLYPH[t],'→',ROM[hh]]]}
   if(e.kind==='station'){const R=e.dir==='R';
-    const title=L==='es'?`Marte ${R?'se pone retrógrado':'retoma su marcha directa'}`:`Mars ${R?'stations retrograde':'stations direct'}`;
-    let txt=(L==='es'?`Marte se detiene en tu casa ${ROM[h]} (${H[h]}). `:`Mars stands still in your house ${ROM[h]} (${H[h]}). `)+(R?(L==='es'?'Empieza una etapa de revisión en esos temas: conviene repasar, corregir y bajar el ritmo.':'A review period begins in those areas: revisit, correct and slow down.'):(L==='es'?'Lo que estaba en pausa en esos temas vuelve a avanzar, ahora con lo aprendido en el repaso.':'What was paused in those areas starts moving again, now with the lessons of the review.'));
+    const title=L==='es'?`${PNAME.es[TK]} ${R?'se pone retrógrad'+(TK==='Venus'?'a':'o'):'retoma su marcha directa'}`:`${PNAME.en[TK]} ${R?'stations retrograde':'stations direct'}`;
+    let txt=(L==='es'?`${PNAME.es[TK]} se detiene en tu casa ${ROM[h]} (${H[h]}). `:`${PNAME.en[TK]} stands still in your house ${ROM[h]} (${H[h]}). `)+(R?(L==='es'?'Empieza una etapa de revisión en esos temas: conviene repasar, corregir y bajar el ritmo.':'A review period begins in those areas: revisit, correct and slow down.'):(L==='es'?'Lo que estaba en pausa en esos temas vuelve a avanzar, ahora con lo aprendido en el repaso.':'What was paused in those areas starts moving again, now with the lessons of the review.'));
     const np=near(e.lon,natal,3); if(np.length){const parts=np.map(([n,a])=>L==='es'?`${a==='conj'?'sobre':'frente a'} tu ${P[n]} natal`:`${a==='conj'?'on':'opposite'} your natal ${P[n]}`);
       txt+=L==='es'?` Se detiene ${parts.join(' y ')}, así que ${parts.length>1?'esos puntos se activan':'ese punto se activa'} con fuerza.`:` It stations ${parts.join(' and ')}, so ${parts.length>1?'those points are':'that point is'} strongly activated.`}
     txt+=' '+tipOther(e,h,L);
-    return [title,txt,'',['♂',R?'R':'D']]}
+    return [title,txt,'',[GLYPH[TK],R?'R':'D']]}
+  if(e.kind==='ingress'&&TK==='Venus'){const s=e.sign,sg=SIGNS[L][s];const first=s===7&&e.date<'2026-11-01';
+    const verb=(first||s===8)?(L==='es'?'entra en':'enters'):(L==='es'?'regresa a':'returns to');
+    const T={es:{6:'Con la retro, Venus regresa a Libra: la revisión pasa a la pareja, los acuerdos y el equilibrio entre dar y recibir.',7:first?'Venus entra en Escorpio: el amor se vuelve hondo, intenso y magnético. Pide verdad emocional y valor propio.':'Venus vuelve a Escorpio para integrar lo que revisó en la retro: ahora, con claridad, elige lo que de verdad te apasiona.',8:'Venus sale de Escorpio y entra en Sagitario: el deseo se abre a la aventura, al juego y a lo que le da sentido a tu vida.'},
+      en:{6:'With the retrograde, Venus returns to Libra: the review moves to partnership, agreements and the balance between giving and receiving.',7:first?'Venus enters Scorpio: love becomes deep, intense and magnetic. It asks for emotional truth and self-worth.':'Venus returns to Scorpio to integrate what it reviewed during the retrograde: now, with clarity, choose what truly moves you.',8:'Venus leaves Scorpio and enters Sagittarius: desire opens to adventure, play and what gives your life meaning.'}};
+    return [L==='es'?`Venus ${verb} ${sg}`:`Venus ${verb} ${sg}`,(T[L][s]||'')+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+tipOther(e,h,L),'',['♀','→',SG[s]]]}
   if(e.kind==='ingress'){const s=e.sign,sg=SIGNS[L][s];const first=s===5&&e.date<'2027-01-01';
     const verb=(first||s===6)?(L==='es'?'entra en':'enters'):(L==='es'?'regresa a':'returns to');
     const T={es:{4:'Con el retro, Marte vuelve a Leo: regresa el impulso de brillar, crear y expresarte, ahora para revisar lo que dejaste pendiente.',5:first?'Marte entra en Virgo: la fuerza se vuelve oficio. Pide orden, método, cuidado del cuerpo y ganas de hacer las cosas bien.':'Marte vuelve a Virgo para terminar lo que empezó en noviembre: ahora con dirección clara, ordena y concreta.',6:'Marte sale de Virgo y entra en Libra: termina el ciclo de trabajo y salud y la energía se mueve hacia los vínculos y los acuerdos.'},
@@ -163,13 +171,13 @@ function near(lon,natal,orb){const o=[];for(const n in natal){const d=Math.abs(n
 
 function monthSummary(m,evs,days,hOf,L,TX){
   const P=PNAME[L],H=TX.tpl.house[L];const [y,mm]=m.split('-').map(Number);
-  const dm=days.filter(d=>d.d.startsWith(m));const a=dm[0].p.Marte,b=dm[dm.length-1].p.Marte;const ha=hOf(a[0]),hb=hOf(b[0]);
+  const dm=days.filter(d=>d.d.startsWith(m));const a=dm[0].p[TK],b=dm[dm.length-1].p[TK];const ha=hOf(a[0]),hb=hOf(b[0]);
   const SH={es:{conj:'se une a',opp:'se opone a',sq:'tensa a',tri:'fluye con',sext:'apoya a'},en:{conj:'joins',opp:'opposes',sq:'squares',tri:'flows with',sext:'supports'}}[L];
-  let s=ha===hb?(L==='es'?`Marte recorre tu casa ${ROM[ha]}, la de ${H[ha]}.`:`Mars moves through your house ${ROM[ha]}, the house of ${H[ha]}.`):(L==='es'?`Marte pasa de tu casa ${ROM[ha]} (${H[ha]}) a tu casa ${ROM[hb]} (${H[hb]}).`:`Mars moves from your house ${ROM[ha]} (${H[ha]}) into your house ${ROM[hb]} (${H[hb]}).`);
-  evs.filter(e=>e.t==='Marte'&&(e.kind==='station'||e.kind==='ingress')).forEach(e=>{s+=' '+e[L].title+(L==='es'?` el ${+e.date.slice(8)}.`:` on the ${+e.date.slice(8)}th.`)});
-  const ma=evs.filter(e=>e.kind==='asp'&&e.t==='Marte'&&e.a!=='sext');
-  if(ma.length){const parts=ma.map(e=>(e.n==='Marte'&&e.a==='conj')?(L==='es'?`vuelve a su punto natal, tu retorno de Marte (${+e.date.slice(8)})`:`returns to its natal point, your Mars return (${+e.date.slice(8)})`):(L==='es'?`${SH[e.a]} tu ${P[e.n]} natal (${+e.date.slice(8)})`:`${SH[e.a]} your natal ${P[e.n]} (${+e.date.slice(8)})`));
-    const j=parts.length>1?parts.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+parts[parts.length-1]:parts[0]; s+=(L==='es'?' Marte en tránsito ':' Transiting Mars ')+j+'.'}
+  const PE=PNAME.es[TK],PI=PNAME.en[TK];let s=ha===hb?(L==='es'?`${PE} recorre tu casa ${ROM[ha]}, la de ${H[ha]}.`:`${PI} moves through your house ${ROM[ha]}, the house of ${H[ha]}.`):(L==='es'?`${PE} pasa de tu casa ${ROM[ha]} (${H[ha]}) a tu casa ${ROM[hb]} (${H[hb]}).`:`${PI} moves from your house ${ROM[ha]} (${H[ha]}) into your house ${ROM[hb]} (${H[hb]}).`);
+  evs.filter(e=>e.t===TK&&(e.kind==='station'||e.kind==='ingress')).forEach(e=>{s+=' '+e[L].title+(L==='es'?` el ${+e.date.slice(8)}.`:` on the ${+e.date.slice(8)}th.`)});
+  const ma=evs.filter(e=>e.kind==='asp'&&e.t===TK&&e.a!=='sext');
+  if(ma.length){const parts=ma.map(e=>(e.n===TK&&e.a==='conj')?(L==='es'?`vuelve a su punto natal, tu retorno de ${PE} (${+e.date.slice(8)})`:`returns to its natal point, your ${PI} return (${+e.date.slice(8)})`):(L==='es'?`${SH[e.a]} tu ${P[e.n]} natal (${+e.date.slice(8)})`:`${SH[e.a]} your natal ${P[e.n]} (${+e.date.slice(8)})`));
+    const j=parts.length>1?parts.slice(0,-1).join(', ')+(L==='es'?' y ':' and ')+parts[parts.length-1]:parts[0]; s+=(L==='es'?` ${PE} en tránsito `:` Transiting ${PI} `)+j+'.'}
   evs.filter(e=>e.kind==='luna'&&e.ecl).forEach(e=>{s+=' '+e[L].title+(L==='es'?` el ${+e.date.slice(8)}, en tu casa ${ROM[e.h]}.`:` on the ${+e.date.slice(8)}th, in your house ${ROM[e.h]}.`)});
   return {title:`${MES[L][mm-1][0].toUpperCase()+MES[L][mm-1].slice(1)} ${y}`,text:s};
 }
