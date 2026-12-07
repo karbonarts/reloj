@@ -400,6 +400,11 @@ section.cta small.pnote{display:block;margin-top:.9em;font-family:"LEM Pro",sans
 
 
 .srhist{margin-top:3em}
+.srhcity{display:block;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8;margin-bottom:2px}.srhcity b{color:#e8e5da;font-weight:500}.srhcity small{display:inline!important;margin:0!important}
+.srhc,.srhreset{background:none;border:0;padding:0 2px;color:#d98fb0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.srhbox{display:flex;flex-direction:column;gap:4px;margin:6px 0}.srhbox[hidden]{display:none}
+.srhin{font:16px "Roboto Flex",sans-serif;color:#e8e5da;background:rgba(7,16,13,.65);border:1px solid rgba(232,229,218,.2);border-radius:10px;padding:8px 10px}
+.srhsug{display:flex;flex-direction:column}.srhsug button{text-align:left;background:none;border:0;border-bottom:1px solid rgba(232,229,218,.08);color:#e8e5da;font:inherit;padding:6px 2px;cursor:pointer}
 .srrank{list-style:none;padding:0;margin:.6em 0 1.2em;display:flex;flex-direction:column;gap:6px}
 .srrank li{display:grid;grid-template-columns:1.6em 1.6em 6.6em 2.6em 1fr;align-items:center;gap:6px;font-family:"Roboto Flex",sans-serif;font-size:.95rem}
 .srrank li::before{content:none!important;display:none!important}.srrank li{padding-left:0!important}
@@ -957,7 +962,15 @@ function progNode(es){if(!window.KLY||!window.KLY.progConj)return null;const key
   PGC={k:key,n};return n}
 // ---- historial público de retornos solares (pestaña Temporadas) ----
 let SRHC={k:null,h:''};
-window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'');if(SRHC.k===key)return SRHC.h;
+window.KsrSave=async(y,i)=>{if(!DTOK)return;const ref='c-'+y,text=i==null?'':String(i);const j=await dapi('save','POST',{clock:DCLOCK,kind:'temporada',ref,text});if(j&&j.ok){if(text)DSEAS[ref]=text;else delete DSEAS[ref]}};
+window.KsrFromServer=()=>{const M=window.KSRMAP=window.KSRMAP||{};let last=null;Object.keys(DSEAS).filter(r=>/^c-\d{4}$/.test(r)).forEach(r=>{const y=+r.slice(2),i=+DSEAS[r];if(M[y]!==i){M[y]=i;last=[y,i]}});if(last)window.KsetSRYearCity(last[0],last[1],true)};
+window.KresetLY=()=>{SRHC.k=null;PGC.k=null;try{if(typeof renderLife==='function'&&D&&D.hist)renderLife()}catch(e){}update()};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const c=t.closest('.srhc');if(c){const bx=c.parentElement.querySelector('.srhbox');bx.hidden=!bx.hidden;if(!bx.hidden)bx.querySelector('input').focus();return}
+  const g=t.closest('.srhsug button');if(g){window.KsetSRYearCity(+g.closest('.srhbox').dataset.y,+g.dataset.i);return}
+  const z=t.closest('.srhreset');if(z){window.KsetSRYearCity(+z.closest('.srhbox').dataset.y,null)}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('srhin'))return;const r=window.KcitySearch(t.value);t.parentElement.querySelector('.srhsug').innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')});
+window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'')+'|'+JSON.stringify(window.KSRMAP||{});if(SRHC.k===key)return SRHC.h;
   const es=L=='es',L2=es?'es':'en',SG2=SIGNS[L],H=HT[L],AQ=(window.KApp&&KApp.ASCQ)?KApp.ASCQ[L2]:null,PF=PROFT[L2];
   const by=+D.inp.date.slice(0,4),now=new Date(),cy=now.getUTCFullYear();const iso=d=>d.toISOString().slice(0,10);
   const list=[];for(let y=by+1;y<=cy+1;y++){try{list.push(window.KLY.srYear(y))}catch(e){}}
@@ -968,20 +981,22 @@ window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';con
   const top=rk[0];const city=(window.KSRCITY||'').split(',')[0];
   const rows=list.slice().reverse().map(R=>{const s=st(R),age=R.year-by;const dg=Math.floor(R.asc%30);
     const tag={next:es?'Por venir':'Coming up',cur:es?'Vigente':'Active now',cast:es?'Ya trazado, entra en vigor en tu anticumpleaños':'Already cast, takes effect at your anti-birthday',past:''}[s];
-    return `<div class="srh srh-${s}"><b>${R.year}</b><span><em>${es?'Ascendente':'Ascendant'} ${SG2[R.ascSign]} ${dg}°</em> · ${es?`sobre tu casa ${ROM[R.ascNatH]} natal`:`over your natal house ${ROM[R.ascNatH]}`}<small>${es?`${age} años · año de casa ${ROM[age%12+1]} · activo del ${dFull(iso(R.start))} al ${dFull(iso(R.end))}`:`age ${age} · house ${ROM[age%12+1]} year · active from ${dFull(iso(R.start))} to ${dFull(iso(R.end))}`}${tag?` · <i>${tag}</i>`:''}</small></span></div>`}).join('');
+    const cy2=window.KSRCityOf?window.KSRCityOf(R.year):{l:window.KSRCITY||'',own:false};
+    const cityRow=`<span class="srhcity">${es?'Cumpleaños en':'Birthday in'} <b>${esc(cy2.l.split(',')[0])}</b>${cy2.own?'':` <small>(${es?'por defecto':'default'})</small>`} <button type="button" class="srhc">${es?'Cambiar':'Change'}</button><span class="srhbox" data-y="${R.year}" hidden><input type="text" class="srhin" placeholder="${es?'Escribe y elige de la lista':'Type and pick from the list'}" autocomplete="off"><span class="srhsug"></span>${cy2.own?`<button type="button" class="srhreset">${es?'Volver a la ciudad por defecto':'Back to the default city'}</button>`:''}</span></span>`;
+    return `<div class="srh srh-${s}"><b>${R.year}</b><span>${cityRow}<em>${es?'Ascendente':'Ascendant'} ${SG2[R.ascSign]} ${dg}°</em> · ${es?`sobre tu casa ${ROM[R.ascNatH]} natal`:`over your natal house ${ROM[R.ascNatH]}`}<small>${es?`${age} años · año de casa ${ROM[age%12+1]} · activo del ${dFull(iso(R.start))} al ${dFull(iso(R.end))}`:`age ${age} · house ${ROM[age%12+1]} year · active from ${dFull(iso(R.start))} to ${dFull(iso(R.end))}`}${tag?` · <i>${tag}</i>`:''}</small></span></div>`}).join('');
   const rkH=rk.map((k,i)=>`<li class="${cnt[k]?'':'zero'}"><span class="rkn">${i+1}</span><span class="rkg">${SG[k]+VS}</span><span class="rks">${SG2[k]}</span><span class="rkc">(${cnt[k]})</span><span class="rkb"><i style="width:${tot?Math.round(cnt[k]/cnt[top]*100):0}%"></i></span></li>`).join('');
   const zeros=rk.filter(k=>!cnt[k]).map(k=>SG2[k]);
   const sum=es?`De tus ${tot} retornos solares hasta hoy, el Ascendente que más se repite es ${SG2[top]}, ${cnt[top]} ${cnt[top]==1?'vez':'veces'}${AQ?`: muchos de tus años han tenido un tono de ${AQ[top]}`:''}.${zeros.length?` Todavía no has tenido un año con Ascendente en ${zeros.length>1?zeros.slice(0,-1).join(', ')+' ni en '+zeros[zeros.length-1]:zeros[0]}.`:''}`
     :`Of your ${tot} solar returns so far, the Ascendant that repeats the most is ${SG2[top]}, ${cnt[top]} ${cnt[top]==1?'time':'times'}${AQ?`: many of your years have had a tone of ${AQ[top]}`:''}.${zeros.length?` You have not yet had a year with the Ascendant in ${zeros.length>1?zeros.slice(0,-1).join(', ')+' or '+zeros[zeros.length-1]:zeros[0]}.`:''}`;
   const h=`<section class="srhist"><span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">${es?'Tus retornos solares':'Your solar returns'}</span><h2 class="sec">${es?'Tu historial de retornos solares':'Your solar return history'}</h2>
-    <p class="lead">${es?`Cada año, en tu cumpleaños, el Sol vuelve al grado exacto donde estaba al nacer. El Ascendente de ese momento marca el tono del año, que actúa de tu anticumpleaños al siguiente. Aquí están todos tus retornos, desde tu primer cumpleaños, calculados en ${esc(city)}. Si pasaste algún cumpleaños en otra ciudad, el Ascendente de ese año puede cambiar.`:`Every year, on your birthday, the Sun returns to the exact degree it held when you were born. The Ascendant of that moment sets the tone of the year, which acts from your anti-birthday to the next. Here are all your returns, from your first birthday, calculated for ${esc(city)}. If you spent a birthday in another city, that year's Ascendant may change.`}</p>
+    <p class="lead">${es?`Cada año, en tu cumpleaños, el Sol vuelve al grado exacto donde estaba al nacer. El Ascendente de ese momento marca el tono del año, que actúa de tu anticumpleaños al siguiente. Aquí están todos tus retornos, desde tu primer cumpleaños. Por defecto se calculan en ${esc(city)}; si pasaste algún cumpleaños en otra ciudad, toca «Cambiar» en ese año y el retorno, su Ascendente y el ranking se recalculan.`:`Every year, on your birthday, the Sun returns to the exact degree it held when you were born. The Ascendant of that moment sets the tone of the year, which acts from your anti-birthday to the next. Here are all your returns, from your first birthday. By default they are calculated for ${esc(city)}; if you spent a birthday in another city, tap “Change” on that year and the return, its Ascendant and the ranking are recalculated.`}</p>
     <h3 class="sub">${es?'Tu ranking de Ascendentes de retorno':'Your ranking of return Ascendants'}</h3><p class="lead">${sum}</p><ol class="srrank">${rkH}</ol>
     <h3 class="sub">${es?'Año por año, del más reciente hacia atrás':'Year by year, from the most recent back'}</h3><div class="srlist">${rows}</div></section>`;
   SRHC={k:key,h};return h};
 function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&!(LY.lr&&window.KMASTER)&&(TK=='Marte'||LY.tr===false)){box.innerHTML='';return}
   const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
   const pt=(t)=>`<span class="adv">${t}</span>`;
-  if(LY.sr&&X){const R=X.sr,pr=X.prof,city=window.KSRCITY||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
+  if(LY.sr&&X){const R=X.sr,pr=X.prof,CY=window.KSRCityOf?window.KSRCityOf(R.year):{l:window.KSRCITY||'',own:!window.KSRSAME},city=CY.l||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
     const ang=R.angular.map(x=>es?`${P[x.k]} está en el ${T.angN[x.a]} del retorno`:`${P[x.k]} sits on the return's ${T.angN[x.a]}`);
     const one=(Q,es)=>es?`Ascendente del año en ${SG2[Q.ascSign]}, sobre tu casa ${ROM[Q.ascNatH]} natal, y Sol en la casa ${ROM[Q.sunH]} del año, la de ${H[Q.sunH]}`:`Ascendant of the year in ${SG2[Q.ascSign]}, over your natal house ${ROM[Q.ascNatH]}, and Sun in house ${ROM[Q.sunH]} of the year, ${H[Q.sunH]}`;
     const angs=Q=>{const v=Q.angular.map(x=>es?`${P[x.k]} en el ${T.angN[x.a]}`:`${P[x.k]} on the ${T.angN[x.a]}`);return v.length>1?v.slice(0,-1).join(', ')+(es?' y ':' and ')+v[v.length-1]:v.join('')};
@@ -995,7 +1010,7 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
       srTxt=es?`Estás en temporada de traslape. Tu retorno de ${y0} sigue activo hasta tu anticumpleaños, el ${dWhen(R.end)}. El de ${y1} ya quedó trazado en tu cumpleaños del ${dWhen(N2.utc)} y va tomando fuerza: lleva ${pc}% del camino.</p><p><b>El que sigue activo (${y0}).</b></p>${srDeep(R,1,T,H,P,SG2,cityS,true)}<p><b>El que se está gestando (${y1}, activo desde el ${dWhen(R.end)}):</b> ${one(N2,1)}${N2.angular.length?'; con '+angs(N2):''}. ${pt(`Por tanto, cierra con calma lo de ${H[R.sunH]} mientras le haces espacio a ${H[N2.sunH]}, que es lo que viene.`)}`
         :`You are in an overlap season. Your ${y0} return stays active until your anti-birthday on ${dWhen(R.end)}. The ${y1} one was cast on your birthday of ${dWhen(N2.utc)} and is gaining strength: it is ${pc}% of the way in.</p><p><b>Still active (${y0}).</b></p>${srDeep(R,0,T,H,P,SG2,cityS,true)}<p><b>Taking shape (${y1}, active from ${dWhen(R.end)}):</b> ${one(N2,0)}${N2.angular.length?'; with '+angs(N2):''}. ${pt(`So close what belongs to ${H[R.sunH]} calmly while you make room for ${H[N2.sunH]}, which is what is coming.`)}`}
     const ascTag=R.overlap?`${es?'Asc.':'Asc.'} ${SG2[R.ascSign]} → ${SG2[N2.ascSign]}`:`${es?'Ascendente':'Ascendant'} ${SG2[R.ascSign]}`;
-    out+=`<article class="lycard" style="--c:${SRC}"><span class="eye">${T.srEye} · ${eyeY} · ${ascTag}</span><h3>${T.srH}</h3><div class="srcity"><span>${T.srCity}: <b>${esc(city)}</b>${window.KSRSAME?` <small>(${T.same})</small>`:''}</span><button type="button" class="srchg">${T.chg}</button><div class="srbox" hidden><input type="text" class="srin" placeholder="${T.ph}" autocomplete="off"><div class="srsug"></div>${window.KSRSAME?'':`<button type="button" class="srbirth">${T.useBirth}</button>`}</div></div>${bar}<p>${srTxt}</p></article>`;
+    out+=`<article class="lycard" style="--c:${SRC}"><span class="eye">${T.srEye} · ${eyeY} · ${ascTag}</span><h3>${T.srH}</h3><div class="srcity"><span>${T.srCity}: <b>${esc(city)}</b>${CY.own?'':` <small>(${es?'por defecto':'default'})</small>`}</span><button type="button" class="srchg">${T.chg}</button><div class="srbox" hidden><input type="text" class="srin" placeholder="${T.ph}" autocomplete="off"><div class="srsug"></div>${CY.own?`<button type="button" class="srbirth">${es?'Volver a la ciudad por defecto':'Back to the default city'}</button>`:''}</div></div>${bar}<p>${srTxt}</p></article>`;
     const PF=PROFT[es?'es':'en'],ages=[0,1,2,3,4,5,6].map(c=>pr.house-1+12*c).join(', ');
     const profTxt=es?`Tienes ${pr.age} años: es tu año de casa ${ROM[pr.house]}, la de ${PF[pr.house]}. En tu carta esa casa cae en ${SG2[pr.sign]}. La casa ${ROM[pr.house]} se activa a los ${ages} años. El regente del año es ${P[pr.lord]}, que en tu carta natal está en ${SG2[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}. ${pt(`Por tanto, ${PF[pr.house]} marcan el tono de este año, y cada vez que ${P[pr.lord]} se mueva en el cielo lo vas a sentir más de cerca.`)}`
       :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, ${PF[pr.house]}. In your chart that house falls in ${SG2[pr.sign]}. House ${ROM[pr.house]} activates at ages ${ages}. The lord of the year is ${P[pr.lord]}, which in your natal chart is in ${SG2[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}. ${pt(`So ${PF[pr.house]} set the tone of this year, and whenever ${P[pr.lord]} moves in the sky you will feel it more closely.`)}`;
@@ -1014,8 +1029,8 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
   const sc=box.querySelector('.srcity');if(sc){const bx=sc.querySelector('.srbox'),inp=sc.querySelector('.srin'),sg=sc.querySelector('.srsug');
     sc.querySelector('.srchg').onclick=()=>{bx.hidden=!bx.hidden;if(!bx.hidden)inp.focus()};
     inp.oninput=()=>{const r=window.KcitySearch(inp.value);sg.innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')};
-    sg.onclick=e=>{const b=e.target.closest('button');if(b)window.KsetSRCity(+b.dataset.i)};
-    const bb=sc.querySelector('.srbirth');if(bb)bb.onclick=()=>window.KsetSRCity(null)}}
+    const RY=X.sr.year;sg.onclick=e=>{const b=e.target.closest('button');if(b)window.KsetSRYearCity(RY,+b.dataset.i)};
+    const bb=sc.querySelector('.srbirth');if(bb)bb.onclick=()=>window.KsetSRYearCity(RY,null)}}
 window.KredrawLayers=()=>update();
 
 const dObj=ds=>new Date(ds+'T12:00:00');
@@ -1079,7 +1094,7 @@ function dSetTok(t,ai){DTOK=t;DAI=!!ai;try{localStorage.setItem('kb-diario-tok',
 function dOut(){DTOK=null;DNOTES=null;DSEAS={};try{localStorage.removeItem('kb-diario-tok')}catch(e){}renderDBox(true);renderDList();if(typeof renderLife==='function')renderLife()}
 async function dLoad(){if(!DTOK)return;const j=await fetch(DAPI+'?a=notes&clock='+DCLOCK,{headers:{'Authorization':'Bearer '+DTOK}}).then(r=>r.status===401?(dOut(),null):r.json()).catch(()=>null);
   const me=await dapi('me','GET');if(me&&me.email!==undefined){DEMAIL=me.email;DAI=!!me.consent_ai}
-  if(!j||!j.notes)return;DNOTES={};DSEAS={};j.notes.forEach(n=>{if(n.kind==='dia')DNOTES[n.ref]=n.text;else if(n.kind==='temporada')DSEAS[n.ref]=n.text});renderDBox(true);renderDList();if(typeof renderLife==='function')renderLife()}
+  if(!j||!j.notes)return;DNOTES={};DSEAS={};j.notes.forEach(n=>{if(n.kind==='dia')DNOTES[n.ref]=n.text;else if(n.kind==='temporada')DSEAS[n.ref]=n.text});if(window.KsrFromServer)window.KsrFromServer();renderDBox(true);renderDList();if(typeof renderLife==='function')renderLife()}
 function dCoupon(){try{return localStorage.getItem('kb-cup-code')||''}catch(e){return ''}}
 function authHTML(){const T=DT[L];const c=esc(dCoupon());
   if(DMODE=='forgot')return `<p class="dintro">${T.forgotH}</p><label class="dfld"><span>${T.coupon}</span><input type="text" class="dc" value="${c}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
@@ -1124,7 +1139,7 @@ function renderDList(){const box=document.getElementById('dlist');if(!box)return
   const items=refs.map(r=>{const i=dayIndex(r);const a=mainAsp(i);const c=a?COL[a.a]:'var(--line)';
     return `<article class="dent" style="--c:${c}" data-i="${i}"><div class="dmeta"><b>${esc(dLong(r))}</b>${a?`<span class="dasp"><span class="g">${GL[a.k]+VS}${AG[a.a]+VS}${GL[a.n]+VS}</span> ${esc(UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]))}</span>`:`<span class="dasp muted">${T.noMain}</span>`}</div><p>${esc(DNOTES[r])}</p><button type="button" class="dopen">${T.open} →</button></article>`}).join('');
   box.innerHTML=`<span class="eye">${T.eye}</span><h2 class="sec">${T.listH}</h2><p class="lead">${T.listLead}</p>${DNOTES?(items||`<p class="dempty">${T.empty}</p>`):'<p class="dempty">…</p>'}
-  ${Object.keys(DSEAS).filter(r=>!r.startsWith('p-')).length?`<h3 class="dsh">${T.sListH}</h3>`+Object.keys(DSEAS).filter(r=>!r.startsWith('p-')).sort().map(r=>`<article class="dent" style="--c:var(--gold)"><div class="dmeta"><b>${esc(r.replace('-','–'))}</b></div><p>${esc(DSEAS[r])}</p><button type="button" class="dsopen">${T.sOpen}</button></article>`).join(''):''}
+  ${Object.keys(DSEAS).filter(r=>!/^[pc]-/.test(r)).length?`<h3 class="dsh">${T.sListH}</h3>`+Object.keys(DSEAS).filter(r=>!/^[pc]-/.test(r)).sort().map(r=>`<article class="dent" style="--c:var(--gold)"><div class="dmeta"><b>${esc(r.replace('-','–'))}</b></div><p>${esc(DSEAS[r])}</p><button type="button" class="dsopen">${T.sOpen}</button></article>`).join(''):''}
   ${Object.keys(DSEAS).filter(r=>r.startsWith('p-')).length?`<h3 class="dsh">${L=='es'?'Mis progresiones':'My progressions'}</h3>`+Object.keys(DSEAS).filter(r=>r.startsWith('p-')).sort((x,y)=>x.slice(-8)<y.slice(-8)?-1:1).map(r=>{const [,a,b,d]=r.split('-');const PC={So:'Sol',Lu:'Luna',Me:'Mercurio',Ve:'Venus',Ma:'Marte',Ju:'Júpiter',Sa:'Saturno',Ur:'Urano',Ne:'Neptuno',Pl:'Plutón'};return `<article class="dent" style="--c:#b9a7ff"><div class="dmeta"><b>${GL[PC[a]]+VS} ☌ ${GL[PC[b]]+VS} · ${esc(dLong(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)))}</b><span class="dasp">${esc(L=='es'?`${PN.es[PC[a]]} ${['Luna','Venus'].includes(PC[a])?'progresada':'progresado'} en conjunción con tu ${PN.es[PC[b]]} natal`:`Progressed ${PN.en[PC[a]]} conjunct your natal ${PN.en[PC[b]]}`)}</span></div><p>${esc(DSEAS[r])}</p></article>`}).join(''):''}
   <details class="dset"><summary>${T.settings}</summary>
    <div class="demail"><span class="dfldh">${T.emailH}</span><p class="dem">${DEMAIL?esc(DEMAIL):T.emailNone}</p><div class="drow2"><input type="email" class="dnewem" inputmode="email" autocomplete="email" placeholder="${T.emailNew}"><button type="button" class="dsetem">${T.emailSave}</button></div><p class="dmsg demmsg"></p></div>
@@ -1635,7 +1650,7 @@ function make(ctx){
   const B=ctx.birthUtc, N=ctx.natal, sunN=N.Sol.lon, srC={}, antiC={};
   function antiOf(year){if(antiC[year])return antiC[year];let lo=sr(year).utc.getTime(),hi=sr(year+1).utc.getTime();
     for(let i=0;i<40;i++){const m=(lo+hi)/2;if(n360(E.bodyLon('Sol',new Date(m))-sunN)<180)lo=m;else hi=m}return antiC[year]=new Date(hi)}
-  function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const r=E.natal(u,ctx.srLat,ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
+  function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const o=ctx.srFor&&ctx.srFor(year);const r=E.natal(u,o?o[0]:ctx.srLat,o?o[1]:ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
   function at(ds){
     const now=new Date(ds+'T12:00:00Z');
     let y=now.getUTCFullYear();if(sr(y).utc>now)y--;
@@ -2313,7 +2328,13 @@ function compute(inp){
   buildExtras(D);return D}
 function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[bc]:r;
   const ok=bc!=null&&!!C.c[bc];window.KSRCITY=label(ok?bc:window.KLYctx.city);window.KSRSAME=!ok;window.KSRTZ=C.tz[sc[4]];
-  window.KLY=KLayers.make({birthUtc:utc,lat:r[2],lon:r[3],srLat:sc[2],srLon:sc[3],natal:N.natal,cusps:N.cusps,tabs:KTABS})}
+  if(window.KSRMAPK!==window.KPERSON){window.KSRMAPK=window.KPERSON;try{window.KSRMAP=JSON.parse(localStorage.getItem('kb-srmap:'+window.KPERSON)||'{}')}catch(e){window.KSRMAP={}}}
+  const M=window.KSRMAP||{};
+  window.KLY=KLayers.make({birthUtc:utc,lat:r[2],lon:r[3],srLat:sc[2],srLon:sc[3],natal:N.natal,cusps:N.cusps,tabs:KTABS,srFor:y=>{const i=M[y];return i!=null&&C.c[i]?[C.c[i][2],C.c[i][3]]:null}})}
+window.KSRCityOf=y=>{const i=window.KSRMAP&&window.KSRMAP[y];if(i!=null&&C.c[i])return {l:label(i),own:true,tz:C.tz[C.c[i][4]]};return {l:window.KSRCITY,own:false,tz:window.KSRTZ}};
+window.KsetSRYearCity=(y,i,quiet)=>{const D=window.KD;if(!D)return;const M=window.KSRMAP=window.KSRMAP||{};if(i==null)delete M[y];else M[y]=i;
+  try{localStorage.setItem('kb-srmap:'+window.KPERSON,JSON.stringify(M))}catch(e){}
+  if(!quiet&&window.KsrSave)window.KsrSave(y,i);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY()};
 window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
 window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{sessionStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
   chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};

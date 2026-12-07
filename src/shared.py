@@ -170,6 +170,11 @@ def fonts(s, base='fonts/', embed=False):
 # ---- Capas: retorno solar + profección, progresiones, tránsitos ----
 LAYERS_CSS = '''
 .srhist{margin-top:3em}
+.srhcity{display:block;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8;margin-bottom:2px}.srhcity b{color:#e8e5da;font-weight:500}.srhcity small{display:inline!important;margin:0!important}
+.srhc,.srhreset{background:none;border:0;padding:0 2px;color:#d98fb0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.srhbox{display:flex;flex-direction:column;gap:4px;margin:6px 0}.srhbox[hidden]{display:none}
+.srhin{font:16px "Roboto Flex",sans-serif;color:#e8e5da;background:rgba(7,16,13,.65);border:1px solid rgba(232,229,218,.2);border-radius:10px;padding:8px 10px}
+.srhsug{display:flex;flex-direction:column}.srhsug button{text-align:left;background:none;border:0;border-bottom:1px solid rgba(232,229,218,.08);color:#e8e5da;font:inherit;padding:6px 2px;cursor:pointer}
 .srrank{list-style:none;padding:0;margin:.6em 0 1.2em;display:flex;flex-direction:column;gap:6px}
 .srrank li{display:grid;grid-template-columns:1.6em 1.6em 6.6em 2.6em 1fr;align-items:center;gap:6px;font-family:"Roboto Flex",sans-serif;font-size:.95rem}
 .srrank li::before{content:none!important;display:none!important}.srrank li{padding-left:0!important}

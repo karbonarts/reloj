@@ -22,7 +22,7 @@ function make(ctx){
   const B=ctx.birthUtc, N=ctx.natal, sunN=N.Sol.lon, srC={}, antiC={};
   function antiOf(year){if(antiC[year])return antiC[year];let lo=sr(year).utc.getTime(),hi=sr(year+1).utc.getTime();
     for(let i=0;i<40;i++){const m=(lo+hi)/2;if(n360(E.bodyLon('Sol',new Date(m))-sunN)<180)lo=m;else hi=m}return antiC[year]=new Date(hi)}
-  function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const r=E.natal(u,ctx.srLat,ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
+  function sr(year){if(!srC[year]){const u=srMoment(sunN,B,year);const o=ctx.srFor&&ctx.srFor(year);const r=E.natal(u,o?o[0]:ctx.srLat,o?o[1]:ctx.srLon,ctx.tabs);srC[year]={utc:u,natal:r.natal,cusps:r.cusps}}return srC[year]}
   function at(ds){
     const now=new Date(ds+'T12:00:00Z');
     let y=now.getUTCFullYear();if(sr(y).utc>now)y--;

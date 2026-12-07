@@ -91,7 +91,13 @@ function compute(inp){
   buildExtras(D);return D}
 function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[bc]:r;
   const ok=bc!=null&&!!C.c[bc];window.KSRCITY=label(ok?bc:window.KLYctx.city);window.KSRSAME=!ok;window.KSRTZ=C.tz[sc[4]];
-  window.KLY=KLayers.make({birthUtc:utc,lat:r[2],lon:r[3],srLat:sc[2],srLon:sc[3],natal:N.natal,cusps:N.cusps,tabs:KTABS})}
+  if(window.KSRMAPK!==window.KPERSON){window.KSRMAPK=window.KPERSON;try{window.KSRMAP=JSON.parse(localStorage.getItem('kb-srmap:'+window.KPERSON)||'{}')}catch(e){window.KSRMAP={}}}
+  const M=window.KSRMAP||{};
+  window.KLY=KLayers.make({birthUtc:utc,lat:r[2],lon:r[3],srLat:sc[2],srLon:sc[3],natal:N.natal,cusps:N.cusps,tabs:KTABS,srFor:y=>{const i=M[y];return i!=null&&C.c[i]?[C.c[i][2],C.c[i][3]]:null}})}
+window.KSRCityOf=y=>{const i=window.KSRMAP&&window.KSRMAP[y];if(i!=null&&C.c[i])return {l:label(i),own:true,tz:C.tz[C.c[i][4]]};return {l:window.KSRCITY,own:false,tz:window.KSRTZ}};
+window.KsetSRYearCity=(y,i,quiet)=>{const D=window.KD;if(!D)return;const M=window.KSRMAP=window.KSRMAP||{};if(i==null)delete M[y];else M[y]=i;
+  try{localStorage.setItem('kb-srmap:'+window.KPERSON,JSON.stringify(M))}catch(e){}
+  if(!quiet&&window.KsrSave)window.KsrSave(y,i);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY()};
 window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
 window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{sessionStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
   chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};
