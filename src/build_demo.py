@@ -8,7 +8,7 @@ def rep(a, b, s, n=1):
 
 s = src
 s = rep('<html lang="en">', '<html lang="es-MX">', s)
-s = rep('<title>Mars in Virgo in the chart of __NAME__</title>', '<title>Reloj de tránsitos | Karbonarts</title>\n<meta name="description" content="Descubre cómo los tránsitos tocan tu carta natal, día por día: Marte en Virgo, Venus en Escorpio, tu retorno solar, profecciones y progresiones.">', s)
+s = rep('<title>Mars in Virgo in the chart of __NAME__</title>', '<title>Reloj de tránsitos | Karbonarts</title>\n<meta name="description" content="Descubre cómo los tránsitos tocan tu carta natal, día por día: Marte en Virgo, Venus en Escorpio, Mercurio en Sagitario, tu retorno solar, profecciones y progresiones.">', s)
 s = rep('<meta name="robots" content="noindex">\n', '', s)
 # encabezado con nombre y datos dinámicos + idiomas
 s = rep('  <div class="brand"><span data-t="h1"></span> · __NAME__<small>__BIRTH__</small></div>',
@@ -72,11 +72,11 @@ s = shared.og_meta(s)
 LIB = open('/home/claude/demo/node_modules/astronomy-engine/astronomy.browser.min.js').read()
 ENG = open('/home/claude/demo/engine.js').read() + '\n' + open('/home/claude/demo/layers.js').read()
 APP = open('/home/claude/demo/app.js').read()
-UIJS = open('/home/claude/demo/venus_texts.js').read() + '\n' + open('/home/claude/demo/ui.js').read()
+UIJS = open('/home/claude/demo/venus_texts.js').read() + '\n' + open('/home/claude/demo/mercury_texts.js').read() + '\n' + open('/home/claude/demo/ui.js').read()
 def J(path):
     return open(path).read().replace('</', '<\\/')
-data = '<script>window.KTABS=%s;window.KST=%s;window.KSTV=%s;window.KTX=%s;window.KCITIES=%s;</script>' % (
-    J('/home/claude/demo/tabs.json'), J('/home/claude/demo/static.json'), J('/home/claude/venus/static_venus.json'), J('/home/claude/demo/texts.json'), J('/home/claude/demo/cities.json'))
+data = '<script>window.KTABS=%s;window.KST=%s;window.KSTV=%s;window.KSTM=%s;window.KTX=%s;window.KCITIES=%s;</script>' % (
+    J('/home/claude/demo/tabs.json'), J('/home/claude/demo/static.json'), J('/home/claude/venus/static_venus.json'), J('/home/claude/mercury/static_mercury.json'), J('/home/claude/demo/texts.json'), J('/home/claude/demo/cities.json'))
 s = rep('</body>', '<script>%s</script>\n<script>%s</script>\n<script>%s</script>\n%s\n<script>%s</script>\n</body>' % (LIB, ENG, APP, data, UIJS), s)
 assert '—' not in s.replace(LIB, '')
 open('/home/claude/demo/index.html', 'w').write(s)

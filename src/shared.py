@@ -222,15 +222,18 @@ def layers(s, rep):
 
 # ---- Tránsito elegible: Marte en Virgo o Venus en Escorpio ----
 TK_JS = r'''
-const TK=window.KTK||'Marte',TKC=TK=='Venus'?'#7fd8b4':'#ff7a5c',TKR=TK=='Venus'?'rgba(127,216,180,.45)':'rgba(255,122,92,.45)';
-if(TK=='Venus'){document.documentElement.style.setProperty('--mars','#7fd8b4');}
+const TK=window.KTK||'Marte',TKC=TK=='Venus'?'#7fd8b4':TK=='Mercurio'?'#8ec5ff':'#ff7a5c',TKR=TK=='Venus'?'rgba(127,216,180,.45)':TK=='Mercurio'?'rgba(142,197,255,.45)':'rgba(255,122,92,.45)';
+if(TK!='Marte'){document.documentElement.style.setProperty('--mars',TKC);}
+if(TK=='Mercurio'){const SW=(o,f)=>{for(const k in o){if(typeof o[k]=='string')o[k]=f(o[k]);else if(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))SW(o[k],f)}};
+  SW(UI.es,t=>t.replace('Marte en Virgo','Mercurio en Sagitario').replace(/Marte/g,'Mercurio'));
+  SW(UI.en,t=>t.replace('Mars in Virgo','Mercury in Sagittarius').replace(/Mars/g,'Mercury'))}
 if(TK=='Venus'){const SW=(o,f)=>{for(const k in o){if(typeof o[k]=='string')o[k]=f(o[k]);else if(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))SW(o[k],f)}};
   SW(UI.es,t=>t.replace('Marte en Virgo','Venus en Escorpio').replace(/Marte retrógrado/g,'Venus retrógrada').replace(/Marte retro/g,'Venus retro').replace(/Marte/g,'Venus'));
   SW(UI.en,t=>t.replace('Mars in Virgo','Venus in Scorpio').replace(/Mars/g,'Venus'))}
 '''
 def transit_mode(s, rep):
     s = rep("const SIGNS={es:", TK_JS + "const SIGNS={es:", s)
-    s = rep("const ORB=k=>k=='Marte'?10:", "const ORB=k=>k==TK?(TK=='Venus'?8:10):", s)
+    s = rep("const ORB=k=>k=='Marte'?10:", "const ORB=k=>k==TK?(TK=='Marte'?10:8):", s)
     s = rep("return out.sort((x,y)=>(y.k=='Marte')-(x.k=='Marte')||", "return out.sort((x,y)=>(y.k==TK)-(x.k==TK)||", s)
     s = rep("e.t=='Marte'?'#ff7a5c':'#c9a45c'}", "e.t==TK?TKC:'#c9a45c'}", s)
     s = rep("  const mh=houseOf(p.Marte[0]);\n  document.getElementById('mstat').innerHTML=`<b>♂${VS} ${fmt(p.Marte[0])}${p.Marte[1]?' ℞':''}</b> · ${UI[L].house} ${ROM[mh]}`;",
@@ -249,10 +252,10 @@ def transit_mode(s, rep):
     s = rep("  else toast.classList.remove('on');", "  else{toast.classList.remove('on');if(tlab)tlab.hidden=true}", s)
     s = rep('<div class="toastrow"><button class="toast" id="toast"></button></div>', '<div class="toastrow"><span class="tlab" id="tlab" hidden></span><button class="toast" id="toast"></button></div>', s)
     s = s.replace('</style>', '.toastrow{flex-direction:column;align-items:center;gap:6px}.tlab{font-family:"Roboto Flex",sans-serif;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#c9a45c)}</style>', 1)
-    s = rep("'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock']", "TK=='Venus'?'Venus en Escorpio en tu carta':'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance',TK=='Venus'?'Venus in Scorpio in your chart':'Mars in Virgo in your chart','See my clock']", s)
+    s = rep("'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock']", "TK=='Venus'?'Venus en Escorpio en tu carta':TK=='Mercurio'?'Mercurio en Sagitario en tu carta':'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance',TK=='Venus'?'Venus in Scorpio in your chart':TK=='Mercurio'?'Mercury in Sagittarius in your chart':'Mars in Virgo in your chart','See my clock']", s)
     s = s.replace('Cada rayita es un día', 'Cada raya es un día')
-    s = rep("function sRef(y){return String(y)", "function sRef(y){return (window.KTK=='Venus'?'v-':'')+String(y)", s)
-    s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TK=='Venus'?7:5)?TKC:'#c9a45c'", s)
+    s = rep("function sRef(y){return String(y)", "function sRef(y){return (window.KTK=='Venus'?'v-':window.KTK=='Mercurio'?'m-':'')+String(y)", s)
+    s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TK=='Venus'?7:TK=='Mercurio'?8:5)?TKC:'#c9a45c'", s)
     s = rep("if(f=='mars')return e.t=='Marte';", "if(f=='mars')return e.t==TK;", s)
     return s
 
@@ -261,7 +264,7 @@ def transit_mode(s, rep):
 OG = '''<meta property="og:type" content="website">
 <meta property="og:site_name" content="Karbonarts">
 <meta property="og:title" content="Tu reloj de tránsitos | Karbonarts">
-<meta property="og:description" content="Mira día por día cómo el cielo cruza tu carta natal: Marte en Virgo, Venus en Escorpio, tu retorno solar y más.">
+<meta property="og:description" content="Mira día por día cómo el cielo cruza tu carta natal: Marte en Virgo, Venus en Escorpio, Mercurio en Sagitario, tu retorno solar y más.">
 <meta property="og:url" content="https://reloj.karbonarts.com/">
 <meta property="og:image" content="https://reloj.karbonarts.com/og.jpg">
 <meta property="og:image:width" content="1200">

@@ -52,7 +52,10 @@ function make(ctx){
       const d=sep(pr[k].lon,N[n].lon);for(const a in ANG){const o=Math.abs(d-ANG[a]);if(o<=(k==='Luna'?1:1)){asp.push({k,n,a,o})}}})});
     asp.sort((a,b)=>a.o-b.o);
     return {sr:srOut,prof,prog:{p:pr,arc,moonSign:Math.floor(mLon/30),moonNext,moonNextSign:nextSign,asp:asp.slice(0,4)}}}
-  return {at,houseIn:houseOf}}
+  let LR=null;function firstLR(){if(LR)return LR;const mN=N.Luna.lon;let t=B.getTime()+27.3*864e5;
+    for(let i=0;i<10;i++){const d=((mN-E.bodyLon('Luna',new Date(t))+540)%360)-180;t+=d/13.176*864e5;if(Math.abs(d)<1e-5)break}
+    const u=new Date(t);const r=E.natal(u,ctx.lat,ctx.lon,ctx.tabs);return LR={utc:u,natal:r.natal,cusps:r.cusps,ascSign:Math.floor(r.cusps[0]/30),mcSign:Math.floor(r.cusps[9]/30),ascNatH:houseOf(ctx.cusps,r.cusps[0]),angular:angOf(r)}}
+  return {at,houseIn:houseOf,firstLR}}
 const api={make,RULER};
 if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);
