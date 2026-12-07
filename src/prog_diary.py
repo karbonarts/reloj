@@ -8,9 +8,16 @@ def prog_diary(t, rep):
     return t
 
 def sr_hist(t, rep):
-    t = rep('<p class="lead" style="margin-top:1em">${esc(F.close)}</p>`}', '<p class="lead" style="margin-top:1em">${esc(F.close)}</p>${window.KSRHIST?window.KSRHIST():\'\'}`}', t)
+    t = rep('<p class="lead" style="margin-top:1em">${esc(F.close)}</p>`}', '<p class="lead" style="margin-top:1em">${esc(F.close)}</p>`;if(typeof renderLifeL===\'function\')renderLifeL()}', t)
     return t
 
 def sr_server(t, rep):
     t = rep("else if(n.kind==='temporada')DSEAS[n.ref]=n.text});", "else if(n.kind==='temporada')DSEAS[n.ref]=n.text});if(window.KsrFromServer)window.KsrFromServer();", t)
+    return t
+
+def diary_layers(t, rep):
+    a = "${DNOTES?(items||`<p class=\"dempty\">${T.empty}</p>`):'<p class=\"dempty\">…</p>'}"
+    t = rep(a, "${LY.tr!==false?(DNOTES?(items||`<p class=\"dempty\">${T.empty}</p>`):'<p class=\"dempty\">…</p>'):''}${LY.tr===false&&!LY.prog?`<p class=\"dempty\">${L=='es'?'Activa los tránsitos o las progresiones en Capas para ver aquí sus notas.':'Turn on transits or progressions in Layers to see their notes here.'}</p>`:''}", t)
+    t = rep("${Object.keys(DSEAS).filter(r=>!/^[pc]-/.test(r)).length?", "${LY.tr!==false&&Object.keys(DSEAS).filter(r=>!/^[pc]-/.test(r)).length?", t)
+    t = rep("${Object.keys(DSEAS).filter(r=>r.startsWith('p-')).length?", "${LY.prog&&Object.keys(DSEAS).filter(r=>r.startsWith('p-')).length?", t)
     return t

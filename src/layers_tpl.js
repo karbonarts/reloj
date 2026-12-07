@@ -87,7 +87,7 @@ function renderCapas(){const box=document.getElementById('capas');if(!box)return
   box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${window.KMASTER?row('lr',LRC,T.lr):''}${row('tr',TKC,T.trs)}<div class="caph">${T.pick}</div>${rad('Venus',VEC,T.ve)}${rad('Marte','#ff7a5c',T.tr)}${rad('Mercurio',MEC,T.me)}</div>`;
   box.open=wasOpen;
   box.querySelectorAll('input[name=ktr]').forEach(x=>x.onchange=()=>{try{sessionStorage.setItem('ktr',x.value)}catch(e){}location.reload()});
-  box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;if(x.dataset.ly=='lr'&&x.checked){LY.sr=false;LY.prog=false;LY.tr=false}try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update()})}
+  box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;if(x.dataset.ly=='lr'&&x.checked){LY.sr=false;LY.prog=false;LY.tr=false}try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update();try{renderLife();renderDList()}catch(e){}})}
 function profWheel(pr){const W=300,c=150,RUL=window.KLayers.RULER;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
   const arc=(r1,r2,d1,d2)=>{const [a,b]=P(r2,d1),[e,f]=P(r2,d2),[g,h]=P(r1,d2),[i,j]=P(r1,d1);return `M${a} ${b} A${r2} ${r2} 0 0 0 ${e} ${f} L${g} ${h} A${r1} ${r1} 0 0 1 ${i} ${j} Z`};
   const base=pr.age-pr.age%12;let g='';
@@ -243,9 +243,9 @@ function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY
 
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
 // ---- conjunciones progresadas (lista persistente) ----
-let PGC={k:null,n:null};
+let PGC={};
 const PCOD={Sol:'So',Luna:'Lu',Mercurio:'Me',Venus:'Ve',Marte:'Ma','Júpiter':'Ju',Saturno:'Sa',Urano:'Ur',Neptuno:'Ne','Plutón':'Pl'};
-function progNode(es){if(!window.KLY||!window.KLY.progConj)return null;const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'')+'|'+(DTOK?1:0);if(PGC.k===key&&PGC.n){PGC.n.querySelectorAll('textarea.sj').forEach(t=>{if(t!==document.activeElement&&DSEAS[t.dataset.ref]!=null)t.value=DSEAS[t.dataset.ref]});return PGC.n}
+function progNode(es,slot){slot=slot||'r';const PG0=PGC[slot]||{};if(!window.KLY||!window.KLY.progConj)return null;const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'')+'|'+(DTOK?1:0);if(PG0.k===key&&PG0.n){PG0.n.querySelectorAll('textarea.sj').forEach(t=>{if(t!==document.activeElement&&DSEAS[t.dataset.ref]!=null)t.value=DSEAS[t.dataset.ref]});return PG0.n}
   const L2=es?'es':'en',H=HT[L],P=PN[L],SG2=SIGNS[L],Y=365.2422*864e5,b=new Date(D.inp.date+'T12:00:00Z').getTime(),now=Date.now();
   const ev=window.KLY.progConj();const iso=d=>{try{return d.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}catch(e){return d.toISOString().slice(0,10)}};
   const AQ=(window.KApp&&KApp.ASCQ)?KApp.ASCQ[L2]:null,PF=PROFT[L2];
@@ -274,17 +274,21 @@ function progNode(es){if(!window.KLY||!window.KLY.progConj)return null;const key
   const n=document.createElement('article');n.className='lycard pgcard';n.style.setProperty('--c',PRC);
   n.innerHTML=`<span class="eye">${es?'Progresiones · conjunciones':'Progressions · conjunctions'}</span><h3>${es?'Tus conjunciones progresadas':'Your progressed conjunctions'}</h3><p>${es?'Aquí solo cuentan las conjunciones de tus planetas progresados con tus planetas natales, con un orbe de 1° antes y 1° después. Cada una trae tres fechas: cuando entra al orbe, cuando es exacta y cuando sale del orbe. La Luna progresada hace cada contacto en unos meses; los demás planetas tardan uno o dos años.':'Only conjunctions of your progressed planets with your natal planets count here, with an orb of 1° before and 1° after. Each one has three dates: when it enters the orb, when it is exact and when it leaves the orb. The progressed Moon makes each contact in a few months; the other planets take one or two years.'}</p><div class="pglist">${items.join('')}</div>`;
   if(firstOpen>=0){const d=n.querySelectorAll('details.pgi')[firstOpen];if(d)d.open=true}
-  PGC={k:key,n};return n}
+  PGC[slot]={k:key,n};return n}
 // ---- historial público de retornos solares (pestaña Temporadas) ----
 let SRHC={k:null,h:''};
 window.KsrSave=async(y,i)=>{if(!DTOK)return;const ref='c-'+y,text=i==null?'':String(i);const j=await dapi('save','POST',{clock:DCLOCK,kind:'temporada',ref,text});if(j&&j.ok){if(text)DSEAS[ref]=text;else delete DSEAS[ref]}};
 window.KsrFromServer=()=>{const M=window.KSRMAP=window.KSRMAP||{};let last=null;Object.keys(DSEAS).filter(r=>/^c-\d{4}$/.test(r)).forEach(r=>{const y=+r.slice(2),i=+DSEAS[r];if(M[y]!==i){M[y]=i;last=[y,i]}});if(last)window.KsetSRYearCity(last[0],last[1],true)};
-window.KresetLY=()=>{SRHC.k=null;PGC.k=null;try{if(typeof renderLife==='function'&&D&&D.hist)renderLife()}catch(e){}update()};
+window.KresetLY=()=>{SRHC.k=null;PGC={};try{if(typeof renderLife==='function'&&D&&D.hist)renderLife()}catch(e){}update()};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const c=t.closest('.srhc');if(c){const bx=c.parentElement.querySelector('.srhbox');bx.hidden=!bx.hidden;if(!bx.hidden)bx.querySelector('input').focus();return}
   const g=t.closest('.srhsug button');if(g){window.KsetSRYearCity(+g.closest('.srhbox').dataset.y,+g.dataset.i);return}
   const z=t.closest('.srhreset');if(z){window.KsetSRYearCity(+z.closest('.srhbox').dataset.y,null)}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('srhin'))return;const r=window.KcitySearch(t.value);t.parentElement.querySelector('.srhsug').innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')});
+function renderLifeL(){const box=document.getElementById('life');if(!box)return;const t=document.createElement('div');t.className='lifetr';while(box.firstChild)t.appendChild(box.firstChild);
+  const trOn=LY.tr!==false;if(LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST());
+  if(LY.prog){const n=progNode(L=='es','t');if(n){n.classList.add('pglife');box.appendChild(n)}}
+  if(trOn)box.appendChild(t);if(!LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST())}
 window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'')+'|'+JSON.stringify(window.KSRMAP||{});if(SRHC.k===key)return SRHC.h;
   const es=L=='es',L2=es?'es':'en',SG2=SIGNS[L],H=HT[L],AQ=(window.KApp&&KApp.ASCQ)?KApp.ASCQ[L2]:null,PF=PROFT[L2];
   const by=+D.inp.date.slice(0,4),now=new Date(),cy=now.getUTCFullYear();const iso=d=>d.toISOString().slice(0,10);
