@@ -2557,6 +2557,23 @@ function checkReset(){let tok=null;const m=location.hash.match(/^#reset=([a-f0-9
 checkReset();window.addEventListener('hashchange',checkReset);
 
 })();
+
+// ===== Aviso de privacidad: se acepta una vez por aparato =====
+(()=>{const K='kb-aviso-1';let ok=false;try{ok=localStorage.getItem(K)==='1'}catch(e){}if(ok)return;
+  let lg='es';try{lg=localStorage.getItem('kb-lang')||((navigator.language||'es').slice(0,2)==='en'?'en':'es')}catch(e){}const es=lg!=='en',URL_='https://karbonarts.com/aviso-de-privacidad/';
+  const st=document.createElement('style');st.textContent=`.avbg{position:fixed;inset:0;z-index:9999;background:rgba(3,8,6,.82);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.avbox{max-width:520px;width:100%;background:#0d1714;border:1px solid rgba(245,215,110,.4);border-radius:20px;padding:20px 18px;color:#e8e5da;font:400 1rem/1.6 "Unna",Georgia,serif}
+.avbox .eye{display:block;font-family:"Roboto Flex",sans-serif;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:#c9a45c}
+.avbox h2{font-weight:400;color:#f5d76e;margin:.3em 0 .5em;font-size:1.4rem}.avbox a{color:#f5d76e}
+.avbox button{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;background:#c9a45c;color:#07100d;font:600 1rem "Roboto Flex",sans-serif;padding:12px}`;
+  document.head.appendChild(st);
+  const bg=document.createElement('div');bg.className='avbg';bg.setAttribute('role','dialog');bg.setAttribute('aria-modal','true');
+  bg.innerHTML=`<div class="avbox"><span class="eye">${es?'Aviso de privacidad':'Privacy notice'}</span><h2>${es?'Antes de empezar':'Before you start'}</h2>
+  <p>${es?'Tus datos de nacimiento se usan solo para calcular tu reloj y se quedan en este navegador. Si abres tu diario, tus notas se guardan cifradas en el servidor de Karbonarts.':'Your birth data is used only to calculate your clock and stays in this browser. If you open your journal, your notes are stored encrypted on the Karbonarts server.'}</p>
+  <p>${es?`Lee el <a href="${URL_}" target="_blank" rel="noopener">aviso de privacidad completo</a> para saber cómo se tratan tus datos y cuáles son tus derechos.`:`Read the <a href="${URL_}" target="_blank" rel="noopener">full privacy notice</a> to learn how your data is handled and what your rights are.`}</p>
+  <button type="button">${es?'He leído el aviso y acepto':'I have read the notice and I accept'}</button></div>`;
+  bg.querySelector('button').onclick=()=>{try{localStorage.setItem(K,'1')}catch(e){}bg.remove()};
+  const add=()=>document.body.appendChild(bg);if(document.body)add();else document.addEventListener('DOMContentLoaded',add)})();
 </script>
 </body>
 </html>
