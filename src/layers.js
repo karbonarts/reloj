@@ -58,7 +58,7 @@ function make(ctx){
   let PC=null;function progConj(maxAge){if(PC)return PC;maxAge=maxAge||90;const K=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].filter(k=>N[k]);
     const Y=365.2422*864e5,b=B.getTime(),s50=1-Math.pow(.5,1/.8),out=[];const nm=x=>((x+540)%360)-180;
     const at=f=>new Date(b+f*Y);
-    K.forEach(p=>{const st=p==='Luna'?0.02:0.1;const xs=[],ls=[];for(let f=0;f<=maxAge+1e-9;f+=st){xs.push(f);ls.push(E.bodyLon(p,new Date(b+f*864e5)))}
+    K.filter(p=>!['Urano','Neptuno','Plutón'].includes(p)).forEach(p=>{const st=p==='Luna'?0.02:0.1;const xs=[],ls=[];for(let f=0;f<=maxAge+1e-9;f+=st){xs.push(f);ls.push(E.bodyLon(p,new Date(b+f*864e5)))}
       K.forEach(n=>{const L0=N[n].lon;const d=ls.map(l=>nm(l-L0)),a=d.map(Math.abs);
         const cr=(i,th)=>xs[i-1]+(a[i-1]-th)/((a[i-1]-a[i])||1e-9)*st;
         let i=0;while(i<a.length){if(a[i]>1){i++;continue}let j=i;while(j<a.length&&a[j]<=1)j++;
@@ -83,7 +83,7 @@ function make(ctx){
   function tlrAt(date){const t=date.getTime?date.getTime():date;if(t<tlr(1).life.getTime())return 0;let n=Math.max(1,Math.floor((t-B.getTime())/LMo/(LMo*864e5)));while(n>1&&tlr(n).life.getTime()>t)n--;while(tlr(n+1).life.getTime()<=t)n++;return n}
   const ephOf=t=>new Date(B.getTime()+(t-B.getTime())/LMo);
   const TCJ={};function tertConj(t0,t1){const key=t0+'|'+t1;if(TCJ[key])return TCJ[key];const K=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].filter(k=>N[k]);const out=[];
-    K.forEach(p=>{const st=(p==='Luna'?1:7)*864e5;const xs=[],ls=[];for(let t=t0;t<=t1;t+=st){xs.push(t);ls.push(E.bodyLon(p,ephOf(t)))}
+    ['Sol','Luna','Mercurio','Venus','Marte'].forEach(p=>{const st=(p==='Luna'?2:7)*864e5;const xs=[],ls=[];for(let t=t0;t<=t1;t+=st){xs.push(t);ls.push(E.bodyLon(p,ephOf(t)))}
       K.forEach(n=>{const L0=N[n].lon;const d=ls.map(l=>nmT(l-L0)),a=d.map(Math.abs);let i=0;
         while(i<a.length){if(a[i]>1){i++;continue}let j=i;while(j<a.length&&a[j]<=1)j++;
           let mi=i;for(let k=i;k<j;k++)if(a[k]<a[mi])mi=k;const ex=[];for(let k=i+1;k<j;k++)if((d[k-1]<0)!==(d[k]<0))ex.push(xs[k-1]+Math.abs(d[k-1])/(Math.abs(d[k-1])+Math.abs(d[k]))*st);
