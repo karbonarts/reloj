@@ -170,6 +170,8 @@ def fonts(s, base='fonts/', embed=False):
 # ---- Capas: retorno solar + profección, progresiones, tránsitos ----
 LAYERS_CSS = '''
 .srhist{margin-top:3em}
+.srmore{display:block;margin:14px auto 0;background:none;border:1px solid rgba(217,143,176,.5);border-radius:999px;color:#d98fb0;font-family:"Roboto Flex",sans-serif;font-size:.85rem;padding:8px 18px;cursor:pointer}.srmore[hidden],.srh[hidden]{display:none}
+.srnote{margin-top:8px}
 .srhcity{display:block;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8;margin-bottom:2px}.srhcity b{color:#e8e5da;font-weight:500}.srhcity small{display:inline!important;margin:0!important}
 .srhc,.srhreset{background:none;border:0;padding:0 2px;color:#d98fb0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .srhbox{display:flex;flex-direction:column;gap:4px;margin:6px 0}.srhbox[hidden]{display:none}
