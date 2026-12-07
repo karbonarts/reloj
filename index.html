@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reloj de tránsitos | Karbonarts</title>
+<title>Reloj de tránsitos | Karbonarts</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Descubre cómo los tránsitos tocan tu carta natal, día por día: Marte en Virgo, Venus en Escorpio, Mercurio en Sagitario, tu retorno solar, profecciones y progresiones.">
 <meta name="theme-color" content="#07100d">
 <meta property="og:type" content="website">
@@ -777,7 +777,7 @@ function renderCapas(){const box=document.getElementById('capas');if(!box)return
   const rad=(k,c,lab)=>`<label class="cap"><input type="radio" name="ktr" value="${k}"${TK==k?' checked':''}><i style="background:${c}"></i><span>${lab}</span></label>`;
   box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${window.KMASTER?row('lr',LRC,T.lr)+row('tlr',TLRC,T.tlr):''}${row('tr',TKC,T.trs)}<div class="caph">${T.pick}</div>${rad('Venus',VEC,T.ve)}${rad('Marte','#ff7a5c',T.tr)}${rad('Mercurio',MEC,T.me)}</div>`;
   box.open=wasOpen;
-  box.querySelectorAll('input[name=ktr]').forEach(x=>x.onchange=()=>{try{sessionStorage.setItem('ktr',x.value)}catch(e){}location.reload()});
+  box.querySelectorAll('input[name=ktr]').forEach(x=>x.onchange=()=>{try{sessionStorage.setItem('ktr',x.value);localStorage.setItem('ktr',x.value)}catch(e){}location.reload()});
   box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;if(x.dataset.ly=='lr'&&x.checked){LY.sr=false;LY.prog=false;LY.tr=false}try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update();try{renderLife();renderDList()}catch(e){}})}
 function profWheel(pr){const W=300,c=150;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
   const arc=(r1,r2,d1,d2)=>{const [a,b]=P(r2,d1),[e,f]=P(r2,d2),[g,h]=P(r1,d2),[i,j]=P(r1,d1);return `M${a} ${b} A${r2} ${r2} 0 0 0 ${e} ${f} L${g} ${h} A${r1} ${r1} 0 0 1 ${i} ${j} Z`};
@@ -2420,7 +2420,7 @@ $('iNoTime').addEventListener('change',()=>{$('iTime').disabled=$('iNoTime').che
 
 window.KMASTER=(()=>{try{return localStorage.getItem('kb-master')==='1'}catch(e){return false}})();
 (()=>{const m=/^#m=(.+)$/.exec(location.hash||'');if(m){const c=decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9]/g,'');history.replaceState(null,'',location.pathname+location.search);if(typeof cyrb==='function'&&cyrb('km:'+c,31)==='1osikdwkhju'&&cyrb('kq:'+c,97)==='2cgbt6sk7wp'){window.KMASTER=true;UNL=true;try{localStorage.setItem('kb-master','1');localStorage.setItem('kb-cupon','1')}catch(e){}}}})();
-window.KTK=(()=>{try{const v=sessionStorage.getItem('ktr');return v==='Venus'||v==='Mercurio'?v:'Marte'}catch(e){return 'Marte'}})();
+window.KTK=(()=>{try{const v=(sessionStorage.getItem('ktr')||localStorage.getItem('ktr'));return v==='Venus'||v==='Mercurio'?v:'Marte'}catch(e){return 'Marte'}})();
 function compute(inp){
   const r=C.c[inp.city];const tz=C.tz[r[4]];
   const [y,m,d]=inp.date.split('-').map(Number);const [hh,mi]=(inp.noTime?'12:00':inp.time).split(':').map(Number);
@@ -2441,7 +2441,7 @@ window.KsetSRYearCity=(y,i,quiet)=>{const D=window.KD;if(!D)return;const M=windo
   try{localStorage.setItem('kb-srmap:'+window.KPERSON,JSON.stringify(M))}catch(e){}
   if(!quiet&&window.KsrSave)window.KsrSave(y,i);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY()};
 window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
-window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{sessionStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
+window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{localStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
   chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};
 function houseOf(D,l){return KApp.houseOf(D.cusps,l)}
 function buildExtras(D){
@@ -2610,13 +2610,13 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
   if(!UNL){if(!tryCup(($('iCup')||{}).value||'')){$('err').textContent=($('iCup')&&$('iCup').value.trim())?t.cupBad:t.cupNeed;return}texts()}
   $('err').textContent='';
-  try{sessionStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
+  try{localStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
   if(window.KD){location.reload();return}
   start(inp)});
 $('bEdit').onclick=()=>{try{sessionStorage.setItem('kedit','1')}catch(e){}location.reload()};
 texts();
 // recuperar datos de esta sesión
-let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch(e){}
+let saved=null;try{saved=JSON.parse((localStorage.getItem('kin')||sessionStorage.getItem('kin'))||'null')}catch(e){}
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
   $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);if(saved.bcity!=null&&C.c[saved.bcity]){chosen2=saved.bcity;$('iBCity').value=label(chosen2)}

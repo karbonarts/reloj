@@ -49,6 +49,9 @@ s = prog_diary.diary_layers(s, rep)
 s = prog_diary.diary_sr(s, rep)
 s = prog_diary.diary_export(s, rep)
 s = prog_diary.diary_tlr(s, rep)
+FAV = '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+assert s.count('</title>') == 1
+s = s.replace('</title>', '</title>' + FAV, 1)
 s = rep('drawStatic();drawTrack();update();', 'renderSumm();drawStatic();drawTrack();update();', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)

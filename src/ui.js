@@ -78,7 +78,7 @@ $('iNoTime').addEventListener('change',()=>{$('iTime').disabled=$('iNoTime').che
 
 window.KMASTER=(()=>{try{return localStorage.getItem('kb-master')==='1'}catch(e){return false}})();
 (()=>{const m=/^#m=(.+)$/.exec(location.hash||'');if(m){const c=decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9]/g,'');history.replaceState(null,'',location.pathname+location.search);if(typeof cyrb==='function'&&cyrb('km:'+c,31)==='1osikdwkhju'&&cyrb('kq:'+c,97)==='2cgbt6sk7wp'){window.KMASTER=true;UNL=true;try{localStorage.setItem('kb-master','1');localStorage.setItem('kb-cupon','1')}catch(e){}}}})();
-window.KTK=(()=>{try{const v=sessionStorage.getItem('ktr');return v==='Venus'||v==='Mercurio'?v:'Marte'}catch(e){return 'Marte'}})();
+window.KTK=(()=>{try{const v=(sessionStorage.getItem('ktr')||localStorage.getItem('ktr'));return v==='Venus'||v==='Mercurio'?v:'Marte'}catch(e){return 'Marte'}})();
 function compute(inp){
   const r=C.c[inp.city];const tz=C.tz[r[4]];
   const [y,m,d]=inp.date.split('-').map(Number);const [hh,mi]=(inp.noTime?'12:00':inp.time).split(':').map(Number);
@@ -99,7 +99,7 @@ window.KsetSRYearCity=(y,i,quiet)=>{const D=window.KD;if(!D)return;const M=windo
   try{localStorage.setItem('kb-srmap:'+window.KPERSON,JSON.stringify(M))}catch(e){}
   if(!quiet&&window.KsrSave)window.KsrSave(y,i);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY()};
 window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
-window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{sessionStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
+window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{localStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
   chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};
 function houseOf(D,l){return KApp.houseOf(D.cusps,l)}
 function buildExtras(D){
@@ -268,13 +268,13 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const t=T[L];
   if(inp.city==null){const s=search($('iCity').value);if(s.length===1){inp.city=s[0]}else{$('err').textContent=t.eCity;return}}
   if(!UNL){if(!tryCup(($('iCup')||{}).value||'')){$('err').textContent=($('iCup')&&$('iCup').value.trim())?t.cupBad:t.cupNeed;return}texts()}
   $('err').textContent='';
-  try{sessionStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
+  try{localStorage.setItem('kin',JSON.stringify(inp))}catch(e){}
   if(window.KD){location.reload();return}
   start(inp)});
 $('bEdit').onclick=()=>{try{sessionStorage.setItem('kedit','1')}catch(e){}location.reload()};
 texts();
 // recuperar datos de esta sesión
-let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kin')||'null')}catch(e){}
+let saved=null;try{saved=JSON.parse((localStorage.getItem('kin')||sessionStorage.getItem('kin'))||'null')}catch(e){}
 let edit=false;try{edit=sessionStorage.getItem('kedit')==='1';sessionStorage.removeItem('kedit')}catch(e){}
 if(saved&&saved.city!=null&&C.c[saved.city]){
   $('iName').value=saved.name||'';$('iDate').value=showDate(saved.date);$('iTime').value=saved.time||'';$('iNoTime').checked=!!saved.noTime;$('iTime').disabled=!!saved.noTime;chosen=saved.city;$('iCity').value=label(chosen);if(saved.bcity!=null&&C.c[saved.bcity]){chosen2=saved.bcity;$('iBCity').value=label(chosen2)}
