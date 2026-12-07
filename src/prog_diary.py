@@ -12,7 +12,7 @@ def sr_hist(t, rep):
     return t
 
 def sr_server(t, rep):
-    t = rep("else if(n.kind==='temporada')DSEAS[n.ref]=n.text});", "else if(n.kind==='temporada')DSEAS[n.ref]=n.text});if(window.KsrFromServer)window.KsrFromServer();", t)
+    t = rep("else if(n.kind==='temporada')DSEAS[n.ref]=n.text});", "else if(n.kind==='temporada')DSEAS[n.ref]=n.text});if(window.KsrFromServer)window.KsrFromServer();try{update()}catch(e){}", t)
     return t
 
 def diary_layers(t, rep):
@@ -24,5 +24,5 @@ def diary_layers(t, rep):
 
 def diary_sr(t, rep):
     a = "${LY.prog&&Object.keys(DSEAS).filter(r=>r.startsWith('p-')).length?"
-    t = rep(a, """${LY.sr&&Object.keys(DSEAS).filter(r=>r.startsWith('r-')).length?`<h3 class="dsh">${L=='es'?'Mis años de retorno solar':'My solar return years'}</h3>`+Object.keys(DSEAS).filter(r=>r.startsWith('r-')).sort().reverse().map(r=>`<article class="dent" style="--c:#d98fb0"><div class="dmeta"><b>${L=='es'?'Retorno solar':'Solar return'} ${r.slice(2)}</b></div><p>${esc(DSEAS[r])}</p></article>`).join(''):''}"""+a, t)
+    t = rep(a, """${LY.sr&&Object.keys(DSEAS).filter(r=>r.startsWith('r-')).length?`<h3 class="dsh">${L=='es'?'Mis años de retorno solar':'My solar return years'}</h3>`+Object.keys(DSEAS).filter(r=>r.startsWith('r-')).sort().reverse().map(r=>`<article class="dent" style="--c:#d98fb0"><div class="dmeta"><b>${L=='es'?'Retorno solar':'Solar return'} ${r.slice(2)}${(()=>{try{const Q=window.KLY.srYear(+r.slice(2));return ' · '+(L=='es'?'Ascendente ':'Ascendant ')+SIGNS[L][Q.ascSign]}catch(e){return ''}})()}</b></div><p>${esc(DSEAS[r])}</p></article>`).join(''):''}"""+a, t)
     return t
