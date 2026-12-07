@@ -55,7 +55,27 @@ function make(ctx){
   let LR=null;function firstLR(){if(LR)return LR;const mN=N.Luna.lon;let t=B.getTime()+27.3*864e5;
     for(let i=0;i<10;i++){const d=((mN-E.bodyLon('Luna',new Date(t))+540)%360)-180;t+=d/13.176*864e5;if(Math.abs(d)<1e-5)break}
     const u=new Date(t);const r=E.natal(u,ctx.lat,ctx.lon,ctx.tabs);return LR={utc:u,natal:r.natal,cusps:r.cusps,ascSign:Math.floor(r.cusps[0]/30),mcSign:Math.floor(r.cusps[9]/30),ascNatH:houseOf(ctx.cusps,r.cusps[0]),angular:angOf(r)}}
-  return {at,houseIn:houseOf,firstLR}}
+  let PC=null;function progConj(maxAge){if(PC)return PC;maxAge=maxAge||90;const K=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].filter(k=>N[k]);
+    const Y=365.2422*864e5,b=B.getTime(),s50=1-Math.pow(.5,1/.8),out=[];const nm=x=>((x+540)%360)-180;
+    const at=f=>new Date(b+f*Y);
+    K.forEach(p=>{const st=p==='Luna'?0.02:0.1;const xs=[],ls=[];for(let f=0;f<=maxAge+1e-9;f+=st){xs.push(f);ls.push(E.bodyLon(p,new Date(b+f*864e5)))}
+      K.forEach(n=>{const L0=N[n].lon;const d=ls.map(l=>nm(l-L0)),a=d.map(Math.abs);
+        const cr=(i,th)=>xs[i-1]+(a[i-1]-th)/((a[i-1]-a[i])||1e-9)*st;
+        let i=0;while(i<a.length){if(a[i]>1){i++;continue}let j=i;while(j<a.length&&a[j]<=1)j++;
+          let mi=i;for(let k=i;k<j;k++)if(a[k]<a[mi])mi=k;
+          const ex=[];for(let k=i+1;k<j;k++)if((d[k-1]<0)!==(d[k]<0)&&Math.abs(d[k-1])<1&&Math.abs(d[k])<1)ex.push(xs[k-1]+Math.abs(d[k-1])/(Math.abs(d[k-1])+Math.abs(d[k]))*st);
+          const born=i===0;
+          if(!(born&&(p===n||(mi===0&&!ex.length)))){
+            const fEn=born?0:cr(i,1),fEx=j<a.length?xs[j-1]+(1-a[j-1])/((a[j]-a[j-1])||1e-9)*st:null;
+            let fA=null,fD=null;for(let k=Math.max(i,1);k<=mi;k++)if(a[k-1]>s50&&a[k]<=s50){fA=cr(k,s50);break}
+            for(let k=mi+1;k<j;k++)if(a[k-1]<=s50&&a[k]>s50){fD=xs[k-1]+(s50-a[k-1])/((a[k]-a[k-1])||1e-9)*st}
+            const fx=ex.length?ex:[xs[mi]];
+            out.push({p,n,lon:L0,h:N[n].h,born,enter:at(fEn),a50:fA!=null?at(fA):null,exact:fx.map(at),d50:fD!=null?at(fD):null,exit:fEx!=null?at(fEx):null,min:a[mi],pr:p,f0:fEn,f1:fEx})}
+          i=j}})});
+    out.sort((x,y)=>x.exact[0]-y.exact[0]);
+    const now=(Date.now()-b)/Y;out.forEach(e=>{const f=now;const l1=E.bodyLon(e.p,new Date(b+f*864e5)),l2=E.bodyLon(e.p,new Date(b+(f+.02)*864e5));const s1=Math.abs(nm(l1-e.lon)),s2=Math.abs(nm(l2-e.lon));e.nowSep=s1;e.app=s2<s1});
+    return PC=out}
+  return {at,houseIn:houseOf,firstLR,progConj}}
 const api={make,RULER};
 if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);

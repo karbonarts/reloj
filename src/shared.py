@@ -169,6 +169,23 @@ def fonts(s, base='fonts/', embed=False):
 
 # ---- Capas: retorno solar + profección, progresiones, tránsitos ----
 LAYERS_CSS = '''
+.lydata{font-family:"Roboto Flex",sans-serif;font-size:.78rem;color:#a9b3a8;border-bottom:1px solid rgba(232,229,218,.12);padding-bottom:8px}
+.pglist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pgi{border:1px solid rgba(232,229,218,.14);border-radius:10px;padding:8px 10px;background:rgba(7,16,13,.35)}
+.pgi[open]{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.pgi summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:3.2em 1fr;gap:2px 8px;align-items:baseline}
+.pgi summary::-webkit-details-marker{display:none}
+.pgy{font-family:"LEDS Text","Roboto Flex",sans-serif;color:var(--c);font-size:1rem;grid-row:span 2}
+.pgt{font-size:.95rem;line-height:1.3}.pgt b{color:var(--c);font-weight:400;margin-right:4px}
+.pgs{grid-column:2;font-family:"Roboto Flex",sans-serif;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:#a9b3a8}
+.pg-now .pgs{color:var(--c)}.pg-past summary{opacity:.8}
+.pgnow{grid-column:2;display:flex;align-items:center;gap:6px;font-family:"Roboto Flex",sans-serif;font-size:.72rem;color:#e8e5da}
+.pgtl{display:flex;flex-direction:column;gap:5px;margin:10px 0 4px}
+.pgr{display:grid;grid-template-columns:40px 1fr;gap:0 8px;align-items:center;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8}
+.pgr b{grid-column:2;font-weight:500;color:#e8e5da;font-size:.8rem}.pgr .bat{grid-row:span 2}
+.pgyr{border-top:1px solid rgba(232,229,218,.1);padding-top:8px}
+.pgnote{display:block;margin-top:8px}.pgnote span{display:block;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
+.pgnote textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid rgba(232,229,218,.2);border-radius:8px;color:#e8e5da;font:inherit;font-size:.92rem;padding:8px;resize:vertical}
 .capas{margin:0 auto 8px;max-width:520px;border:1px solid rgba(201,164,92,.35);border-radius:14px;background:rgba(7,16,13,.55)}
 .capas summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-family:"LEM Pro",sans-serif;font-size:.86rem;color:var(--gold,#c9a45c)}
 .capas summary::-webkit-details-marker{display:none}
