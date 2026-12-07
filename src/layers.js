@@ -75,8 +75,23 @@ function make(ctx){
     out.sort((x,y)=>x.exact[0]-y.exact[0]);
     const now=(Date.now()-b)/Y;out.forEach(e=>{const f=now;const l1=E.bodyLon(e.p,new Date(b+f*864e5)),l2=E.bodyLon(e.p,new Date(b+(f+.02)*864e5));const s1=Math.abs(nm(l1-e.lon)),s2=Math.abs(nm(l2-e.lon));e.nowSep=s1;e.app=s2<s1});
     return PC=out}
+  // ---- progresiones terciarias (Troinski): 1 día después del nacimiento = 1 mes lunar de vida ----
+  const LMo=27.321582;const nmT=x=>((x+540)%360)-180;
+  function lrN(n){const mN=N.Luna.lon;let t=B.getTime()+LMo*n*864e5;for(let i=0;i<14;i++){const d=nmT(mN-E.bodyLon('Luna',new Date(t)));t+=d/13.176*864e5;if(Math.abs(d)<1e-5)break}return new Date(t)}
+  const TC={};function tlr(n){if(TC[n])return TC[n];const u=lrN(n);const r=E.natal(u,ctx.lat,ctx.lon,ctx.tabs);const life=new Date(B.getTime()+(u.getTime()-B.getTime())*LMo);
+    return TC[n]={n,utc:u,life,natal:r.natal,cusps:r.cusps,ascSign:Math.floor(r.cusps[0]/30),mcSign:Math.floor(r.cusps[9]/30),ascNatH:houseOf(ctx.cusps,r.cusps[0]),angular:angOf(r)}}
+  function tlrAt(date){const t=date.getTime?date.getTime():date;if(t<tlr(1).life.getTime())return 0;let n=Math.max(1,Math.floor((t-B.getTime())/LMo/(LMo*864e5)));while(n>1&&tlr(n).life.getTime()>t)n--;while(tlr(n+1).life.getTime()<=t)n++;return n}
+  const ephOf=t=>new Date(B.getTime()+(t-B.getTime())/LMo);
+  const TCJ={};function tertConj(t0,t1){const key=t0+'|'+t1;if(TCJ[key])return TCJ[key];const K=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].filter(k=>N[k]);const out=[];
+    K.forEach(p=>{const st=(p==='Luna'?1:7)*864e5;const xs=[],ls=[];for(let t=t0;t<=t1;t+=st){xs.push(t);ls.push(E.bodyLon(p,ephOf(t)))}
+      K.forEach(n=>{const L0=N[n].lon;const d=ls.map(l=>nmT(l-L0)),a=d.map(Math.abs);let i=0;
+        while(i<a.length){if(a[i]>1){i++;continue}let j=i;while(j<a.length&&a[j]<=1)j++;
+          let mi=i;for(let k=i;k<j;k++)if(a[k]<a[mi])mi=k;const ex=[];for(let k=i+1;k<j;k++)if((d[k-1]<0)!==(d[k]<0))ex.push(xs[k-1]+Math.abs(d[k-1])/(Math.abs(d[k-1])+Math.abs(d[k]))*st);
+          const en=i>0?xs[i-1]+(a[i-1]-1)/((a[i-1]-a[i])||1e-9)*st:null,exi=j<a.length?xs[j-1]+(1-a[j-1])/((a[j]-a[j-1])||1e-9)*st:null;
+          if(ex.length||(i>0&&j<a.length))out.push({p,n,lon:L0,h:N[n].h,enter:en!=null?new Date(en):null,exact:(ex.length?ex:[xs[mi]]).map(x=>new Date(x)),exit:exi!=null?new Date(exi):null});i=j}})});
+    out.sort((x,y)=>x.exact[0]-y.exact[0]);return TCJ[key]=out}
   function srYear(y){const X=sr(y);return {year:y,utc:X.utc,asc:X.cusps[0],ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),sunH:X.natal.Sol.h,start:antiOf(y),end:antiOf(y+1)}}
-  return {at,houseIn:houseOf,firstLR,progConj,srYear}}
+  return {at,houseIn:houseOf,firstLR,progConj,srYear,tlr,tlrAt,tertConj,tertPos:(k,t)=>E.bodyLon(k,ephOf(t))}}
 const api={make,RULER};
 if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);

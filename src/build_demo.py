@@ -48,6 +48,7 @@ s = prog_diary.sr_server(s, rep)
 s = prog_diary.diary_layers(s, rep)
 s = prog_diary.diary_sr(s, rep)
 s = prog_diary.diary_export(s, rep)
+s = prog_diary.diary_tlr(s, rep)
 s = rep('drawStatic();drawTrack();update();', 'renderSumm();drawStatic();drawTrack();update();', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)

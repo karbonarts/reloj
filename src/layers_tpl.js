@@ -5,11 +5,11 @@ const PROFT={es:['','identidad y comienzos','dinero y recursos','comunicación y
 
 let LY={sr:false,prog:false,tr:true,ve:false};const VEC='#7fd8b4',MEC='#8ec5ff',VE_END='2027-01-07';try{const v=JSON.parse(localStorage.getItem('kb-capas')||'null');if(v)LY=Object.assign(LY,v)}catch(e){}
 const FEM=['Luna','Venus'];
-const LT={es:{h:'Capas',on:n=>n==1?'1 activa':n+' activas',natal:'Carta natal',base:'base',sr:'Retorno solar + profección',prog:'Progresiones',lr:'SLR 1 · Primer retorno lunar (privado)',trs:'Tránsitos',tr:'Marte en Virgo',ve:'Venus en Escorpio',me:'Mercurio en Sagitario',meEye:'Tránsito · Mercurio en Sagitario',meH:'Mercurio en tu carta',pick:'Tránsito (elige uno)',lve:'Venus en Escorpio',veEye:'Tránsito · Venus en Escorpio',veH:'Venus en tu carta',
+const LT={es:{h:'Capas',on:n=>n==1?'1 activa':n+' activas',natal:'Carta natal',base:'base',sr:'Retorno solar + profección',prog:'Progresiones',lr:'SLR 1 · Primer retorno lunar (privado)',tlr:'TLR · Retornos terciarios (privado)',trs:'Tránsitos',tr:'Marte en Virgo',ve:'Venus en Escorpio',me:'Mercurio en Sagitario',meEye:'Tránsito · Mercurio en Sagitario',meH:'Mercurio en tu carta',pick:'Tránsito (elige uno)',lve:'Venus en Escorpio',veEye:'Tránsito · Venus en Escorpio',veH:'Venus en tu carta',
   lsr:'Retorno solar',lprog:'Progresadas',prof:'Año de profección',
   srEye:'Retorno solar',srH:'Tu año solar',profEye:'Profección anual',profH:'El tema de tu año',progEye:'Progresiones secundarias',progH:'Tu reloj interno',
   angN:{ASC:'Ascendente',IC:'Fondo del Cielo',DC:'Descendente',MC:'Medio Cielo'},yr:'año',lord:'regente del año',house:'casa',srCity:'Ciudad de tu cumpleaños',same:'la de tu nacimiento',chg:'Cambiar',useBirth:'Usar mi ciudad de nacimiento',ph:'Escribe y elige de la lista'},
- en:{h:'Layers',on:n=>n+' on',natal:'Natal chart',base:'base',sr:'Solar return + profection',prog:'Progressions',lr:'SLR 1 · First lunar return (private)',trs:'Transits',tr:'Mars in Virgo',ve:'Venus in Scorpio',me:'Mercury in Sagittarius',meEye:'Transit · Mercury in Sagittarius',meH:'Mercury in your chart',pick:'Transit (choose one)',lve:'Venus in Scorpio',veEye:'Transit · Venus in Scorpio',veH:'Venus in your chart',
+ en:{h:'Layers',on:n=>n+' on',natal:'Natal chart',base:'base',sr:'Solar return + profection',prog:'Progressions',lr:'SLR 1 · First lunar return (private)',tlr:'TLR · Tertiary returns (private)',trs:'Transits',tr:'Mars in Virgo',ve:'Venus in Scorpio',me:'Mercury in Sagittarius',meEye:'Transit · Mercury in Sagittarius',meH:'Mercury in your chart',pick:'Transit (choose one)',lve:'Venus in Scorpio',veEye:'Transit · Venus in Scorpio',veH:'Venus in your chart',
   lsr:'Solar return',lprog:'Progressed',prof:'Profection year',
   srEye:'Solar return',srH:'Your solar year',profEye:'Annual profection',profH:'The theme of your year',progEye:'Secondary progressions',progH:'Your inner clock',
   angN:{ASC:'Ascendant',IC:'IC',DC:'Descendant',MC:'Midheaven'},yr:'year',lord:'lord of the year',house:'house',srCity:'City of your birthday',same:'your birth city',chg:'Change',useBirth:'Use my birth city',ph:'Type and pick from the list'}};
@@ -22,8 +22,8 @@ function ringGlyphs(items,r1,r2,col,gap,size,op){op=op==null?1:op;
 function drawDyn(i){
   gDyn.innerHTML='';gH.innerHTML='';const p=days[i].p,ds=days[i].d;
   NP.forEach(n=>{const h=document.getElementById('halo-'+n);if(h){h.setAttribute('stroke','none');h.setAttribute('fill','none');h.removeAttribute('class');h.removeAttribute('stroke-dasharray')}});
-  const X=(LY.sr||LY.prog)?lyData(ds):null;const on={sr:LY.sr&&X,prog:LY.prog&&X,lr:LY.lr&&window.KMASTER&&window.KLY&&window.KLY.firstLR,tr:LY.tr!==false};
-  let r=236;const S={};if(on.sr){const wd=X.sr.overlap?64:50;S.sr=[r-wd,r];r-=wd}if(on.prog){S.prog=[r-48,r];r-=48}if(on.tr){S.tr=[r-60,r];r-=60}if(on.lr){S.lr=[r-46,r];r-=46}
+  const X=(LY.sr||LY.prog)?lyData(ds):null;const on={sr:LY.sr&&X,prog:LY.prog&&X,lr:LY.lr&&window.KMASTER&&window.KLY&&window.KLY.firstLR,tlr:LY.tlr&&window.KMASTER&&window.KLY&&window.KLY.tlr,tr:LY.tr!==false};
+  let r=236;const S={};if(on.sr){const wd=X.sr.overlap?64:50;S.sr=[r-wd,r];r-=wd}if(on.prog){S.prog=[r-48,r];r-=48}if(on.tr){S.tr=[r-60,r];r-=60}if(on.lr){S.lr=[r-46,r];r-=46}if(on.tlr){S.tlr=[r-46,r];r-=46}
   const RC=r;
   Object.values(S).forEach(([a])=>el('circle',{cx:C,cy:C,r:a,fill:'none',stroke:'rgba(169,207,224,.3)','stroke-width':1},gDyn));
   D.cusps.forEach((c,k)=>{const ang=[0,3,6,9].includes(k);const [x1,y1]=xy(c,RC),[x2,y2]=xy(c,236);el('line',{x1,y1,x2,y2,stroke:ang?'rgba(245,215,110,.55)':'rgba(232,229,218,.13)','stroke-width':ang?1.4:1},gDyn)});
@@ -45,6 +45,9 @@ function drawDyn(i){
   if(on.lr){const [a,b]=S.lr;const Q=window.KLY.firstLR();el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:LRC,'stroke-opacity':.1,'stroke-width':b-a},gDyn);
     const it=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].map(k=>({lon:Q.natal[k].lon,g:GL[k]+VS,tt:'SLR 1: '+PN[L][k]+' '+fmt(Q.natal[k].lon)}));it.push({lon:Q.cusps[0],g:'AC',small:1,tt:'SLR 1: ASC '+fmt(Q.cusps[0])},{lon:Q.cusps[9],g:'MC',small:1,tt:'SLR 1: MC '+fmt(Q.cusps[9])});
     ringGlyphs(it,a,b,LRC,10,14)}
+  if(on.tlr){const [a,b]=S.tlr;const nT=window.KLY.tlrAt(new Date(ds+'T12:00:00Z'));if(nT>0){const Q=window.KLY.tlr(nT);el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:TLRC,'stroke-opacity':.1,'stroke-width':b-a},gDyn);
+    const it=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].map(k=>({lon:Q.natal[k].lon,g:GL[k]+VS,tt:'TLR '+nT+': '+PN[L][k]+' '+fmt(Q.natal[k].lon)}));it.push({lon:Q.cusps[0],g:'AC',small:1,tt:'TLR '+nT+': ASC '+fmt(Q.cusps[0])},{lon:Q.cusps[9],g:'MC',small:1,tt:'TLR '+nT+': MC '+fmt(Q.cusps[9])});
+    ringGlyphs(it,a,b,TLRC,10,14)}}
   const act=active(i);
   if(on.tr){const [ri]=S.tr;const mh=houseOf(p[TK][0]);
     const FOC={[TK]:TKC};
@@ -78,11 +81,11 @@ function drawDyn(i){
     txt(gDyn,C,C+30*f,(L=='es'?'27 a 55 años':'ages 27 to 55'),{'font-size':13*f,fill:'#e8e5da',class:'num'})}
   renderLayers(ds,X,p[TK][0]);
   return act}
-function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;if(LY.lr&&window.KMASTER)s+=`<span><i style="background:${LRC}"></i>SLR 1</span>`;return s}
-function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=1+(LY.tr!==false?1:0)+(LY.sr?1:0)+(LY.prog?1:0)+(LY.lr&&window.KMASTER?1:0);const wasOpen=box.open;
+function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;if(LY.lr&&window.KMASTER)s+=`<span><i style="background:${LRC}"></i>SLR 1</span>`;if(LY.tlr&&window.KMASTER)s+=`<span><i style="background:${TLRC}"></i>TLR</span>`;return s}
+function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=1+(LY.tr!==false?1:0)+(LY.sr?1:0)+(LY.prog?1:0)+(LY.lr&&window.KMASTER?1:0)+(LY.tlr&&window.KMASTER?1:0);const wasOpen=box.open;
   const row=(k,c,lab,dis)=>`<label class="cap"><input type="checkbox" data-ly="${k}"${k=='natal'||LY[k]?' checked':''}${dis?' disabled':''}><i style="background:${c}"></i><span>${lab}</span>${dis?`<small>${T.base}</small>`:''}</label>`;
   const rad=(k,c,lab)=>`<label class="cap"><input type="radio" name="ktr" value="${k}"${TK==k?' checked':''}><i style="background:${c}"></i><span>${lab}</span></label>`;
-  box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${window.KMASTER?row('lr',LRC,T.lr):''}${row('tr',TKC,T.trs)}<div class="caph">${T.pick}</div>${rad('Venus',VEC,T.ve)}${rad('Marte','#ff7a5c',T.tr)}${rad('Mercurio',MEC,T.me)}</div>`;
+  box.innerHTML=`<summary><span>${T.h}</span><small>${T.on(n)}</small></summary><div class="capbody">${row('natal','#f5d76e',T.natal,1)}${row('sr',SRC,T.sr)}${row('prog',PRC,T.prog)}${window.KMASTER?row('lr',LRC,T.lr)+row('tlr',TLRC,T.tlr):''}${row('tr',TKC,T.trs)}<div class="caph">${T.pick}</div>${rad('Venus',VEC,T.ve)}${rad('Marte','#ff7a5c',T.tr)}${rad('Mercurio',MEC,T.me)}</div>`;
   box.open=wasOpen;
   box.querySelectorAll('input[name=ktr]').forEach(x=>x.onchange=()=>{try{sessionStorage.setItem('ktr',x.value)}catch(e){}location.reload()});
   box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;if(x.dataset.ly=='lr'&&x.checked){LY.sr=false;LY.prog=false;LY.tr=false}try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update();try{renderLife();renderDList()}catch(e){}})}
@@ -218,7 +221,7 @@ function lordCard(R,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`,su
   return `<article class="lycard" style="--c:#e8b6d0"><span class="eye">${es?'Regente del año · retorno solar':'Ruler of the year · solar return'}</span><h3>${es?(ks.length>1?`${P[ks[0]]} y ${P[ks[1]]}, regentes de tu año`:`${P[ks[0]]}, ${fem(ks[0])?'regente':'regente'} de tu año`):(ks.length>1?`${P[ks[0]]} and ${P[ks[1]]}, rulers of your year`:`${P[ks[0]]}, ruler of your year`)}</h3>${o.replace(/<p><\/p>/g,'')}</article>`}
 
 // ---- primer retorno lunar (privado, modo maestro) ----
-const LRC='#c8d3e6';
+const LRC='#e9ecf2',TLRC='#b8e36a';
 const LRASC={es:['iniciativa, valentía y arranques propios','constancia, cuerpo y construir algo que dure','curiosidad, palabra, aprendizaje y movimiento','cuidado, raíces, familia y emoción','brillo, creatividad, liderazgo y corazón','oficio, servicio, orden y salud','vínculos, acuerdos, estética y equilibrio','intensidad, transformación, poder y entrega','búsqueda, viajes, estudios y sentido','estructura, metas, responsabilidad y logro','libertad, comunidad, innovación y futuro','sensibilidad, intuición, arte y espiritualidad'],
  en:['initiative, courage and your own beginnings','steadiness, the body and building what lasts','curiosity, words, learning and movement','care, roots, family and emotion','radiance, creativity, leadership and heart','craft, service, order and health','bonds, agreements, beauty and balance','intensity, transformation, power and commitment','searching, travel, study and meaning','structure, goals, responsibility and achievement','freedom, community, innovation and the future','sensitivity, intuition, art and spirituality']};
 function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY.firstLR();if(!Q)return '';
@@ -238,6 +241,39 @@ function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY
   return `<article class="lycard" style="--c:${LRC}"><span class="eye">${es?'SLR 1 · Primer retorno lunar · privado':'SLR 1 · First lunar return · private'}</span><h3>${es?'Tu etapa de los 27 a los 55':'Your stage from 27 to 55'}</h3>${o}</article>`}
 
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
+
+// ---- TLR: retornos lunares terciarios (privado) ----
+function tlrCard(ds,es,T,H,P,SG2){const K=window.KLY;if(!K||!K.tlrAt)return '';const d=new Date(ds+'T12:00:00Z');const n=K.tlrAt(d);
+  const pt=t=>`<span class="adv">${t}</span>`,sub=t=>`<span class="lysub">${t}</span>`;const iso=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+  let o=`<p>${sub(es?'¿Qué es un retorno terciario?':'What is a tertiary return?')}${es?'En las progresiones terciarias cada día después de tu nacimiento equivale a un mes lunar de tu vida. Así, cada retorno lunar que tuviste después de nacer abre un capítulo de unos 2 años y 2 semanas. Su carta se lee como una pequeña carta natal de ese capítulo y sirve para afinar las progresiones secundarias al mes.':'In tertiary progressions each day after your birth equals one lunar month of your life. So each lunar return you had after birth opens a chapter of about 2 years and 2 weeks. Its chart is read like a small natal chart of that chapter and helps refine secondary progressions to the month.'}</p>`;
+  if(n<1)return `<article class="lycard tlrcard" style="--c:${TLRC}"><span class="eye">TLR · ${es?'privado':'private'}</span><h3>${es?'Retornos terciarios':'Tertiary returns'}</h3>${o}</article>`;
+  const Q=K.tlr(n),Q2=K.tlr(n+1),moH=Q.natal.Luna.h,suH=Q.natal.Sol.h,mcN=K.houseIn(D.cusps,Q.cusps[9]);
+  const pc=Math.round((d-Q.life)/(Q2.life-Q.life)*100);
+  o+=`<p class="lydata">TLR ${n}: ${es?'carta del':'chart of'} ${dFull(iso(Q.utc))} · ${es?'capítulo de vida del':'life chapter from'} ${dFull(iso(Q.life))} ${es?'al':'to'} ${dFull(iso(Q2.life))} · ${es?'vas en el':'you are'} ${Math.max(0,Math.min(100,pc))}%${es?'':' through'}</p>`;
+  o+=`<p>${sub(es?'El tono del capítulo':'The tone of the chapter')}${es?`Su Ascendente está en ${SG2[Q.ascSign]}: ${LRASC.es[Q.ascSign]}. Cae sobre tu casa ${ROM[Q.ascNatH]} natal, la de ${H[Q.ascNatH]}: desde ahí te presentas en estos dos años. Su Medio Cielo en ${SG2[Q.mcSign]} toca tu casa ${ROM[mcN]} natal, hacia donde apuntan tus metas del capítulo.`:`Its Ascendant is in ${SG2[Q.ascSign]}: ${LRASC.en[Q.ascSign]}. It falls on your natal house ${ROM[Q.ascNatH]}, ${H[Q.ascNatH]}: that is where you show up from in these two years. Its Midheaven in ${SG2[Q.mcSign]} touches your natal house ${ROM[mcN]}, where the chapter's goals point.`}</p>`;
+  o+=`<p>${sub(es?'Emoción y propósito':'Emotion and purpose')}${es?`La Luna cae en su casa ${ROM[moH]}, la de ${H[moH]}, y el Sol en su casa ${ROM[suH]}, la de ${H[suH]}.`:`The Moon falls in its house ${ROM[moH]}, ${H[moH]}, and the Sun in its house ${ROM[suH]}, ${H[suH]}.`}${Q.angular.length?(es?' Planetas en ángulos: '+Q.angular.map(x=>`${P[x.k]} en el ${T.angN[x.a]}`).join(', ')+'.':' Planets on the angles: '+Q.angular.map(x=>`${P[x.k]} on the ${T.angN[x.a]}`).join(', ')+'.'):''}</p>`;
+  o+=`<p>${sub(es?'El siguiente capítulo':'The next chapter')}${es?`El TLR ${n+1} empieza el ${dFull(iso(Q2.life))}, con Ascendente en ${SG2[Q2.ascSign]}.`:`TLR ${n+1} begins on ${dFull(iso(Q2.life))}, with the Ascendant in ${SG2[Q2.ascSign]}.`}</p>`;
+  o+=`<p>${pt(es?`Por tanto, en este capítulo tu carta natal se juega sobre todo en ${H[Q.ascNatH]} y en ${H[moH]}.`:`So in this chapter your natal chart plays out above all in ${H[Q.ascNatH]} and in ${H[moH]}.`)}</p>`;
+  return `<article class="lycard tlrcard" style="--c:${TLRC}"><span class="eye">TLR ${n} · ${es?'retorno lunar terciario · privado':'tertiary lunar return · private'}</span><h3>${es?`Tu capítulo terciario ${n}`:`Your tertiary chapter ${n}`}</h3>${o}</article>`}
+let TLC={};
+function tlrNode(ds,es){const K=window.KLY;if(!K||!K.tertConj)return null;const n=Math.max(1,K.tlrAt(new Date(ds+'T12:00:00Z')));const key=(window.KPERSON||'')+'|'+L+'|'+n;if(TLC.k===key)return TLC.n;
+  const P=PN[L],H=HT[L],SG2=SIGNS[L],L2=es?'es':'en',now=Date.now();const iso=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+  const t0=K.tlr(Math.max(1,n-1)).life.getTime(),t1=K.tlr(n+2).life.getTime();const ev=K.tertConj(t0,t1);
+  const pn=k=>es?(FEM.includes(k)?`${P[k]} terciaria`:`${P[k]} terciario`):`Tertiary ${P[k]}`;
+  const items=ev.map(e=>{const st=e.exit&&now>e.exit.getTime()?'past':(e.enter&&now>=e.enter.getTime())||(!e.enter&&now>=e.exact[0].getTime())?'now':'next';
+    const ttl=e.p==='Luna'&&e.n==='Luna'?(es?'Retorno de la Luna terciaria: empieza un capítulo':'Tertiary Moon return: a chapter begins'):(es?`${pn(e.p)} en conjunción con tu ${P[e.n]} natal`:`${pn(e.p)} conjunct your natal ${P[e.n]}`);
+    const rows=[[es?'Entra al orbe (1° antes)':'Enters the orb (1° before)',e.enter?dFull(iso(e.enter)):(es?'antes del periodo calculado':'before the calculated period')],[es?'Exacta':'Exact',e.exact.map(x=>dFull(iso(x))).join(es?' y ':' and ')],[es?'Sale del orbe (1° después)':'Leaves the orb (1° after)',e.exit?dFull(iso(e.exit)):(es?'después del periodo calculado':'after the calculated period')]];
+    const mean=(PGT[L2][e.p+'|'+e.n])||(es?`Se une ${PGB.es[e.p]} con ${KTX.tpl.na.es[e.n]}.`:`${PGB.en[e.p]} meets ${KTX.tpl.na.en[e.n]}.`);
+    const dur=e.p==='Luna'?(es?'Con la Luna terciaria este contacto dura unos días: marca una fecha concreta dentro del tema.':'With the tertiary Moon this contact lasts a few days: it marks a concrete date within the theme.'):(es?'Con este planeta terciario el contacto dura semanas o meses.':'With this tertiary planet the contact lasts weeks or months.');
+    return {st,h:`<details class="pgi pg-${st}"><summary><span class="pgy">${iso(e.exact[0]).slice(0,7).replace('-','·')}</span><span class="pgt"><b>${GL[e.p]+VS} ☌ ${GL[e.n]+VS}</b> ${ttl}</span><span class="pgs">${{past:es?'Ya sucedió':'Already happened',now:es?'Activa ahora':'Active now',next:es?'Por venir':'Coming up'}[st]}</span></summary><div class="pgtl">${rows.map(r=>`<div class="pgr"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><p>${mean}</p><p>${es?`Sucede sobre tu ${P[e.n]} natal, en tu casa ${ROM[e.h]}, la de ${H[e.h]}. `:`It happens on your natal ${P[e.n]}, in your house ${ROM[e.h]}, ${H[e.h]}. `}${dur}</p></details>`}});
+  const past=items.filter(x=>x.st==='past'),nw=items.filter(x=>x.st==='now'),nx=items.filter(x=>x.st==='next');const vis=nw.concat(nx.slice(0,1)),fut=nx.slice(1);
+  const bt=(c,k,lab)=>k?`<button type="button" class="pgtog" data-t="${c}" data-n="${k}">${lab} (${k})</button>`:'';
+  const el2=document.createElement('article');el2.className='lycard pgcard tlrconj';el2.style.setProperty('--c',TLRC);
+  el2.innerHTML=`<span class="eye">TLR · ${es?'conjunciones terciarias':'tertiary conjunctions'}</span><h3>${es?'Tus fechas terciarias':'Your tertiary dates'}</h3><p>${es?'Solo conjunciones de tus planetas terciarios con tus planetas natales, con orbe de 1°, del capítulo anterior al siguiente. Úsalas para ubicar en qué mes o semana se enciende un tema de tus progresiones secundarias.':'Only conjunctions of your tertiary planets with your natal planets, with a 1° orb, from the previous chapter to the next. Use them to locate in which month or week a theme of your secondary progressions lights up.'}</p>
+    <div class="pglist pgvis">${vis.map(x=>x.h).join('')}</div>${bt('pgpast',past.length,es?'Ver fechas terciarias hacia el pasado':'See past tertiary dates')}<div class="pglist pgpast" hidden>${past.map(x=>x.h).join('')}</div>${bt('pgfut',fut.length,es?'Ver fechas terciarias hacia el futuro':'See future tertiary dates')}<div class="pglist pgfut" hidden>${fut.map(x=>x.h).join('')}</div>`;
+  el2.querySelectorAll('.pgvis details.pgi').forEach(d=>d.open=true);
+  el2.addEventListener('click',ev2=>{const b=ev2.target.closest('.pgtog');if(!b)return;const box=el2.querySelector('.'+b.dataset.t);box.hidden=!box.hidden;const pa=b.dataset.t==='pgpast';b.textContent=box.hidden?`${pa?(es?'Ver fechas terciarias hacia el pasado':'See past tertiary dates'):(es?'Ver fechas terciarias hacia el futuro':'See future tertiary dates')} (${b.dataset.n})`:(pa?(es?'Ocultar las fechas pasadas':'Hide past dates'):(es?'Ocultar las fechas futuras':'Hide future dates'))});
+  TLC={k:key,n:el2};return el2}
 // ---- conjunciones progresadas (lista persistente) ----
 function pgIntro(es){return `<div class="pgintro"><span class="lysub">${es?'¿Qué es una progresión?':'What is a progression?'}</span><p>${es?'Imagina que el día en que naciste el cielo tomó una foto de dónde estaban el Sol, la Luna y los planetas: esa foto es tu carta natal. Las progresiones son como una película que sigue después de esa foto, pero muy lenta: cada día después de tu nacimiento cuenta como un año de tu vida. Así, lo que pasó en el cielo diez días después de que naciste describe tu año diez.':'Imagine that on the day you were born the sky took a photo of where the Sun, the Moon and the planets were: that photo is your birth chart. Progressions are like a movie that keeps going after that photo, but very slowly: each day after your birth counts as one year of your life. So what happened in the sky ten days after you were born describes your tenth year.'}</p><p>${es?'Un planeta progresado es ese planeta dentro de la película: avanza poco a poco y muestra cómo vas creciendo por dentro. Cuando un planeta progresado llega justo encima de uno de tu foto natal, se juntan dos partes de ti, y eso suele marcar una etapa importante. Por eso en astrología se usan como un reloj interno: no hablan tanto de lo que pasa afuera, sino de cómo vas madurando tú.':'A progressed planet is that planet inside the movie: it moves very slowly and shows how you are growing on the inside. When a progressed planet arrives right on top of one in your birth photo, two parts of you come together, and that usually marks an important stage. That is why astrology uses them as an inner clock: they speak less about what happens outside and more about how you are maturing.'}</p></div>`}
 let PGC={};
@@ -291,12 +327,14 @@ function KexpLines(refs){const es=L=='es',P=PN[L],out=[];const PC={So:'Sol',Lu:'
   out.push((es?'Descargado el ':'Downloaded on ')+dFull(new Date().toLocaleDateString('en-CA')));
   const ks=Object.keys(DSEAS);
   if(refs&&refs.length){hd(es?'Notas por día':'Notes by day');refs.forEach(r=>{let a=null;try{a=mainAsp(dayIndex(r))}catch(e){}out.push(dLong(r)+(a?' · '+UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]):''));out.push(DNOTES[r]);out.push('')})}
-  const seas=ks.filter(r=>!/^[pcr]-/.test(r)).sort();
+  const seas=ks.filter(r=>!/^[pcrt]-/.test(r)).sort();
   if(seas.length){hd(es?'Temporadas pasadas':'Past seasons');seas.forEach(r=>{const v=r.startsWith('v-'),m=r.startsWith('m-'),y=(v||m)?r.slice(2):r;const tr=v?(es?'Venus en Escorpio':'Venus in Scorpio'):m?(es?'Mercurio en Sagitario':'Mercury in Sagittarius'):(es?'Marte en Virgo':'Mars in Virgo');out.push(tr+' · '+y.replace('-','–'));out.push(DSEAS[r]);out.push('')})}
   const pg=ks.filter(r=>r.startsWith('p-')).sort((a,b)=>a.slice(-8)<b.slice(-8)?-1:1);
   if(pg.length){hd(es?'Progresiones':'Progressions');pg.forEach(r=>{const [,a,b,d]=r.split('-');const pa=PC[a],pb=PC[b];out.push((es?`${P[pa]} ${FEM.includes(pa)?'progresada':'progresado'} en conjunción con tu ${P[pb]} natal`:`Progressed ${P[pa]} conjunct your natal ${P[pb]}`)+' · '+dFull(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)));out.push(DSEAS[r]);out.push('')})}
   const sr=ks.filter(r=>r.startsWith('r-')).sort();
   if(sr.length){hd(es?'Años de retorno solar':'Solar return years');sr.forEach(r=>{let asc='';try{asc=' · '+(es?'Ascendente ':'Ascendant ')+SIGNS[L][window.KLY.srYear(+r.slice(2)).ascSign]}catch(e){}out.push((es?'Retorno solar ':'Solar return ')+r.slice(2)+asc);out.push(DSEAS[r]);out.push('')})}
+  const tl=ks.filter(r=>/^t-\d+$/.test(r)).sort((x,y)=>+x.slice(2)-+y.slice(2));
+  if(tl.length){hd(es?'Capítulos terciarios (TLR)':'Tertiary chapters (TLR)');tl.forEach(r=>{let asc='';try{asc=' · '+(es?'Ascendente ':'Ascendant ')+SIGNS[L][window.KLY.tlr(+r.slice(2)).ascSign]}catch(e){}out.push('TLR '+r.slice(2)+asc);out.push(DSEAS[r]);out.push('')})}
   const cs=ks.filter(r=>/^c-\d{4}$/.test(r)&&DSEAS[r]).sort();
   if(cs.length){hd(es?'Dónde pasé mis cumpleaños':'Where I spent my birthdays');cs.forEach(r=>{let l='';try{l=window.KSRCityOf(+r.slice(2)).l}catch(e){}out.push(r.slice(2)+': '+l)});out.push('')}
   return out}
@@ -310,13 +348,27 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const g=t.closest('.srhsug button');if(g){window.KsetSRYearCity(+g.closest('.srhbox').dataset.y,+g.dataset.i);return}
   const z=t.closest('.srhreset');if(z){window.KsetSRYearCity(+z.closest('.srhbox').dataset.y,null)}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('srhin'))return;const r=window.KcitySearch(t.value);t.parentElement.querySelector('.srhsug').innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')});
+function KTLRHIST(){const K=window.KLY;if(!K||!K.tlrAt)return '';const es=L=='es',SG2=SIGNS[L],H=HT[L],now=new Date();const iso=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+  const cur=Math.max(1,K.tlrAt(now));const b=new Date(D.inp.date+'T12:00:00Z');const Y=365.2422*864e5;const list=[];for(let n=1;n<=cur+1;n++)list.push(K.tlr(n));
+  const cnt=Array(12).fill(0);list.forEach(q=>{if(q.n<=cur)cnt[q.ascSign]++});const last={};list.forEach(q=>{if(q.n<=cur)last[q.ascSign]=q.n});
+  const rk=[...Array(12).keys()].sort((a,c)=>cnt[c]-cnt[a]||(last[c]||0)-(last[a]||0)||a-c);
+  const rows=list.slice().reverse().map(q=>{const nx=K.tlr(q.n+1);const st=q.n>cur?'next':q.n===cur?'cur':'past';const a0=((q.life-b)/Y).toFixed(1),a1=((nx.life-b)/Y).toFixed(1);
+    const ref='t-'+q.n,dq=es?'¿Qué viviste en estos dos años?':'What did you live in these two years?';
+    const dbox=st!=='past'?'':DTOK?`<div class="sjx srnote"><label>${dq}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="sjx srnote"><label>${dq}</label><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
+    return `<div class="srh srh-${st}"><b>${q.n}</b><span><em>${es?'Ascendente':'Ascendant'} ${SG2[q.ascSign]} ${Math.floor(q.cusps[0]%30)}°</em> · ${es?`sobre tu casa ${ROM[q.ascNatH]} natal`:`over your natal house ${ROM[q.ascNatH]}`}<small>${es?`de los ${a0} a los ${a1} años · del ${dFull(iso(q.life))} al ${dFull(iso(nx.life))}`:`ages ${a0} to ${a1} · ${dFull(iso(q.life))} to ${dFull(iso(nx.life))}`}${st==='cur'?` · <i>${es?'Vigente':'Active now'}</i>`:st==='next'?` · <i>${es?'Por venir':'Coming up'}</i>`:''}</small>${dbox}</span></div>`}).join('');
+  const top=rk[0];const rkH=rk.map((k,i)=>`<li class="${cnt[k]?'':'zero'}"><span class="rkn">${i+1}</span><span class="rkg">${SG[k]+VS}</span><span class="rks">${SG2[k]}</span><span class="rkc">(${cnt[k]})</span><span class="rkb"><i style="width:${cnt[top]?Math.round(cnt[k]/cnt[top]*100):0}%;background:${TLRC}"></i></span></li>`).join('');
+  setTimeout(srShowApply,0);
+  return `<section class="srhist tlrhist"><span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:${TLRC}">TLR · ${es?'privado':'private'}</span><h2 class="sec">${es?'Tus capítulos terciarios':'Your tertiary chapters'}</h2>
+    <p class="lead">${es?`Cada retorno lunar después de tu nacimiento abre un capítulo de unos dos años. Hoy vas en el ${cur}.º.`:`Each lunar return after your birth opens a chapter of about two years. Today you are in number ${cur}.`}</p>
+    <h3 class="sub">${es?'Ranking de Ascendentes terciarios':'Ranking of tertiary Ascendants'}</h3><ol class="srrank">${rkH}</ol>
+    <h3 class="sub">${es?'Capítulo por capítulo, del más reciente hacia atrás':'Chapter by chapter, from the most recent back'}</h3><div class="srlist">${rows}</div><button type="button" class="srmore"></button></section>`}
 function renderLifeL(){const box=document.getElementById('life');if(!box)return;const t=document.createElement('div');t.className='lifetr';while(box.firstChild)t.appendChild(box.firstChild);
-  const trOn=LY.tr!==false;if(LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST());
+  const trOn=LY.tr!==false;if(LY.tlr&&window.KMASTER)box.insertAdjacentHTML('beforeend',KTLRHIST());if(LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST());
   if(LY.prog){const n=progNode(L=='es','t');if(n){n.classList.add('pglife');box.appendChild(n)}}
   if(trOn)box.appendChild(t);if(!LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST())}
 let SRSHOW=3;
-function srShowApply(){document.querySelectorAll('.srlist').forEach(l=>{const rows=l.querySelectorAll('.srh');rows.forEach((r,i)=>r.hidden=i>=SRSHOW);const b=l.parentElement.querySelector('.srmore');if(b){const rest=rows.length-SRSHOW;b.hidden=rows.length<=3;b.textContent=rest>0?(L=='es'?`Ver más (${Math.min(10,rest)})`:`See more (${Math.min(10,rest)})`):(L=='es'?'Cerrar':'Close')}})}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.srmore');if(!b)return;const n=b.parentElement.querySelectorAll('.srh').length;if(SRSHOW<n)SRSHOW+=10;else{SRSHOW=3;b.parentElement.scrollIntoView({behavior:'smooth',block:'start'})}srShowApply()});
+function srShowApply(){document.querySelectorAll('.srlist').forEach(l=>{const SH=+(l.dataset.show||3);const rows=l.querySelectorAll('.srh');rows.forEach((r,i)=>r.hidden=i>=SH);const b=l.parentElement.querySelector('.srmore');if(b){const rest=rows.length-SH;b.hidden=rows.length<=3;b.textContent=rest>0?(L=='es'?`Ver más (${Math.min(10,rest)})`:`See more (${Math.min(10,rest)})`):(L=='es'?'Cerrar':'Close')}})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.srmore');if(!b)return;const l=b.parentElement.querySelector('.srlist');const n=l.querySelectorAll('.srh').length;let SH=+(l.dataset.show||3);if(SH<n)SH+=10;else{SH=3;b.parentElement.scrollIntoView({behavior:'smooth',block:'start'})}l.dataset.show=SH;srShowApply()});
 window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';const rv=Object.keys(DSEAS).filter(r=>r.startsWith('r-')).map(r=>r+DSEAS[r].length).join(',');const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'')+'|'+JSON.stringify(window.KSRMAP||{})+'|'+(DTOK?1:0)+'|'+rv;if(SRHC.k===key){setTimeout(srShowApply,0);return SRHC.h}
   const es=L=='es',L2=es?'es':'en',SG2=SIGNS[L],H=HT[L],AQ=(window.KApp&&KApp.ASCQ)?KApp.ASCQ[L2]:null,PF=PROFT[L2];
   const by=+D.inp.date.slice(0,4),now=new Date(),cy=now.getUTCFullYear();const iso=d=>d.toISOString().slice(0,10);
@@ -342,7 +394,7 @@ window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';con
     <h3 class="sub">${es?'Tu ranking de Ascendentes de retorno':'Your ranking of return Ascendants'}</h3><p class="lead">${sum}</p><ol class="srrank">${rkH}</ol>
     <h3 class="sub">${es?'Año por año, del más reciente hacia atrás':'Year by year, from the most recent back'}</h3><div class="srlist">${rows}</div><button type="button" class="srmore"></button></section>`;
   SRHC={k:key,h};setTimeout(srShowApply,0);return h};
-function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&!(LY.lr&&window.KMASTER)&&(TK=='Marte'||LY.tr===false)){box.innerHTML='';return}
+function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&!(LY.lr&&window.KMASTER)&&!(LY.tlr&&window.KMASTER)&&(TK=='Marte'||LY.tr===false)){box.innerHTML='';return}
   const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
   const pt=(t)=>`<span class="adv">${t}</span>`;
   if(LY.sr&&X){const R=X.sr,pr=X.prof,CY=window.KSRCityOf?window.KSRCityOf(R.year):{l:window.KSRCITY||'',own:!window.KSRSAME},city=CY.l||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
@@ -373,8 +425,10 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     out+=`<article class="lycard" style="--c:${PRC}"><span class="eye">${T.progEye}</span><h3>${T.progH}</h3>${pgIntro(es)}<p>${t}</p></article>`}
   const trOn=LY.tr!==false,tc=!trOn?'':TK=='Venus'?venusCard(ds,es,T,H,P,SG2):TK=='Mercurio'?mercuryCard(ds,es,T,H,P,SG2):'';
   if(LY.lr&&window.KMASTER)out=lrCard(es,T,H,P,SG2)+out+tc;else out=tc+out;
+  const tlrOn=LY.tlr&&window.KMASTER;if(tlrOn)out=tlrCard(ds,es,T,H,P,SG2)+out;
   box.innerHTML=out;
   if(LY.prog&&X){const n=progNode(es);if(n)box.appendChild(n)}
+  if(tlrOn){const n=tlrNode(ds,es);if(n){const c=box.querySelector('.tlrcard');if(c)c.after(n);else box.appendChild(n)}}
   const sc=box.querySelector('.srcity');if(sc){const bx=sc.querySelector('.srbox'),inp=sc.querySelector('.srin'),sg=sc.querySelector('.srsug');
     sc.querySelector('.srchg').onclick=()=>{bx.hidden=!bx.hidden;if(!bx.hidden)inp.focus()};
     inp.oninput=()=>{const r=window.KcitySearch(inp.value);sg.innerHTML=r.map(x=>`<button type="button" data-i="${x.i}">${esc(x.l)}</button>`).join('')};
