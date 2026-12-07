@@ -238,10 +238,12 @@ function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY
   else st=es?`Ya cerraste esta etapa a los 55, en ${y55}. Hoy funciona como memoria de lo que construiste en esos años.`:`You closed this stage at 55, in ${y55}. Today it works as a memory of what you built in those years.`;
   o+=`<p>${sub(es?'Dónde estás hoy':'Where you are today')}${st}</p>`;
   o+=`<p>${pt(es?`Por tanto, en esta etapa tu carta natal se expresa sobre todo a través de dos terrenos: ${H[Q.ascNatH]}, por un lado, y ${H[moH]}, por el otro. Cuida esos terrenos y crecerás con ellos.`:`So in this stage your natal chart speaks above all through two grounds: ${H[Q.ascNatH]}, on one side, and ${H[moH]}, on the other. Tend those grounds and you will grow with them.`)}</p>`;
-  return `<article class="lycard" style="--c:${LRC}"><span class="eye">${es?'SLR 1 · Primer retorno lunar · privado':'SLR 1 · First lunar return · private'}</span><h3>${es?'Tu etapa de los 27 a los 55':'Your stage from 27 to 55'}</h3>${o}</article>`}
+  return `<article class="lycard" style="--c:${LRC}"><span class="eye">${es?'SLR 1 · Primer retorno lunar · privado':'SLR 1 · First lunar return · private'}</span><h3>${es?'Tu etapa de los 27 a los 55':'Your stage from 27 to 55'}</h3>${cyBat(Math.round(((Date.now()-new Date(D.inp.date+'T12:00:00Z').getTime())/31556926e3-27)/28*100),LRC,es?'Pila de la etapa':'Stage battery',es)}${o}</article>`}
 
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
 
+function cyBat(pc,col,lab,es){const v=Math.max(0,Math.min(100,pc));const left=100-v;
+  return `<div class="cybat"><span class="lysub">${lab}</span><span class="cyrow"><span class="bat bat-lg" style="--c:${col}"><i style="width:${Math.max(3,left)}%;background:${col}"></i></span><b>${left}%</b><small>${es?`te queda por vivir · llevas ${v}%`:`left to live · ${v}% lived`}</small></span></div>`}
 // ---- TLR: retornos lunares terciarios (privado) ----
 function tlrCard(ds,es,T,H,P,SG2){const K=window.KLY;if(!K||!K.tlrAt)return '';const d=new Date(ds+'T12:00:00Z');const n=K.tlrAt(d);
   const pt=t=>`<span class="adv">${t}</span>`,sub=t=>`<span class="lysub">${t}</span>`;const iso=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
@@ -254,7 +256,7 @@ function tlrCard(ds,es,T,H,P,SG2){const K=window.KLY;if(!K||!K.tlrAt)return '';c
   o+=`<p>${sub(es?'Emoción y propósito':'Emotion and purpose')}${es?`La Luna cae en su casa ${ROM[moH]}, la de ${H[moH]}, y el Sol en su casa ${ROM[suH]}, la de ${H[suH]}.`:`The Moon falls in its house ${ROM[moH]}, ${H[moH]}, and the Sun in its house ${ROM[suH]}, ${H[suH]}.`}${Q.angular.length?(es?' Planetas en ángulos: '+Q.angular.map(x=>`${P[x.k]} en el ${T.angN[x.a]}`).join(', ')+'.':' Planets on the angles: '+Q.angular.map(x=>`${P[x.k]} on the ${T.angN[x.a]}`).join(', ')+'.'):''}</p>`;
   o+=`<p>${sub(es?'El siguiente capítulo':'The next chapter')}${es?`El TLR ${n+1} empieza el ${dFull(iso(Q2.life))}, con Ascendente en ${SG2[Q2.ascSign]}.`:`TLR ${n+1} begins on ${dFull(iso(Q2.life))}, with the Ascendant in ${SG2[Q2.ascSign]}.`}</p>`;
   o+=`<p>${pt(es?`Por tanto, en este capítulo tu carta natal se juega sobre todo en ${H[Q.ascNatH]} y en ${H[moH]}.`:`So in this chapter your natal chart plays out above all in ${H[Q.ascNatH]} and in ${H[moH]}.`)}</p>`;
-  return `<article class="lycard tlrcard" style="--c:${TLRC}"><span class="eye">TLR ${n} · ${es?'retorno lunar terciario · privado':'tertiary lunar return · private'}</span><h3>${es?`Tu capítulo terciario ${n}`:`Your tertiary chapter ${n}`}</h3>${o}</article>`}
+  return `<article class="lycard tlrcard" style="--c:${TLRC}"><span class="eye">TLR ${n} · ${es?'retorno lunar terciario · privado':'tertiary lunar return · private'}</span><h3>${es?`Tu capítulo terciario ${n}`:`Your tertiary chapter ${n}`}</h3>${cyBat(pc,TLRC,es?'Pila del capítulo':'Chapter battery',es)}${o}</article>`}
 let TLC={};
 function tlrNode(ds,es){const K=window.KLY;if(!K||!K.tertConj)return null;const n=Math.max(1,K.tlrAt(new Date(ds+'T12:00:00Z')));const key=(window.KPERSON||'')+'|'+L+'|'+n+'|'+(DTOK?1:0)+'|'+Object.keys(DSEAS).filter(r=>r.startsWith('q-')).map(r=>r+DSEAS[r].length).join(',');if(TLC.k===key)return TLC.n;
   const P=PN[L],H=HT[L],SG2=SIGNS[L],L2=es?'es':'en',now=Date.now();const iso=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
@@ -444,3 +446,6 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     const RY=X.sr.year;sg.onclick=e=>{const b=e.target.closest('button');if(b)window.KsetSRYearCity(RY,+b.dataset.i)};
     const bb=sc.querySelector('.srbirth');if(bb)bb.onclick=()=>window.KsetSRYearCity(RY,null)}}
 window.KredrawLayers=()=>update();
+
+// ---- Capas: se cierra al hacer clic fuera del cuadro ----
+document.addEventListener('click',e=>{const c=document.getElementById('capas');if(!c||!c.open)return;if(e.composedPath().includes(c))return;c.open=false},true);
