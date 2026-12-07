@@ -170,6 +170,7 @@ def fonts(s, base='fonts/', embed=False):
 # ---- Capas: retorno solar + profección, progresiones, tránsitos ----
 LAYERS_CSS = '''
 .srhist{margin-top:3em}
+.pgintro{border-bottom:1px solid rgba(232,229,218,.12);padding-bottom:6px;margin-bottom:10px}
 .srmore{display:block;margin:14px auto 0;background:none;border:1px solid rgba(217,143,176,.5);border-radius:999px;color:#d98fb0;font-family:"Roboto Flex",sans-serif;font-size:.85rem;padding:8px 18px;cursor:pointer}.srmore[hidden],.srh[hidden]{display:none}
 .srnote{margin-top:8px}
 .srhcity{display:block;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8;margin-bottom:2px}.srhcity b{color:#e8e5da;font-weight:500}.srhcity small{display:inline!important;margin:0!important}
@@ -188,7 +189,8 @@ LAYERS_CSS = '''
 .srh em{font-style:normal;color:#e8e5da}.srh small{display:block;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8;margin-top:2px}
 .srh i{font-style:normal;color:#d98fb0}.srh-cur{background:rgba(217,143,176,.07)}.srh-next{opacity:.75}
 .lydata{font-family:"Roboto Flex",sans-serif;font-size:.78rem;color:#a9b3a8;border-bottom:1px solid rgba(232,229,218,.12);padding-bottom:8px}
-.pglist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pglist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pglist[hidden]{display:none}
+.pgtog{display:block;width:100%;margin:12px 0 0;background:none;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px;color:var(--c);font-family:"Roboto Flex",sans-serif;font-size:.85rem;padding:8px 14px;cursor:pointer}
 .pgi{border:1px solid rgba(232,229,218,.14);border-radius:10px;padding:8px 10px;background:rgba(7,16,13,.35)}
 .pgi[open]{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
 .pgi summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:3.2em 1fr;gap:2px 8px;align-items:baseline}
