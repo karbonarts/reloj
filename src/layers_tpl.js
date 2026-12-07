@@ -28,8 +28,6 @@ function drawDyn(i){
   Object.values(S).forEach(([a])=>el('circle',{cx:C,cy:C,r:a,fill:'none',stroke:'rgba(169,207,224,.3)','stroke-width':1},gDyn));
   D.cusps.forEach((c,k)=>{const ang=[0,3,6,9].includes(k);const [x1,y1]=xy(c,RC),[x2,y2]=xy(c,236);el('line',{x1,y1,x2,y2,stroke:ang?'rgba(245,215,110,.55)':'rgba(232,229,218,.13)','stroke-width':ang?1.4:1},gDyn)});
   if(on.sr){const pr=X.prof;
-    el('path',{d:sector(pr.sign*30,pr.sign*30+30,322,354),fill:'rgba(245,215,110,.28)'},gH);
-    const h=document.getElementById('halo-'+pr.lord);if(h){h.setAttribute('stroke','#f5d76e');h.setAttribute('stroke-width',2);h.setAttribute('stroke-dasharray','4 3');h.setAttribute('fill','rgba(245,215,110,.12)')}
     const [a,b]=S.sr;el('circle',{cx:C,cy:C,r:(a+b)/2,fill:'none',stroke:SRC,'stroke-opacity':.12,'stroke-width':b-a},gDyn);
     const srIt=(Q,lab)=>{const it=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'].map(k=>({lon:Q.natal[k].lon,g:GL[k]+VS,tt:lab+': '+PN[L][k]+' '+fmt(Q.natal[k].lon)}));
       it.push({lon:Q.cusps[0],g:'AC',small:1,tt:lab+': ASC '+fmt(Q.cusps[0])},{lon:Q.cusps[9],g:'MC',small:1,tt:lab+': MC '+fmt(Q.cusps[9])});return it};
@@ -72,15 +70,15 @@ function drawDyn(i){
     if(f>.9)txt(gDyn,C,C+48,HT[L][chh],{'font-size':10.5,fill:'#a9b3a8',class:'num'});
   } else if(X){const f=Math.max(.6,Math.min(1,RC/176));
     txt(gDyn,C,C-28*f,(L=='es'?'AÑO DE CASA':'HOUSE YEAR'),{'font-size':12*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
-    txt(gDyn,C,C+2*f,ROM[X.prof.house]+' · '+SIGNS[L][X.prof.sign],{'font-size':24*f,fill:'#f5d76e',class:'num'});
-    txt(gDyn,C,C+30*f,GL[X.prof.lord]+VS+' '+PN[L][X.prof.lord],{'font-size':14*f,fill:'#e8e5da'})}
+    txt(gDyn,C,C+2*f,ROM[X.prof.house],{'font-size':26*f,fill:'#f5d76e',class:'num'});
+    txt(gDyn,C,C+30*f,(L=='es'?'a los ':'at age ')+X.prof.age,{'font-size':14*f,fill:'#e8e5da',class:'num'})}
   else if(on.lr){const Q=window.KLY.firstLR(),f=Math.max(.6,Math.min(1,RC/176));
     txt(gDyn,C,C-28*f,'SLR 1',{'font-size':12*f,fill:'#a9b3a8',class:'num','letter-spacing':3*f});
     txt(gDyn,C,C+2*f,'AC '+SIGNS[L][Q.ascSign],{'font-size':22*f,fill:LRC,class:'num'});
     txt(gDyn,C,C+30*f,(L=='es'?'27 a 55 años':'ages 27 to 55'),{'font-size':13*f,fill:'#e8e5da',class:'num'})}
   renderLayers(ds,X,p[TK][0]);
   return act}
-function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span><span><i style="background:rgba(245,215,110,.55);border-radius:2px"></i>${LT[L].prof}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;if(LY.lr&&window.KMASTER)s+=`<span><i style="background:${LRC}"></i>SLR 1</span>`;return s}
+function lyLegend(){let s='';if(LY.sr)s+=`<span><i style="background:${SRC}"></i>${LT[L].lsr}</span>`;if(LY.prog)s+=`<span><i style="background:${PRC}"></i>${LT[L].lprog}</span>`;if(LY.lr&&window.KMASTER)s+=`<span><i style="background:${LRC}"></i>SLR 1</span>`;return s}
 function renderCapas(){const box=document.getElementById('capas');if(!box)return;const T=LT[L];const n=1+(LY.tr!==false?1:0)+(LY.sr?1:0)+(LY.prog?1:0)+(LY.lr&&window.KMASTER?1:0);const wasOpen=box.open;
   const row=(k,c,lab,dis)=>`<label class="cap"><input type="checkbox" data-ly="${k}"${k=='natal'||LY[k]?' checked':''}${dis?' disabled':''}><i style="background:${c}"></i><span>${lab}</span>${dis?`<small>${T.base}</small>`:''}</label>`;
   const rad=(k,c,lab)=>`<label class="cap"><input type="radio" name="ktr" value="${k}"${TK==k?' checked':''}><i style="background:${c}"></i><span>${lab}</span></label>`;
@@ -88,17 +86,15 @@ function renderCapas(){const box=document.getElementById('capas');if(!box)return
   box.open=wasOpen;
   box.querySelectorAll('input[name=ktr]').forEach(x=>x.onchange=()=>{try{sessionStorage.setItem('ktr',x.value)}catch(e){}location.reload()});
   box.querySelectorAll('input[data-ly]').forEach(x=>x.onchange=()=>{if(x.dataset.ly=='natal')return;LY[x.dataset.ly]=x.checked;if(x.dataset.ly=='lr'&&x.checked){LY.sr=false;LY.prog=false;LY.tr=false}try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update();try{renderLife();renderDList()}catch(e){}})}
-function profWheel(pr){const W=300,c=150,RUL=window.KLayers.RULER;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
+function profWheel(pr){const W=300,c=150;const P=(r,deg)=>[c+r*Math.cos(deg*Math.PI/180),c-r*Math.sin(deg*Math.PI/180)];
   const arc=(r1,r2,d1,d2)=>{const [a,b]=P(r2,d1),[e,f]=P(r2,d2),[g,h]=P(r1,d2),[i,j]=P(r1,d1);return `M${a} ${b} A${r2} ${r2} 0 0 0 ${e} ${f} L${g} ${h} A${r1} ${r1} 0 0 1 ${i} ${j} Z`};
-  const base=pr.age-pr.age%12;let g='';
-  for(let k=1;k<=12;k++){const d1=180+(k-1)*30,d2=d1+30,dm=d1+15,sg=(pr.ascSign+k-1)%12,cur=k==pr.house;
-    g+=`<path d="${arc(34,146,d1,d2)}" fill="${cur?'rgba(245,215,110,.22)':'rgba(7,16,13,.4)'}" stroke="rgba(201,164,92,.35)"/>`;
-    let [x,y]=P(130,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#c9a45c'}" font-size="15" text-anchor="middle" dominant-baseline="central">${SG[sg]+VS}</text>`;
-    [x,y]=P(103,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#e8e5da'}" font-size="11" text-anchor="middle" dominant-baseline="central" class="num">${ROM[k]}</text>`;
-    [x,y]=P(84,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#a9b3a8'}" font-size="13" text-anchor="middle" dominant-baseline="central">${GL[RUL[sg]]+VS}</text>`;
-    [x,y]=P(60,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#a9b3a8'}" font-size="${cur?13:10.5}" font-weight="${cur?600:400}" text-anchor="middle" dominant-baseline="central" class="num">${base+k-1}</text>`}
-  [146,116,92,72,34].forEach(r=>g+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(201,164,92,.3)"/>`);
-  g+=`<text x="${c}" y="${c}" fill="#f5d76e" font-size="11" text-anchor="middle" dominant-baseline="central" class="num">AC</text>`;
+  const RR=[72,84,96,108,120,132,146];let g='';
+  for(let k=1;k<=12;k++){const d1=180+(k-1)*30,d2=d1+30,dm=d1+15,cur=k==pr.house;
+    g+=`<path d="${arc(30,146,d1,d2)}" fill="${cur?'rgba(245,215,110,.2)':'rgba(7,16,13,.4)'}" stroke="rgba(201,164,92,.35)"/>`;
+    let [x,y]=P(52,dm);g+=`<text x="${x}" y="${y}" fill="${cur?'#f5d76e':'#e8e5da'}" font-size="12" text-anchor="middle" dominant-baseline="central" class="num">${ROM[k]}</text>`;
+    for(let cc=0;cc<6;cc++){const age=k-1+12*cc,on=age==pr.age;[x,y]=P((RR[cc]+RR[cc+1])/2,dm);
+      g+=`<text x="${x}" y="${y}" fill="${on?'#f5d76e':cur?'#e8d9a8':'#a9b3a8'}" font-size="${on?11.5:9}" font-weight="${on?600:400}" text-anchor="middle" dominant-baseline="central" class="num">${age}</text>`}}
+  RR.concat([30]).forEach(r=>g+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(201,164,92,.25)"/>`);
   return `<svg class="profw" viewBox="0 0 ${W} ${W}" role="img" aria-label="${L=='es'?'Rueda de profecciones':'Profection wheel'}">${g}</svg>`}
 // ---- lectura profunda del retorno solar ----
 const SRASC={es:[
@@ -265,9 +261,9 @@ function progNode(es,slot){slot=slot||'r';const PG0=PGC[slot]||{};if(!window.KLY
     const dg=`${Math.floor(e.lon%30)}° ${SG2[Math.floor(e.lon/30)]}`;
     const hs=es?`Sucede sobre tu ${P[e.n]} natal, a ${dg}, en tu casa ${ROM[e.h]}, la de ${H[e.h]}: ahí se juega esta progresión.`:`It happens on your natal ${P[e.n]}, at ${dg}, in your house ${ROM[e.h]}, ${H[e.h]}: that is where this progression plays out.`;
     let yp='';try{const A=window.KLY.at(iso(ex)),R=A.sr,pr=A.prof;const vb=es?{past:'vivías',now:'vives',next:'vivirás'}[st]:{past:'you were living',now:'you are living',next:'you will be living'}[st];
-      const heavy=[e.p,e.n].includes(pr.lord);
-      yp=es?`Ese año, a tus ${age} años, ${vb} tu año de casa ${ROM[pr.house]} de profección, en ${SG2[pr.sign]}, el de ${PF[pr.house]}, con ${P[pr.lord]} como regente del año, y tu retorno solar de ${R.year}, con Ascendente en ${SG2[R.ascSign]}${AQ?`: un tono de ${AQ[R.ascSign]}`:''}.${heavy?` Como ${P[pr.lord]} es el regente de ese año y forma parte de esta conjunción, la progresión pesa todavía más.`:''} <span class="adv">Por tanto, esta progresión ${st==='past'?'se expresó':st==='now'?'se expresa':'se expresará'} sobre todo a través de ${PF[pr.house]}, y se nota en ${H[e.h]}.</span>`
-        :`That year, at age ${age}, ${vb} your house ${ROM[pr.house]} profection year, in ${SG2[pr.sign]}, ${PF[pr.house]}, with ${P[pr.lord]} as lord of the year, and your ${R.year} solar return, with its Ascendant in ${SG2[R.ascSign]}${AQ?`: a tone of ${AQ[R.ascSign]}`:''}.${heavy?` Since ${P[pr.lord]} rules that year and is part of this conjunction, the progression weighs even more.`:''} <span class="adv">So this progression ${st==='past'?'expressed itself':st==='now'?'expresses itself':'will express itself'} above all through ${PF[pr.house]}, and shows in ${H[e.h]}.</span>`}catch(err){}
+      
+      yp=es?`Ese año, a tus ${age} años, ${vb} tu año de casa ${ROM[pr.house]} de profección, el de ${PF[pr.house]}, y tu retorno solar de ${R.year}, con Ascendente en ${SG2[R.ascSign]}${AQ?`: un tono de ${AQ[R.ascSign]}`:''}. <span class="adv">Por tanto, esta progresión ${st==='past'?'se expresó':st==='now'?'se expresa':'se expresará'} sobre todo a través de ${PF[pr.house]}, y se nota en ${H[e.h]}.</span>`
+        :`That year, at age ${age}, ${vb} your house ${ROM[pr.house]} profection year, ${PF[pr.house]}, and your ${R.year} solar return, with its Ascendant in ${SG2[R.ascSign]}${AQ?`: a tone of ${AQ[R.ascSign]}`:''}. <span class="adv">So this progression ${st==='past'?'expressed itself':st==='now'?'expresses itself':'will express itself'} above all through ${PF[pr.house]}, and shows in ${H[e.h]}.</span>`}catch(err){}
     const ref='p-'+PCOD[e.p]+'-'+PCOD[e.n]+'-'+iso(ex).replace(/-/g,'');const lab=st==='next'?(es?'Tus notas para esa fecha':'Your notes for that date'):(es?'¿Qué significó para ti?':'What did it mean to you?');
     const ta=st==='next'?'':DTOK?`<div class="pgnote sjx"><span>${lab}</span><textarea class="sj" data-ref="${ref}" rows="3" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="pgnote sjx"><span>${lab}</span><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
     return {st,h:`<details class="pgi pg-${st}"><summary><span class="pgy">${yr}</span><span class="pgt"><b>${GL[e.p]+VS} ☌ ${GL[e.n]+VS}</b> ${ttl}</span><span class="pgs">${stL}</span>${nowB}</summary>${tl}<p>${mean}</p><p>${hs}</p>${yp?`<p class="pgyr"><span class="lysub">${es?'El año en que sucede':'The year it happens'}</span>${yp}</p>`:''}${ta}</details>`}});
@@ -342,8 +338,8 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     const ascTag=R.overlap?`${es?'Asc.':'Asc.'} ${SG2[R.ascSign]} → ${SG2[N2.ascSign]}`:`${es?'Ascendente':'Ascendant'} ${SG2[R.ascSign]}`;
     out+=`<article class="lycard" style="--c:${SRC}"><span class="eye">${T.srEye} · ${eyeY} · ${ascTag}</span><h3>${T.srH}</h3><div class="srcity"><span>${T.srCity}: <b>${esc(city)}</b>${CY.own?'':` <small>(${es?'por defecto':'default'})</small>`}</span><button type="button" class="srchg">${T.chg}</button><div class="srbox" hidden><input type="text" class="srin" placeholder="${T.ph}" autocomplete="off"><div class="srsug"></div>${CY.own?`<button type="button" class="srbirth">${es?'Volver a la ciudad por defecto':'Back to the default city'}</button>`:''}</div></div>${bar}<p>${srTxt}</p></article>`;
     const PF=PROFT[es?'es':'en'],ages=[0,1,2,3,4,5,6].map(c=>pr.house-1+12*c).join(', ');
-    const profTxt=es?`Tienes ${pr.age} años: es tu año de casa ${ROM[pr.house]}, la de ${PF[pr.house]}. En tu carta esa casa cae en ${SG2[pr.sign]}. La casa ${ROM[pr.house]} se activa a los ${ages} años. El regente del año es ${P[pr.lord]}, que en tu carta natal está en ${SG2[Math.floor(ln.lon/30)]}, en tu casa ${ROM[ln.h]}. ${pt(`Por tanto, ${PF[pr.house]} marcan el tono de este año, y cada vez que ${P[pr.lord]} se mueva en el cielo lo vas a sentir más de cerca.`)}`
-      :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, ${PF[pr.house]}. In your chart that house falls in ${SG2[pr.sign]}. House ${ROM[pr.house]} activates at ages ${ages}. The lord of the year is ${P[pr.lord]}, which in your natal chart is in ${SG2[Math.floor(ln.lon/30)]}, in your house ${ROM[ln.h]}. ${pt(`So ${PF[pr.house]} set the tone of this year, and whenever ${P[pr.lord]} moves in the sky you will feel it more closely.`)}`;
+    const profTxt=es?`Tienes ${pr.age} años: es tu año de casa ${ROM[pr.house]}, la de ${PF[pr.house]}. Las profecciones son iguales para todas las personas: a los 0 años se activa la casa I y cada cumpleaños avanzas una casa, así que la casa ${ROM[pr.house]} se activa a los ${ages} años. ${pt(`Por tanto, ${PF[pr.house]} marcan el tono de este año.`)}`
+      :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, ${PF[pr.house]}. Profections are the same for everyone: at age 0 house I is active and each birthday you move one house forward, so house ${ROM[pr.house]} activates at ages ${ages}. ${pt(`So ${PF[pr.house]} set the tone of this year.`)}`;
     out+=lordCard(R,es,T,H,P,SG2);
     out+=`<article class="lycard" style="--c:#f5d76e"><span class="eye">${T.profEye}</span><h3>${T.profH}</h3>${profWheel(pr)}<p>${profTxt}</p></article>`}
   if(LY.prog&&X){const G=X.prog,ps=G.p;const art=k=>es?(FEM.includes(k)?`tu ${P[k]} progresada`:`tu ${P[k]} progresado`):`your progressed ${P[k]}`;
