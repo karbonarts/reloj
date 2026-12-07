@@ -934,8 +934,8 @@ function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY
 
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
 
-function cyBat(pc,col,lab,es){const v=Math.max(0,Math.min(100,pc));const left=100-v;
-  return `<div class="cybat"><span class="lysub">${lab}</span><span class="cyrow"><span class="bat bat-lg" style="--c:${col}"><i style="width:${Math.max(3,left)}%;background:${col}"></i></span><b>${left}%</b><small>${es?`te queda por vivir · llevas ${v}%`:`left to live · ${v}% lived`}</small></span></div>`}
+function cyBat(pc,col,lab,es){const v=Math.max(0,Math.min(100,pc));
+  return `<div class="cybat"><span class="lysub">${lab}</span><span class="cyrow"><span class="bat bat-lg" style="--c:${col}"><i style="width:${Math.max(3,v)}%;background:${col}"></i></span><b>${v}%</b><small>${es?'de avance':'complete'}</small></span></div>`}
 // ---- TLR: retornos lunares terciarios (privado) ----
 function tlrCard(ds,es,T,H,P,SG2){const K=window.KLY;if(!K||!K.tlrAt)return '';const d=new Date(ds+'T12:00:00Z');const n=K.tlrAt(d);
   const pt=t=>`<span class="adv">${t}</span>`,sub=t=>`<span class="lysub">${t}</span>`;const iso=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
