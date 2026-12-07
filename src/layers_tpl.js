@@ -283,6 +283,23 @@ function progNode(es,slot){slot=slot||'r';const PG0=PGC[slot]||{};if(!window.KLY
   n.addEventListener('click',ev=>{const b=ev.target.closest('.pgtog');if(!b)return;const box=n.querySelector('.'+b.dataset.t);box.hidden=!box.hidden;const past=b.dataset.t==='pgpast';
     b.textContent=box.hidden?`${past?(es?'Ver progresiones hacia el pasado':'See past progressions'):(es?'Ver progresiones hacia el futuro':'See future progressions')} (${b.dataset.n})`:(past?(es?'Ocultar las progresiones pasadas':'Hide past progressions'):(es?'Ocultar las progresiones futuras':'Hide future progressions'))});
   PGC[slot]={k:key,n};return n}
+// ---- exportación del diario por secciones ----
+function KexpLines(refs){const es=L=='es',P=PN[L],out=[];const PC={So:'Sol',Lu:'Luna',Me:'Mercurio',Ve:'Venus',Ma:'Marte',Ju:'Júpiter',Sa:'Saturno',Ur:'Urano',Ne:'Neptuno',Pl:'Plutón'};
+  const hd=t=>{out.push('');out.push(t.toUpperCase());out.push('='.repeat(Math.min(60,t.length)));out.push('')};
+  out.push(es?'Mi diario · Reloj de tránsitos · Karbonarts':'My journal · Transit clock · Karbonarts');
+  try{out.push((es?'Datos de nacimiento: ':'Birth data: ')+dFull(D.inp.date)+', '+(D.inp.noTime?(es?'hora desconocida':'time unknown'):D.inp.time)+', '+D.city[0])}catch(e){}
+  out.push((es?'Descargado el ':'Downloaded on ')+dFull(new Date().toLocaleDateString('en-CA')));
+  const ks=Object.keys(DSEAS);
+  if(refs&&refs.length){hd(es?'Notas por día':'Notes by day');refs.forEach(r=>{let a=null;try{a=mainAsp(dayIndex(r))}catch(e){}out.push(dLong(r)+(a?' · '+UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]):''));out.push(DNOTES[r]);out.push('')})}
+  const seas=ks.filter(r=>!/^[pcr]-/.test(r)).sort();
+  if(seas.length){hd(es?'Temporadas pasadas':'Past seasons');seas.forEach(r=>{const v=r.startsWith('v-'),m=r.startsWith('m-'),y=(v||m)?r.slice(2):r;const tr=v?(es?'Venus en Escorpio':'Venus in Scorpio'):m?(es?'Mercurio en Sagitario':'Mercury in Sagittarius'):(es?'Marte en Virgo':'Mars in Virgo');out.push(tr+' · '+y.replace('-','–'));out.push(DSEAS[r]);out.push('')})}
+  const pg=ks.filter(r=>r.startsWith('p-')).sort((a,b)=>a.slice(-8)<b.slice(-8)?-1:1);
+  if(pg.length){hd(es?'Progresiones':'Progressions');pg.forEach(r=>{const [,a,b,d]=r.split('-');const pa=PC[a],pb=PC[b];out.push((es?`${P[pa]} ${FEM.includes(pa)?'progresada':'progresado'} en conjunción con tu ${P[pb]} natal`:`Progressed ${P[pa]} conjunct your natal ${P[pb]}`)+' · '+dFull(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)));out.push(DSEAS[r]);out.push('')})}
+  const sr=ks.filter(r=>r.startsWith('r-')).sort();
+  if(sr.length){hd(es?'Años de retorno solar':'Solar return years');sr.forEach(r=>{let asc='';try{asc=' · '+(es?'Ascendente ':'Ascendant ')+SIGNS[L][window.KLY.srYear(+r.slice(2)).ascSign]}catch(e){}out.push((es?'Retorno solar ':'Solar return ')+r.slice(2)+asc);out.push(DSEAS[r]);out.push('')})}
+  const cs=ks.filter(r=>/^c-\d{4}$/.test(r)&&DSEAS[r]).sort();
+  if(cs.length){hd(es?'Dónde pasé mis cumpleaños':'Where I spent my birthdays');cs.forEach(r=>{let l='';try{l=window.KSRCityOf(+r.slice(2)).l}catch(e){}out.push(r.slice(2)+': '+l)});out.push('')}
+  return out}
 // ---- historial público de retornos solares (pestaña Temporadas) ----
 let SRHC={k:null,h:''};
 window.KsrSave=async(y,i)=>{if(!DTOK)return;const ref='c-'+y,text=i==null?'':String(i);const j=await dapi('save','POST',{clock:DCLOCK,kind:'temporada',ref,text});if(j&&j.ok){if(text)DSEAS[ref]=text;else delete DSEAS[ref]}};

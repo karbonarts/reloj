@@ -26,3 +26,12 @@ def diary_sr(t, rep):
     a = "${LY.prog&&Object.keys(DSEAS).filter(r=>r.startsWith('p-')).length?"
     t = rep(a, """${LY.sr&&Object.keys(DSEAS).filter(r=>r.startsWith('r-')).length?`<h3 class="dsh">${L=='es'?'Mis años de retorno solar':'My solar return years'}</h3>`+Object.keys(DSEAS).filter(r=>r.startsWith('r-')).sort().reverse().map(r=>`<article class="dent" style="--c:#d98fb0"><div class="dmeta"><b>${L=='es'?'Retorno solar':'Solar return'} ${r.slice(2)}${(()=>{try{const Q=window.KLY.srYear(+r.slice(2));return ' · '+(L=='es'?'Ascendente ':'Ascendant ')+SIGNS[L][Q.ascSign]}catch(e){return ''}})()}</b></div><p>${esc(DSEAS[r])}</p></article>`).join(''):''}"""+a, t)
     return t
+
+def diary_export(t, rep):
+    a = ".ddl').onclick=()=>{const lines=[T.fileH,''];"
+    i = t.find(a); assert i > 0 and t.count(a) == 1
+    end_mark = "lines.push(DSEAS[r]);lines.push('')});"
+    j = t.find(end_mark, i); assert j > 0
+    t = t[:i] + ".ddl').onclick=()=>{const lines=KexpLines(refs);" + t[j+len(end_mark):]
+    t = rep("aEl.download='mi-diario-marte-en-virgo.txt';", "aEl.download='mi-diario-karbonarts.txt';", t)
+    return t
