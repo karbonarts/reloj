@@ -93,7 +93,7 @@ const HARD={es:{Mercurio:'Cuida que la prisa por opinar, exagerar o prometer de 
  en:{Mercurio:'Make sure the rush to give your opinion, exaggerate or overpromise does not decide for you.',Venus:'Make sure jealousy, the need for control or doubts about your worth do not decide for you.',Marte:'Make sure haste or anger do not decide for you.',Saturno:'If something feels heavy, move one step at a time.',Urano:'If something changes suddenly, give it room before reacting.',Neptuno:'If something looks unclear, wait for clarity before deciding.','Plutón':'If a power struggle arises, choose what to let go of.','Júpiter':'Be careful not to promise more than you can deliver.'}};
 function interp(t,n,a,hn,L){const h=n==='ASC'?1:n==='MC'?10:hn;const pre=L==='es'?'Por tanto, ':'So ';
   let s=`${pre}${FRAME[L][a]} ${ACT[L][h]}, ${MODE[L][t]||''}.`.replace(', .','.');
-  if((a==='sq'||a==='opp')&&HARD[L][t])s+=' '+HARD[L][t];return s}
+  const HC=(window.TCFG&&window.TCFG[t]&&t===TK)?window.TCFG[t].hard[L]:HARD[L][t];if((a==='sq'||a==='opp')&&HC)s+=' '+HC;return s}
 
 
 // Consejo "por tanto" para lunaciones, eclipses, estaciones, cambios de signo y de casa
@@ -110,8 +110,10 @@ function tipOther(e,h,L){const A=ACT[L][h];const es=L==='es';
   if(e.kind==='house')return (es?'Por tanto, es momento de ':'So it is time to ')+A+(MODE[L][e.t]?', '+MODE[L][e.t]:'')+'.';
   if(e.kind==='station')return e.dir==='R'?(es?`Por tanto, baja el ritmo y revisa tus planes antes de ${A}.`:`So slow down and review your plans before you ${A}.`):(es?`Por tanto, retoma con decisión lo que pausaste: es momento de ${A}.`:`So pick up what you paused with decision: it is time to ${A}.`);
   if(e.kind==='ingress'){const s=e.sign;
-    if((TK==='Marte'&&s===4)||(TK==='Venus'&&s===6))return es?`Por tanto, vuelve sobre lo que dejaste a medias y date permiso de ${A}.`:`So go back to what you left half-done and give yourself permission to ${A}.`;
-    if((TK==='Marte'&&s===6)||(TK==='Venus'&&s===8)||(TK==='Mercurio'&&s===9))return es?`Por tanto, cierra lo que empezaste y prepárate para ${A}.`:`So close what you started and get ready to ${A}.`;
+    const TCx=(window.TCFG&&window.TCFG[TK]);
+    if((TK==='Marte'&&s===4)||(TK==='Venus'&&s===6)||(TCx&&s===TCx.prev))return es?`Por tanto, vuelve sobre lo que dejaste a medias y date permiso de ${A}.`:`So go back to what you left half-done and give yourself permission to ${A}.`;
+    if((TK==='Marte'&&s===6)||(TK==='Venus'&&s===8)||(TK==='Mercurio'&&s===9)||(TCx&&s===TCx.next))return es?`Por tanto, cierra lo que empezaste y prepárate para ${A}.`:`So close what you started and get ready to ${A}.`;
+    if(TCx)return es?`Por tanto, es momento de ${A}, ${TCx.tip.es}.`:`So it is time to ${A}, ${TCx.tip.en}.`;
     if(TK==='Mercurio')return es?`Por tanto, es momento de ${A}, con curiosidad y la mente abierta.`:`So it is time to ${A}, with curiosity and an open mind.`;
     return TK==='Venus'?(es?`Por tanto, es momento de ${A}, con pasión y honestidad.`:`So it is time to ${A}, with passion and honesty.`):(es?`Por tanto, es momento de ${A}, con método y constancia.`:`So it is time to ${A}, with method and consistency.`)}
   if(e.kind==='luna'){const nw=e.ph==='new';
@@ -123,10 +125,11 @@ function texts(e,L,natal,hOf,TX){
   if(e.kind==='asp'){const t=e.t,a=e.a,n=e.n,an=TX.tpl.asp[a][L];
     let title=L==='es'?`${P[t]} en tránsito en ${an} con tu ${P[n]} natal`:`Transiting ${P[t]} ${an} your natal ${P[n]}`;
     const hn=natal[n].h;
-    let txt=`${(t==='Mercurio'&&TK==='Mercurio')?MTR[L]:TX.tpl.tr[L][t]} ${TX.tpl.na[L][n]}. ${TX.tpl.feel[L][a]} `+(L==='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${P[n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${P[n]} in house ${ROM[hn]}, the house of ${H[hn]}.`);
+    let txt=`${(t==='Mercurio'&&TK==='Mercurio')?MTR[L]:(t===TK&&window.TCFG&&window.TCFG[TK])?window.TCFG[TK].tr[L]:TX.tpl.tr[L][t]} ${TX.tpl.na[L][n]}. ${TX.tpl.feel[L][a]} `+(L==='es'?`Sucede desde tu casa ${ROM[h]}, la de ${H[h]}, y toca tu ${P[n]} natal en la casa ${ROM[hn]}, la de ${H[hn]}.`:`It happens from your house ${ROM[h]}, the house of ${H[h]}, and touches your natal ${P[n]} in house ${ROM[hn]}, the house of ${H[hn]}.`);
     txt+=' '+interp(t,n,a,hn,L);
     if(t==='Venus'&&n==='Venus'&&a==='conj'){title=L==='es'?'Tu retorno de Venus: Venus en tránsito sobre tu Venus natal':'Your Venus return: transiting Venus on your natal Venus';
       txt=(L==='es'?'Venus vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo anual para tus afectos, tu placer y tu manera de valorarte. ':'Venus returns to the exact degree it held when you were born: a new yearly cycle begins for your affections, your pleasure and the way you value yourself. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+interp(t,n,a,hn,L)}
+    if(t===TK&&n===TK&&a==='conj'&&window.TCFG&&window.TCFG[TK]){const C=window.TCFG[TK];title=C.ret.t[L];txt=C.ret.b[L]+(L==='es'?` Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:` It happens in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+interp(t,n,a,hn,L)}
     if(t==='Mercurio'&&n==='Mercurio'&&a==='conj'){title=L==='es'?'Tu retorno de Mercurio: Mercurio en tránsito sobre tu Mercurio natal':'Your Mercury return: transiting Mercury on your natal Mercury';
       txt=(L==='es'?'Mercurio vuelve al grado exacto donde estaba cuando naciste: empieza un nuevo ciclo anual para tu manera de pensar, aprender y comunicarte. ':'Mercury returns to the exact degree it held when you were born: a new yearly cycle begins for the way you think, learn and communicate. ')+(L==='es'?`Sucede en tu casa ${ROM[h]}, la de ${H[h]}.`:`It happens in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+interp(t,n,a,hn,L)}
     if(t==='Marte'&&n==='Marte'&&a==='conj'){title=L==='es'?'Tu retorno de Marte: Marte en tránsito sobre tu Marte natal':'Your Mars return: transiting Mars on your natal Mars';
@@ -140,7 +143,7 @@ function texts(e,L,natal,hOf,TX){
     const es={'Mercurio':'Ahí se mueven tus ideas, tus conversaciones y lo que aprendes; Sagitario pide amplitud, honestidad y sentido.','Venus':'Ahí se mueven tus afectos, tu placer y tu sentido del propio valor; Escorpio pide hondura y honestidad.','Marte':'Ahí se concentra tu energía y tu impulso de hacer; también ahí puede aparecer la prisa o la fricción. Ponle método, que Virgo lo agradece.','Júpiter':'Ahí se abren oportunidades y crece la confianza.','Saturno':'Ahí toca construir con paciencia y asumir responsabilidades.','Urano':'Ahí llegan cambios repentinos y ganas de libertad.','Neptuno':'Ahí se afina la intuición y conviene cuidar la claridad.','Plutón':'Ahí empieza un proceso profundo de transformación.','Nodo':'Ahí se marca el rumbo de crecimiento de los próximos meses.'};
     const en={'Mercurio':'Your ideas, your conversations and what you learn move there; Sagittarius asks for breadth, honesty and meaning.','Venus':'Your affections, your pleasure and your sense of worth move there; Scorpio asks for depth and honesty.','Marte':'Your energy and drive gather there; haste or friction may show up there too. Give it method, Virgo will thank you.','Júpiter':'Opportunities open and confidence grows there.','Saturno':'It is time to build patiently and take on responsibility there.','Urano':'Sudden changes and a thirst for freedom arrive there.','Neptuno':'Intuition sharpens there; protect your clarity.','Plutón':'A deep process of transformation begins there.','Nodo':'It marks the direction of growth for the coming months.'};
     const title=L==='es'?`${P[t]} entra en tu casa ${ROM[hh]}`:`${P[t]} enters your house ${ROM[hh]}`;
-    let txt=(L==='es'?`${P[t]} empieza a recorrer tu casa ${ROM[hh]}: ${H[hh]}. `:`${P[t]} begins moving through your house ${ROM[hh]}: ${H[hh]}. `)+(L==='es'?es:en)[t];
+    let txt=(L==='es'?`${P[t]} empieza a recorrer tu casa ${ROM[hh]}: ${H[hh]}. `:`${P[t]} begins moving through your house ${ROM[hh]}: ${H[hh]}. `)+((t===TK&&window.TCFG&&window.TCFG[TK])?window.TCFG[TK].house[L]:(L==='es'?es:en)[t]);
     if(e.r)txt+=L==='es'?' Entra en retrógrado, así que es un regreso a temas que ya habías tocado.':' It enters retrograde, so it is a return to themes you already touched.';
     txt+=' '+tipOther(e,hh,L);
     return [title,txt,'',[GLYPH[t],'→',ROM[hh]]]}
@@ -151,6 +154,8 @@ function texts(e,L,natal,hOf,TX){
       txt+=L==='es'?` Se detiene ${parts.join(' y ')}, así que ${parts.length>1?'esos puntos se activan':'ese punto se activa'} con fuerza.`:` It stations ${parts.join(' and ')}, so ${parts.length>1?'those points are':'that point is'} strongly activated.`}
     txt+=' '+tipOther(e,h,L);
     return [title,txt,'',[GLYPH[TK],R?'R':'D']]}
+  if(e.kind==='ingress'&&window.TCFG&&window.TCFG[TK]){const C=window.TCFG[TK],s=e.sign,sg=SIGNS[L][s];const back=s===C.prev;
+    return [L==='es'?`${PNAME.es[TK]} ${back?'regresa a':'entra en'} ${sg}`:`${PNAME.en[TK]} ${back?'returns to':'enters'} ${sg}`,(C.ing[L][s]||'')+(L==='es'?` Lo hace en tu casa ${ROM[h]}, la de ${H[h]}.`:` It does so in your house ${ROM[h]}, the house of ${H[h]}.`)+' '+tipOther(e,h,L),'',[GLYPH[TK],'→',SG[s]]]}
   if(e.kind==='ingress'&&TK==='Mercurio'){const s=e.sign,sg=SIGNS[L][s];
     const T={es:{7:'Mercurio regresa a Escorpio: la mente vuelve a investigar a fondo lo que quedó pendiente.',8:'Mercurio entra en Sagitario: la mente se abre y quiere explorar, aprender y decir la verdad. Pide visión amplia y palabras honestas.',9:'Mercurio sale de Sagitario y entra en Capricornio: las ideas grandes bajan a la tierra y piden plan, estructura y compromiso.'},
       en:{7:'Mercury returns to Scorpio: the mind goes back to digging into what was left pending.',8:'Mercury enters Sagittarius: the mind opens up and wants to explore, learn and tell the truth. It asks for a wide view and honest words.',9:'Mercury leaves Sagittarius and enters Capricorn: big ideas come down to earth and ask for a plan, structure and commitment.'}};
@@ -200,6 +205,30 @@ const VACT={es:['','mostrarte como eres y amar tu propio reflejo','darte el valo
 const MTR={es:'Mercurio en Sagitario abre conversaciones, ideas y búsquedas de sentido sobre',en:'Mercury in Sagittarius opens conversations, ideas and a search for meaning around'};
 const MACT={es:['','decir quién eres con tus propias palabras y atreverte a una idea nueva sobre ti','pensar en grande sobre tu dinero y aprender algo que aumente lo que vales','abrir conversaciones honestas con tu gente cercana y estudiar lo que te da curiosidad','hablar en casa de lo que de verdad importa y entender de dónde vienen tus creencias','escribir, crear y jugar con ideas que te entusiasmen','ordenar tu día con una visión más amplia y aprender una manera mejor de trabajar','decir la verdad en tus vínculos y escuchar la perspectiva del otrx','hablar de lo que normalmente callas y entender a fondo un tema que te inquieta','planear un viaje, un estudio o una búsqueda que le dé sentido a tu vida','comunicar tu visión profesional y presentar tus ideas con confianza','compartir tus ideas con tu comunidad y soñar en voz alta tus proyectos','escuchar tu voz interior y escribir lo que tu intuición ya sabe'],
  en:['','say who you are in your own words and dare a new idea about yourself','think big about your money and learn something that increases your worth','open honest conversations with the people close to you and study what makes you curious','talk at home about what truly matters and understand where your beliefs come from','write, create and play with ideas that excite you','organize your day with a wider view and learn a better way of working','tell the truth in your bonds and listen to the other person’s perspective','talk about what you usually keep silent and understand a topic that unsettles you','plan a trip, a course or a quest that gives your life meaning','communicate your professional vision and present your ideas with confidence','share your ideas with your community and dream your projects out loud','listen to your inner voice and write down what your intuition already knows']};
+function summaryT(D,best,birthISO,L,TX,LY){const C=window.TCFG[TK];if(!C)return [];
+  const P=PNAME[L],n=D.natal,hOf=l=>houseOf(D.cusps,l),HT=TX.tpl.house[L],NA=TX.tpl.na[L],TR=TX.tpl.tr[L];const es=L==='es';const MON=ds=>MES[L][+ds.slice(5,7)-1];
+  const join=a=>a.length>1?a.slice(0,-1).join(', ')+(es?' y ':' and ')+a[a.length-1]:a[0];const s0=C.sign*30;
+  const hs=hOf(s0+15),h0=hOf(s0+0.2),hx=hOf(s0+29.9),S=[];const nm=C.name[L];const da=dFullL(C.a,L),de=dFullL(C.e,L);
+  const inS=Object.keys(n).filter(k=>n[k]&&n[k].lon>=s0&&n[k].lon<s0+30&&!['Nodo','Quirón','Lilith'].includes(k));
+  let p1=es?`Del ${da} al ${de}, ${nm} ${h0===hx?`recorre tu casa ${ROM[h0]}, la de ${HT[h0]}`:`pasa de tu casa ${ROM[h0]}, la de ${HT[h0]}, a tu casa ${ROM[hx]}, la de ${HT[hx]}`}. ${C.house.es}`:`From ${da} to ${de}, ${nm} ${h0===hx?`moves through your house ${ROM[h0]}, the house of ${HT[h0]}`:`moves from your house ${ROM[h0]}, the house of ${HT[h0]}, into your house ${ROM[hx]}, the house of ${HT[hx]}`}. ${C.house.en}`;
+  if(inS.length)p1+=es?` Naciste con ${join(inS.map(k=>k==='ASC'?'el Ascendente':P[k]))} en ${C.sg.es}, así que este tránsito te habla de forma muy directa.`:` You were born with your ${join(inS.map(k=>P[k]))} in ${C.sg.en}, so this transit speaks to you very directly.`;
+  S.push({p:10,t:p1});
+  if(LY&&LY.a){const A=LY.a,pr=A.prof,R=A.sr,SG=SIGNS[L];const mR=houseOf(R.cusps,s0+15);
+    S.push({p:9.6,t:es?`Este tránsito lo vives dentro de tu año de casa ${ROM[pr.house]} de profección: a tus ${pr.age} años toca ${PROFT[L][pr.house]}. Tu retorno solar vigente, el de ${R.year}, tiene el Ascendente en ${SG[R.ascSign]}: un tono de ${ASCQ.es[R.ascSign]}. ${C.sg.es} cae en su casa ${ROM[mR]}, así que el tránsito también mueve ${HT[mR]}.`:`You live this transit inside your house ${ROM[pr.house]} profection year: at age ${pr.age} the theme is ${PROFT[L][pr.house]}. Your current solar return, the ${R.year} one, has its Ascendant in ${SG[R.ascSign]}: a tone of ${ASCQ.en[R.ascSign]}. ${C.sg.en} falls in its house ${ROM[mR]}, so the transit also stirs ${HT[mR]}.`})}
+  S.push({p:8,t:C.stages[L]});
+  const PERS=['Sol','Luna','ASC','MC','Mercurio','Venus','Marte',TK];const SH={es:{conj:'se une a',opp:'se opone a',sq:'tensa'},en:{conj:'joins',opp:'opposes',sq:'squares'}}[L];
+  const g={};D.events.filter(e=>e.kind==='asp'&&e.t===TK&&PERS.includes(e.n)&&['conj','opp','sq'].includes(e.a)).forEach(e=>{const k=e.n+'|'+e.a;(g[k]=g[k]||[]).push(e)});
+  const W={Sol:7,Luna:7,ASC:6,MC:6,Mercurio:5,Venus:4,Marte:4},WA={conj:3,opp:2,sq:1};const top=Object.keys(g).sort((a,b)=>{const[x,y]=a.split('|'),[u,v]=b.split('|');return ((W[u]||8)+WA[v]+g[b].length)-((W[x]||8)+WA[y]+g[a].length)}).slice(0,3);
+  const fd=ds=>es?`el ${+ds.slice(8)} de ${MON(ds)} de ${ds.slice(0,4)}`:`on ${MON(ds)} ${+ds.slice(8)}, ${ds.slice(0,4)}`;
+  if(top.length){const parts=top.map(k=>{const[nn,a]=k.split('|');const d0=g[k][0].date;if(nn===TK&&a==='conj')return (es?`${fd(d0)} `:`${fd(d0)} `)+C.ret.b[L];return es?`${fd(d0)} ${P[TK]} ${SH[a]} tu ${P[nn]} natal y pone el foco en ${NA[nn]}.`:`${fd(d0)} ${P[TK]} ${SH[a]} your natal ${P[nn]} and focuses on ${NA[nn]}.`});
+    const cp=parts.map(x=>x[0].toUpperCase()+x.slice(1));cp[0]=cp[0][0].toLowerCase()+cp[0].slice(1);S.push({p:9,t:(es?'Los momentos más intensos: ':'The most intense moments: ')+cp.join(' ')})}
+  const rh=hOf(n[C.ruler.k].lon);S.push({p:7,t:C.ruler[L]+(es?` En tu carta, tu ${P[C.ruler.k]} natal está en tu casa ${ROM[rh]}, la de ${HT[rh]}.`:` In your chart, your natal ${P[C.ruler.k]} is in your house ${ROM[rh]}, the house of ${HT[rh]}.`)});
+  if(best){const y=best.a.slice(0,4),y2=best.e.slice(0,4);const yr=y===y2?y:`${y}-${y2.slice(2)}`;const born=birthISO>=best.a&&birthISO<=best.e;
+    S.push({p:5,t:born?(es?`Naciste durante una temporada de ${nm} muy parecida a esta: es un regreso a algo muy tuyo.`:`You were born during a ${nm} season very similar to this one: a return to something very much yours.`):(es?`La temporada de ${nm} que más se parece a esta en tu carta fue en ${yr}. Recordar qué vivías entonces te da pistas de lo que puede volver ahora.`:`The ${nm} season most similar to this one in your chart was ${yr}. Remembering what you lived then gives you clues about what may come back now.`)})}
+  S.push({p:9.5,t:(es?'Por tanto, este tránsito te invita a ':'So this transit invites you to ')+C.act[L][hs]+(LY&&LY.a?(es?`, con la mirada puesta en ${PROFT[L][LY.a.prof.house]}, que es el tema de tu año`:`, keeping an eye on ${PROFT[L][LY.a.prof.house]}, the theme of your year`):'')+'. '+C.ally[L]});
+  const out=S.slice();const len=a=>a.map(x=>x.t).join(' ').length;while(len(out)>3000){let mi=0;out.forEach((x,i)=>{if(x.p<out[mi].p)mi=i});out.splice(mi,1)}
+  return out.map(x=>x.t)}
+function dFullL(ds,L){const m=MES[L][+ds.slice(5,7)-1];return L==='es'?`${+ds.slice(8)} de ${m} de ${ds.slice(0,4)}`:`${m} ${+ds.slice(8)}, ${ds.slice(0,4)}`}
 function summaryM(D,best,birthISO,L,TX,LY){
   const P=PNAME[L],n=D.natal,hOf=l=>houseOf(D.cusps,l),HT=TX.tpl.house[L],NA=TX.tpl.na[L],TR=TX.tpl.tr[L];
   const es=L==='es';const MON=ds=>MES[L][+ds.slice(5,7)-1];
@@ -356,6 +385,6 @@ function seasons(birthISO,ST){
   life.forEach(w=>{ if(!w.r)return; let s=cd(w.a,cur.a)+cd(w.rd,cur.rd)+Math.abs(w.rl-cur.rl)*2+cd(w.dd,cur.dd)+cd(w.e,cur.e); s+=w.leo?0:60; if(s<bs){bs=s;best=w} });
   return {life,best};
 }
-const api={ASCQ,PROFT,summaryM,summaryV,similar,addPassDates,tipOther,summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
+const api={ASCQ,PROFT,summaryT,summaryM,summaryV,similar,addPassDates,tipOther,summary,build,seasons,fmt,houseOf,interp,PNAME,GLYPH,SIGNS,ROM,SG,MES};
 if(typeof module!=='undefined')module.exports=api; else root.KApp=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -262,8 +262,11 @@ def layers(s, rep):
 
 # ---- Tránsito elegible: Marte en Virgo o Venus en Escorpio ----
 TK_JS = r'''
-const TK=window.KTK||'Marte',TKC=TK=='Venus'?'#7fd8b4':TK=='Mercurio'?'#8ec5ff':'#ff7a5c',TKR=TK=='Venus'?'rgba(127,216,180,.45)':TK=='Mercurio'?'rgba(142,197,255,.45)':'rgba(255,122,92,.45)';
+const TK=window.KTK||'Marte',TCF=window.TCFG&&window.TCFG[TK],TKC=TCF?TCF.col:TK=='Venus'?'#7fd8b4':TK=='Mercurio'?'#8ec5ff':'#ff7a5c',TKR=TCF?'rgba('+TCF.rgba+',.45)':TK=='Venus'?'rgba(127,216,180,.45)':TK=='Mercurio'?'rgba(142,197,255,.45)':'rgba(255,122,92,.45)';
 if(TK!='Marte'){document.documentElement.style.setProperty('--mars',TKC);}
+if(TCF){const SW=(o,f)=>{for(const k in o){if(typeof o[k]=='string')o[k]=f(o[k]);else if(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))SW(o[k],f)}};
+  SW(UI.es,t=>t.replace('Marte en Virgo',TCF.name.es).replace(/Marte retrógrado/g,TK+' retrógrado').replace(/Marte/g,TK));
+  SW(UI.en,t=>t.replace('Mars in Virgo',TCF.name.en).replace(/Mars/g,TK=='Júpiter'?'Jupiter':'Saturn'))}
 if(TK=='Mercurio'){const SW=(o,f)=>{for(const k in o){if(typeof o[k]=='string')o[k]=f(o[k]);else if(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))SW(o[k],f)}};
   SW(UI.es,t=>t.replace('Marte en Virgo','Mercurio en Sagitario').replace(/Marte/g,'Mercurio'));
   SW(UI.en,t=>t.replace('Mars in Virgo','Mercury in Sagittarius').replace(/Mars/g,'Mercury'))}
@@ -292,10 +295,10 @@ def transit_mode(s, rep):
     s = rep("  else toast.classList.remove('on');", "  else{toast.classList.remove('on');if(tlab)tlab.hidden=true}", s)
     s = rep('<div class="toastrow"><button class="toast" id="toast"></button></div>', '<div class="toastrow"><span class="tlab" id="tlab" hidden></span><button class="toast" id="toast"></button></div>', s)
     s = s.replace('</style>', '.toastrow{flex-direction:column;align-items:center;gap:6px}.tlab{font-family:"Roboto Flex",sans-serif;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#c9a45c)}</style>', 1)
-    s = rep("'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock']", "TK=='Venus'?'Venus en Escorpio en tu carta':TK=='Mercurio'?'Mercurio en Sagitario en tu carta':'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance',TK=='Venus'?'Venus in Scorpio in your chart':TK=='Mercurio'?'Mercury in Sagittarius in your chart':'Mars in Virgo in your chart','See my clock']", s)
+    s = rep("'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance','Mars in Virgo in your chart','See my clock']", "TCF?TCF.name.es+' en tu carta':TK=='Venus'?'Venus en Escorpio en tu carta':TK=='Mercurio'?'Mercurio en Sagitario en tu carta':'Marte en Virgo en tu carta','Ver mi reloj']:['Your season at a glance',TK=='Venus'?'Venus in Scorpio in your chart':TCF?TCF.name.en+' in your chart':TK=='Mercurio'?'Mercury in Sagittarius in your chart':'Mars in Virgo in your chart','See my clock']", s)
     s = s.replace('Cada rayita es un día', 'Cada raya es un día')
-    s = rep("function sRef(y){return String(y)", "function sRef(y){return (window.KTK=='Venus'?'v-':window.KTK=='Mercurio'?'m-':'')+String(y)", s)
-    s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TK=='Venus'?7:TK=='Mercurio'?8:5)?TKC:'#c9a45c'", s)
+    s = rep("function sRef(y){return String(y)", "function sRef(y){return (window.KTK=='Venus'?'v-':window.KTK=='Mercurio'?'m-':window.KTK=='Júpiter'?'j-':window.KTK=='Saturno'?'s-':'')+String(y)", s)
+    s = rep("fill:s==5?'#ff7a5c':'#c9a45c'", "fill:s==(TCF?TCF.sign:TK=='Venus'?7:TK=='Mercurio'?8:5)?TKC:'#c9a45c'", s)
     s = rep("if(f=='mars')return e.t=='Marte';", "if(f=='mars')return e.t==TK;", s)
     return s
 
