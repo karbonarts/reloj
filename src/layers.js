@@ -75,7 +75,8 @@ function make(ctx){
     out.sort((x,y)=>x.exact[0]-y.exact[0]);
     const now=(Date.now()-b)/Y;out.forEach(e=>{const f=now;const l1=E.bodyLon(e.p,new Date(b+f*864e5)),l2=E.bodyLon(e.p,new Date(b+(f+.02)*864e5));const s1=Math.abs(nm(l1-e.lon)),s2=Math.abs(nm(l2-e.lon));e.nowSep=s1;e.app=s2<s1});
     return PC=out}
-  return {at,houseIn:houseOf,firstLR,progConj}}
+  function srYear(y){const X=sr(y);return {year:y,utc:X.utc,asc:X.cusps[0],ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),sunH:X.natal.Sol.h,start:antiOf(y),end:antiOf(y+1)}}
+  return {at,houseIn:houseOf,firstLR,progConj,srYear}}
 const api={make,RULER};
 if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);

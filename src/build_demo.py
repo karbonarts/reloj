@@ -41,6 +41,9 @@ s = shared.three_tabs(s, rep)
 s = shared.today_and_tips(s, rep)
 s = shared.fix_to(s, rep)  # diario por temporada en pausa
 s = shared.diario_server(s, rep)
+import prog_diary
+s = prog_diary.prog_diary(s, rep)
+s = prog_diary.sr_hist(s, rep)
 s = rep('drawStatic();drawTrack();update();', 'renderSumm();drawStatic();drawTrack();update();', s)
 # leyenda de colores justo debajo del mandala
 s = rep('   <p class="help" id="chipHelp"></p>\n   <div class="legend" id="legend"></div>\n', '   <p class="help" id="chipHelp"></p>\n', s)

@@ -1,0 +1,12 @@
+# Separa las notas de progresiones (ref p-...) en "Mi diario"
+def prog_diary(t, rep):
+    a = "${Object.keys(DSEAS).length?`<h3 class=\"dsh\">${T.sListH}</h3>`+Object.keys(DSEAS).sort().map("
+    t = rep(a, "${Object.keys(DSEAS).filter(r=>!r.startsWith('p-')).length?`<h3 class=\"dsh\">${T.sListH}</h3>`+Object.keys(DSEAS).filter(r=>!r.startsWith('p-')).sort().map(", t)
+    b = "<button type=\"button\" class=\"dsopen\">${T.sOpen}</button></article>`).join(''):''}"
+    t = rep(b, b + """
+  ${Object.keys(DSEAS).filter(r=>r.startsWith('p-')).length?`<h3 class="dsh">${L=='es'?'Mis progresiones':'My progressions'}</h3>`+Object.keys(DSEAS).filter(r=>r.startsWith('p-')).sort((x,y)=>x.slice(-8)<y.slice(-8)?-1:1).map(r=>{const [,a,b,d]=r.split('-');const PC={So:'Sol',Lu:'Luna',Me:'Mercurio',Ve:'Venus',Ma:'Marte',Ju:'Júpiter',Sa:'Saturno',Ur:'Urano',Ne:'Neptuno',Pl:'Plutón'};return `<article class="dent" style="--c:#b9a7ff"><div class="dmeta"><b>${GL[PC[a]]+VS} ☌ ${GL[PC[b]]+VS} · ${esc(dLong(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)))}</b><span class="dasp">${esc(L=='es'?`${PN.es[PC[a]]} ${['Luna','Venus'].includes(PC[a])?'progresada':'progresado'} en conjunción con tu ${PN.es[PC[b]]} natal`:`Progressed ${PN.en[PC[a]]} conjunct your natal ${PN.en[PC[b]]}`)}</span></div><p>${esc(DSEAS[r])}</p></article>`}).join(''):''}""", t)
+    return t
+
+def sr_hist(t, rep):
+    t = rep('<p class="lead" style="margin-top:1em">${esc(F.close)}</p>`}', '<p class="lead" style="margin-top:1em">${esc(F.close)}</p>${window.KSRHIST?window.KSRHIST():\'\'}`}', t)
+    return t

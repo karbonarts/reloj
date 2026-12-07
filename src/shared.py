@@ -169,6 +169,17 @@ def fonts(s, base='fonts/', embed=False):
 
 # ---- Capas: retorno solar + profección, progresiones, tránsitos ----
 LAYERS_CSS = '''
+.srhist{margin-top:3em}
+.srrank{list-style:none;padding:0;margin:.6em 0 1.2em;display:flex;flex-direction:column;gap:6px}
+.srrank li{display:grid;grid-template-columns:1.6em 1.6em 6.6em 2.6em 1fr;align-items:center;gap:6px;font-family:"Roboto Flex",sans-serif;font-size:.95rem}
+.srrank li::before{content:none!important;display:none!important}.srrank li{padding-left:0!important}
+.srrank li.zero{opacity:.45}.rkn{color:var(--gold);text-align:right}.rkg{color:#f5d76e;font-size:1.1rem}.rkc{color:#a9b3a8}
+.rkb{height:6px;border-radius:3px;background:rgba(232,229,218,.08)}.rkb i{display:block;height:100%;border-radius:3px;background:#d98fb0}
+.srlist{display:flex;flex-direction:column}
+.srh{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:10px 0;border-bottom:1px solid rgba(232,229,218,.1)}
+.srh b{font-family:"LEDS Text","Roboto Flex",sans-serif;color:var(--gold);font-weight:400}
+.srh em{font-style:normal;color:#e8e5da}.srh small{display:block;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8;margin-top:2px}
+.srh i{font-style:normal;color:#d98fb0}.srh-cur{background:rgba(217,143,176,.07)}.srh-next{opacity:.75}
 .lydata{font-family:"Roboto Flex",sans-serif;font-size:.78rem;color:#a9b3a8;border-bottom:1px solid rgba(232,229,218,.12);padding-bottom:8px}
 .pglist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .pgi{border:1px solid rgba(232,229,218,.14);border-radius:10px;padding:8px 10px;background:rgba(7,16,13,.35)}
@@ -184,7 +195,7 @@ LAYERS_CSS = '''
 .pgr{display:grid;grid-template-columns:40px 1fr;gap:0 8px;align-items:center;font-family:"Roboto Flex",sans-serif;font-size:.74rem;color:#a9b3a8}
 .pgr b{grid-column:2;font-weight:500;color:#e8e5da;font-size:.8rem}.pgr .bat{grid-row:span 2}
 .pgyr{border-top:1px solid rgba(232,229,218,.1);padding-top:8px}
-.pgnote{display:block;margin-top:8px}.pgnote span{display:block;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
+.pgnote{display:block;margin-top:8px}.pgnote>span:first-child{display:block;font-family:"Roboto Flex",sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
 .pgnote textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid rgba(232,229,218,.2);border-radius:8px;color:#e8e5da;font:inherit;font-size:.92rem;padding:8px;resize:vertical}
 .capas{margin:0 auto 8px;max-width:520px;border:1px solid rgba(201,164,92,.35);border-radius:14px;background:rgba(7,16,13,.55)}
 .capas summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-family:"LEM Pro",sans-serif;font-size:.86rem;color:var(--gold,#c9a45c)}

@@ -244,13 +244,13 @@ function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY
 function dWhen(d){let ds=d.toISOString().slice(0,10);try{if(window.KSRTZ)ds=d.toLocaleDateString('en-CA',{timeZone:window.KSRTZ})}catch(e){}return dFull(ds)}
 // ---- conjunciones progresadas (lista persistente) ----
 let PGC={k:null,n:null};
-function progNode(es){if(!window.KLY||!window.KLY.progConj)return null;const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'');if(PGC.k===key&&PGC.n)return PGC.n;
+const PCOD={Sol:'So',Luna:'Lu',Mercurio:'Me',Venus:'Ve',Marte:'Ma','Júpiter':'Ju',Saturno:'Sa',Urano:'Ur',Neptuno:'Ne','Plutón':'Pl'};
+function progNode(es){if(!window.KLY||!window.KLY.progConj)return null;const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'')+'|'+(DTOK?1:0);if(PGC.k===key&&PGC.n){PGC.n.querySelectorAll('textarea.sj').forEach(t=>{if(t!==document.activeElement&&DSEAS[t.dataset.ref]!=null)t.value=DSEAS[t.dataset.ref]});return PGC.n}
   const L2=es?'es':'en',H=HT[L],P=PN[L],SG2=SIGNS[L],Y=365.2422*864e5,b=new Date(D.inp.date+'T12:00:00Z').getTime(),now=Date.now();
   const ev=window.KLY.progConj();const iso=d=>{try{return d.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}catch(e){return d.toISOString().slice(0,10)}};
   const AQ=(window.KApp&&KApp.ASCQ)?KApp.ASCQ[L2]:null,PF=PROFT[L2];
   const pn=k=>es?(FEM.includes(k)?`${P[k]} progresada`:`${P[k]} progresado`):`Progressed ${P[k]}`;
   const bat=v=>`<span class="bat" style="--c:${PRC}"><i style="width:${Math.max(4,v)}%"></i></span>`;
-  const nk='kb-pn:'+(window.KPERSON||'');let notes={};try{notes=JSON.parse(localStorage.getItem(nk)||'{}')}catch(e){}
   let firstOpen=-1;
   const items=ev.map((e,ix)=>{const ex=e.exact[0],st=e.exit&&now>e.exit.getTime()?'past':(now>=e.enter.getTime()?'now':'next');if(firstOpen<0&&st!=='past')firstOpen=ix;
     const age=Math.floor((ex.getTime()-b)/Y),yr=iso(ex).slice(0,4);
@@ -268,14 +268,36 @@ function progNode(es){if(!window.KLY||!window.KLY.progConj)return null;const key
       const heavy=[e.p,e.n].includes(pr.lord);
       yp=es?`Ese año, a tus ${age} años, ${vb} tu año de casa ${ROM[pr.house]} de profección, en ${SG2[pr.sign]}, el de ${PF[pr.house]}, con ${P[pr.lord]} como regente del año, y tu retorno solar de ${R.year}, con Ascendente en ${SG2[R.ascSign]}${AQ?`: un tono de ${AQ[R.ascSign]}`:''}.${heavy?` Como ${P[pr.lord]} es el regente de ese año y forma parte de esta conjunción, la progresión pesa todavía más.`:''} <span class="adv">Por tanto, esta progresión ${st==='past'?'se expresó':st==='now'?'se expresa':'se expresará'} sobre todo a través de ${PF[pr.house]}, y se nota en ${H[e.h]}.</span>`
         :`That year, at age ${age}, ${vb} your house ${ROM[pr.house]} profection year, in ${SG2[pr.sign]}, ${PF[pr.house]}, with ${P[pr.lord]} as lord of the year, and your ${R.year} solar return, with its Ascendant in ${SG2[R.ascSign]}${AQ?`: a tone of ${AQ[R.ascSign]}`:''}.${heavy?` Since ${P[pr.lord]} rules that year and is part of this conjunction, the progression weighs even more.`:''} <span class="adv">So this progression ${st==='past'?'expressed itself':st==='now'?'expresses itself':'will express itself'} above all through ${PF[pr.house]}, and shows in ${H[e.h]}.</span>`}catch(err){}
-    const k=e.p+'|'+e.n+'|'+iso(ex);
-    const ta=`<label class="pgnote"><span>${st==='next'?(es?'Tus notas para esa fecha':'Your notes for that date'):(es?'¿Qué significó para ti?':'What did it mean to you?')}</span><textarea data-k="${esc(k)}" rows="3" placeholder="${es?'Escribe aquí. Se guarda en este navegador.':'Write here. It is saved in this browser.'}">${esc(notes[k]||'')}</textarea></label>`;
+    const ref='p-'+PCOD[e.p]+'-'+PCOD[e.n]+'-'+iso(ex).replace(/-/g,'');const lab=st==='next'?(es?'Tus notas para esa fecha':'Your notes for that date'):(es?'¿Qué significó para ti?':'What did it mean to you?');
+    const ta=DTOK?`<div class="pgnote sjx"><span>${lab}</span><textarea class="sj" data-ref="${ref}" rows="3" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="pgnote sjx"><span>${lab}</span><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
     return `<details class="pgi pg-${st}"${''}><summary><span class="pgy">${yr}</span><span class="pgt"><b>${GL[e.p]+VS} ☌ ${GL[e.n]+VS}</b> ${ttl}</span><span class="pgs">${stL}</span>${nowB}</summary>${tl}<p>${mean}</p><p>${hs}</p>${yp?`<p class="pgyr"><span class="lysub">${es?'El año en que sucede':'The year it happens'}</span>${yp}</p>`:''}${ta}</details>`});
   const n=document.createElement('article');n.className='lycard pgcard';n.style.setProperty('--c',PRC);
   n.innerHTML=`<span class="eye">${es?'Progresiones · conjunciones':'Progressions · conjunctions'}</span><h3>${es?'Tus conjunciones progresadas':'Your progressed conjunctions'}</h3><p>${es?'Aquí solo cuentan las conjunciones de tus planetas progresados con tus planetas natales, con un orbe de 1° antes y 1° después. Cada una trae tres fechas: cuando entra al orbe, cuando es exacta y cuando sale del orbe. La Luna progresada hace cada contacto en unos meses; los demás planetas tardan uno o dos años.':'Only conjunctions of your progressed planets with your natal planets count here, with an orb of 1° before and 1° after. Each one has three dates: when it enters the orb, when it is exact and when it leaves the orb. The progressed Moon makes each contact in a few months; the other planets take one or two years.'}</p><div class="pglist">${items.join('')}</div>`;
   if(firstOpen>=0){const d=n.querySelectorAll('details.pgi')[firstOpen];if(d)d.open=true}
-  n.addEventListener('input',ev2=>{const t=ev2.target.closest('textarea[data-k]');if(!t)return;notes[t.dataset.k]=t.value;try{localStorage.setItem(nk,JSON.stringify(notes))}catch(e){}});
   PGC={k:key,n};return n}
+// ---- historial público de retornos solares (pestaña Temporadas) ----
+let SRHC={k:null,h:''};
+window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';const key=(window.KPERSON||'')+'|'+L+'|'+(window.KSRCITY||'');if(SRHC.k===key)return SRHC.h;
+  const es=L=='es',L2=es?'es':'en',SG2=SIGNS[L],H=HT[L],AQ=(window.KApp&&KApp.ASCQ)?KApp.ASCQ[L2]:null,PF=PROFT[L2];
+  const by=+D.inp.date.slice(0,4),now=new Date(),cy=now.getUTCFullYear();const iso=d=>d.toISOString().slice(0,10);
+  const list=[];for(let y=by+1;y<=cy+1;y++){try{list.push(window.KLY.srYear(y))}catch(e){}}
+  const st=R=>now<R.utc?'next':(now>=R.start&&now<R.end)?'cur':(now<R.start?'cast':'past');
+  const cnt=Array(12).fill(0);list.forEach(R=>{if(st(R)!=='next')cnt[R.ascSign]++});const tot=cnt.reduce((a,b)=>a+b,0);
+  const last={};list.forEach(R=>{if(st(R)!=='next')last[R.ascSign]=R.year});
+  const rk=[...Array(12).keys()].sort((a,b)=>cnt[b]-cnt[a]||(last[b]||0)-(last[a]||0)||a-b);
+  const top=rk[0];const city=(window.KSRCITY||'').split(',')[0];
+  const rows=list.slice().reverse().map(R=>{const s=st(R),age=R.year-by;const dg=Math.floor(R.asc%30);
+    const tag={next:es?'Por venir':'Coming up',cur:es?'Vigente':'Active now',cast:es?'Ya trazado, entra en vigor en tu anticumpleaños':'Already cast, takes effect at your anti-birthday',past:''}[s];
+    return `<div class="srh srh-${s}"><b>${R.year}</b><span><em>${es?'Ascendente':'Ascendant'} ${SG2[R.ascSign]} ${dg}°</em> · ${es?`sobre tu casa ${ROM[R.ascNatH]} natal`:`over your natal house ${ROM[R.ascNatH]}`}<small>${es?`${age} años · año de casa ${ROM[age%12+1]} · activo del ${dFull(iso(R.start))} al ${dFull(iso(R.end))}`:`age ${age} · house ${ROM[age%12+1]} year · active from ${dFull(iso(R.start))} to ${dFull(iso(R.end))}`}${tag?` · <i>${tag}</i>`:''}</small></span></div>`}).join('');
+  const rkH=rk.map((k,i)=>`<li class="${cnt[k]?'':'zero'}"><span class="rkn">${i+1}</span><span class="rkg">${SG[k]+VS}</span><span class="rks">${SG2[k]}</span><span class="rkc">(${cnt[k]})</span><span class="rkb"><i style="width:${tot?Math.round(cnt[k]/cnt[top]*100):0}%"></i></span></li>`).join('');
+  const zeros=rk.filter(k=>!cnt[k]).map(k=>SG2[k]);
+  const sum=es?`De tus ${tot} retornos solares hasta hoy, el Ascendente que más se repite es ${SG2[top]}, ${cnt[top]} ${cnt[top]==1?'vez':'veces'}${AQ?`: muchos de tus años han tenido un tono de ${AQ[top]}`:''}.${zeros.length?` Todavía no has tenido un año con Ascendente en ${zeros.length>1?zeros.slice(0,-1).join(', ')+' ni en '+zeros[zeros.length-1]:zeros[0]}.`:''}`
+    :`Of your ${tot} solar returns so far, the Ascendant that repeats the most is ${SG2[top]}, ${cnt[top]} ${cnt[top]==1?'time':'times'}${AQ?`: many of your years have had a tone of ${AQ[top]}`:''}.${zeros.length?` You have not yet had a year with the Ascendant in ${zeros.length>1?zeros.slice(0,-1).join(', ')+' or '+zeros[zeros.length-1]:zeros[0]}.`:''}`;
+  const h=`<section class="srhist"><span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">${es?'Tus retornos solares':'Your solar returns'}</span><h2 class="sec">${es?'Tu historial de retornos solares':'Your solar return history'}</h2>
+    <p class="lead">${es?`Cada año, en tu cumpleaños, el Sol vuelve al grado exacto donde estaba al nacer. El Ascendente de ese momento marca el tono del año, que actúa de tu anticumpleaños al siguiente. Aquí están todos tus retornos, desde tu primer cumpleaños, calculados en ${esc(city)}. Si pasaste algún cumpleaños en otra ciudad, el Ascendente de ese año puede cambiar.`:`Every year, on your birthday, the Sun returns to the exact degree it held when you were born. The Ascendant of that moment sets the tone of the year, which acts from your anti-birthday to the next. Here are all your returns, from your first birthday, calculated for ${esc(city)}. If you spent a birthday in another city, that year's Ascendant may change.`}</p>
+    <h3 class="sub">${es?'Tu ranking de Ascendentes de retorno':'Your ranking of return Ascendants'}</h3><p class="lead">${sum}</p><ol class="srrank">${rkH}</ol>
+    <h3 class="sub">${es?'Año por año, del más reciente hacia atrás':'Year by year, from the most recent back'}</h3><div class="srlist">${rows}</div></section>`;
+  SRHC={k:key,h};return h};
 function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&!(LY.lr&&window.KMASTER)&&(TK=='Marte'||LY.tr===false)){box.innerHTML='';return}
   const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
   const pt=(t)=>`<span class="adv">${t}</span>`;
