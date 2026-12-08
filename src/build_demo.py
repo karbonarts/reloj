@@ -90,6 +90,9 @@ def J(path):
 data = '<script>window.KTABS=%s;window.KST=%s;window.KSTV=%s;window.KSTM=%s;window.KSTJ=%s;window.KSTS=%s;window.KTX=%s;window.KCITIES=%s;</script>' % (
     J('/home/claude/demo/tabs.json'), J('/home/claude/demo/static.json'), J('/home/claude/venus/static_venus.json'), J('/home/claude/mercury/static_mercury.json'), J('/home/claude/slow/static_jupiter.json'), J('/home/claude/slow/static_saturn.json'), J('/home/claude/demo/texts.json'), J('/home/claude/demo/cities.json'))
 s = rep('</body>', '<script>%s</script>\n<script>%s</script>\n<script>%s</script>\n%s\n<script>%s</script>\n</body>' % (LIB, ENG, APP, data, UIJS), s)
+s = rep('</body>', '<script>%s</script>\n</body>' % open('/home/claude/demo/ux.js').read(), s)
+s = rep('</style>', open('/home/claude/demo/ux.css').read() + '\n</style>', s)
+s = s.replace('</title>', '</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07100d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Reloj">', 1)
 assert '—' not in s.replace(LIB, '')
 open('/home/claude/demo/index.html', 'w').write(s)
 print(len(s) // 1024, 'KB')
