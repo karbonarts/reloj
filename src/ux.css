@@ -60,3 +60,15 @@ body.mode-ciclo #uxbrand{display:inline}
 
 .uxhoy .uxhint{margin-top:.7em;font-size:.8rem;color:var(--muted);line-height:1.45}
 .uxhoy .uxhint button{font:inherit;color:var(--gold);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+
+.proflist{list-style:none;margin:12px 0 0;padding:0}
+.proflist li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.proflist li b{flex:0 0 38px;font:600 1rem/1.3 var(--ui,system-ui);color:#f5d76e}
+.proflist li span{display:flex;flex-direction:column;gap:4px}
+.proflist li em{font-style:normal}
+.proflist li small{color:var(--muted);font-size:.8rem;line-height:1.5}
+.proflist li small i{opacity:.6;font-style:normal}
+.proflist li small u{color:#f5d76e;text-decoration:none;font-weight:600}
+.proflist li.on{background:rgba(245,215,110,.06);border-radius:10px;padding-left:8px}
+.proflist li::before{display:none!important;content:none!important}
+.proflist li{padding-left:8px!important;margin-left:0!important}

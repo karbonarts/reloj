@@ -388,8 +388,10 @@ function KTLRHIST(){const K=window.KLY;if(!K||!K.tlrAt)return '';const es=L=='es
     <h3 class="sub">${es?'Ranking de Ascendentes terciarios':'Ranking of tertiary Ascendants'}</h3><ol class="srrank">${rkH}</ol>
     <h3 class="sub">${es?'Capítulo por capítulo, del más reciente hacia atrás':'Chapter by chapter, from the most recent back'}</h3><div class="srlist">${rows}</div><button type="button" class="srmore"></button></section>`}
 function renderLifeL(){const box=document.getElementById('life');if(!box)return;const t=document.createElement('div');t.className='lifetr';while(box.firstChild)t.appendChild(box.firstChild);
-  const trOn=LY.tr!==false;if(LY.tlr&&window.KMASTER)box.insertAdjacentHTML('beforeend',KTLRHIST());if(LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST());
+  const trOn=LY.tr!==false,F=window.KCYF;if(LY.sr&&F!='prof')box.insertAdjacentHTML('beforeend',window.KSRHIST());if(LY.sr&&F!='sr')box.insertAdjacentHTML('beforeend',KPROFHIST());
   if(LY.prog){const n=progNode(L=='es','t');if(n){n.classList.add('pglife');box.appendChild(n)}}
+  if(LY.lr&&window.KMASTER)box.insertAdjacentHTML('beforeend',`<section class="srhist lrhist">${lrCard(L=='es',LT[L],HT[L],PN[L],SIGNS[L])}</section>`);
+  if(LY.tlr&&window.KMASTER)box.insertAdjacentHTML('beforeend',KTLRHIST());
   if(trOn)box.appendChild(t);if(!LY.sr)box.insertAdjacentHTML('beforeend',window.KSRHIST())}
 let SRSHOW=3;
 function srShowApply(){document.querySelectorAll('.srlist').forEach(l=>{const SH=+(l.dataset.show||3);const rows=l.querySelectorAll('.srh');rows.forEach((r,i)=>r.hidden=i>=SH);const b=l.parentElement.querySelector('.srmore');if(b){const rest=rows.length-SH;b.hidden=rows.length<=3;b.textContent=rest>0?(L=='es'?`Ver más (${Math.min(10,rest)})`:`See more (${Math.min(10,rest)})`):(L=='es'?'Cerrar':'Close')}})}
@@ -466,3 +468,11 @@ window.KredrawLayers=()=>update();
 document.addEventListener('click',e=>{const c=document.getElementById('capas');if(!c||!c.open)return;if(e.composedPath().includes(c))return;c.open=false},true);
 
 window.KCY={set(o){Object.assign(LY,o);try{localStorage.setItem('kb-capas',JSON.stringify(LY))}catch(e){}renderCapas();drawTrack();update();try{renderLife();renderDList()}catch(e){}},LY:()=>LY,redraw(){update()},master:()=>!!window.KMASTER};
+
+function KPROFHIST(){if(!D||!D.inp)return '';const es=L=='es',PF=PROFT[es?'es':'en'];const [by,bm,bd]=D.inp.date.split('-').map(Number);
+  const td=new Date(),age=td.getFullYear()-by-((td.getMonth()+1<bm||(td.getMonth()+1==bm&&td.getDate()<bd))?1:0),cur=age%12+1;
+  const rows=[];for(let k=0;k<12;k++){const h=(cur-1+k)%12+1;const ys=[];for(let a=h-1;a<=age+12;a+=12)ys.push([a,by+a]);
+    rows.push(`<li class="${h==cur?'on':''}"><b>${ROM[h]}</b><span><em>${PF[h]}</em><small>${ys.map(([a,y])=>a==age?`<u>${y} (${es?'ahora':'now'})</u>`:a>age?`<i>${y}</i>`:y).join(' · ')}</small></span></li>`)}
+  return `<section class="srhist profhist"><span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#f5d76e">${es?'Tus profecciones':'Your profections'}</span><h2 class="sec">${es?'Tus años por casa':'Your years by house'}</h2>
+    <p class="lead">${es?`Cada cumpleaños se enciende una casa, en orden, igual para todas las personas. Tienes ${age} años: es tu año de casa ${ROM[cur]}. Aquí ves en qué años se encendió y se encenderá cada casa, empezando por la actual.`:`Each birthday one house lights up, in order, the same for everyone. You are ${age}: this is your house ${ROM[cur]} year. Here you see the years each house lit up and will light up, starting with the current one.`}</p>
+    <ol class="proflist">${rows.join('')}</ol></section>`}
