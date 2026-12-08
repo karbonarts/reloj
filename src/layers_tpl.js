@@ -232,10 +232,16 @@ function lordCard(R,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`,su
         (lines.length?`</p>${(()=>{const evF=ev.filter(e=>k!=='Sol'||e.t!=='ing'),ref=(window.KCYD&&LY.tr===false)?new Date(window.KCYD+'T12:00:00Z'):new Date();
           let idx=-1;evF.forEach((e,i)=>{if(new Date(e.d)<=ref)idx=i});
           const what=e=>e.t==='ing'?(es?`${e.back?'Regresa a':'Entra a'} ${sgOf(e.lon)}`:`${e.back?'Goes back to':'Enters'} ${sgOf(e.lon)}`):e.t==='R'?(es?`Retrógrad${fem(k)?'a':'o'} en ${Math.floor(e.lon%30)}° de ${sgOf(e.lon)}`:`Retrograde at ${Math.floor(e.lon%30)}° ${sgOf(e.lon)}`):(es?`Directo en ${Math.floor(e.lon%30)}° de ${sgOf(e.lon)}`:`Direct at ${Math.floor(e.lon%30)}° ${sgOf(e.lon)}`);
-          const now=`<tr class="lpnow"><td colspan="3"><span>▶ ${es?'Estás aquí':'You are here'} · ${fm(ref)}</span>${lordNow(k,ref,es,H,P)}</td></tr>`;
-          let rows='';if(idx<0)rows+=now;
+          const PC2={Sol:'So',Luna:'Lu',Mercurio:'Me',Venus:'Ve',Marte:'Ma','Júpiter':'Ju',Saturno:'Sa'}[k]||'X',ymd=d=>{d=new Date(d);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+          const strip=i=>{const cur=i===idx||(idx<0&&i===-1),e=evF[i],dt=cur?ref:(e?new Date(e.d):ref),st=cur?'now':i<idx?'past':'next';
+            const lab=cur?`▶ ${es?'Estás aquí':'You are here'} · ${fm(ref)}`:`${es?'Etapa':'Stage'} ${i+1} ${es?'de':'of'} ${evF.length} · ${fm(dt)} · ${st==='past'?(es?'ya pasó':'past'):(es?'por venir':'coming up')}`;
+            const ref2=e?'l-'+PC2+'-'+ymd(e.d):null,dq=st==='now'?(es?'¿Qué está pasando en esta etapa?':'What is happening in this stage?'):(es?'¿Qué pasó en esta etapa?':'What happened in this stage?');
+            const box=!ref2||st==='next'?'':DTOK?`<div class="sjx lpnote"><label>${dq}</label><textarea class="sj" data-ref="${ref2}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref2]||'')}</textarea><span class="sjst" data-ref="${ref2}"></span></div>`:`<div class="sjx lpnote"><label>${dq}</label><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
+            return `<tr class="lpnow s${st}" data-i="${i}"${cur?'':' hidden'}><td colspan="3"><span class="lphd"><button type="button" class="lpnav" data-d="-1" aria-label="${es?'Etapa anterior':'Previous stage'}">‹</button><em>${lab}</em><button type="button" class="lpnav" data-d="1" aria-label="${es?'Etapa siguiente':'Next stage'}">›</button></span>${lordNow(k,dt,es,H,P)}${box}${cur?'':`<button type="button" class="lpback">${es?'Volver a hoy':'Back to today'}</button>`}</td></tr>`};
+          const now=strip(idx);
+          let rows='';if(idx<0)rows+=strip(-1).replace(' hidden','');
           const MS=es?['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],fs=d=>{d=new Date(d);return `${d.getDate()} ${MS[d.getMonth()]} ${d.getFullYear()}`};
-          evF.forEach((e,i)=>{rows+=`<tr class="${i<idx?'past':i===idx?'cur':''} ${e.t==='R'?'rx':e.t==='D'?'dx':''}"><td>${fs(e.d)}</td><td>${what(e)}</td><td>${ROM[signHouse(e.lon)]}</td></tr>`;if(i===idx)rows+=now});
+          evF.forEach((e,i)=>{rows+=`<tr class="lprow ${i<idx?'past':i===idx?'cur sel':''} ${e.t==='R'?'rx':e.t==='D'?'dx':''}" data-i="${i}"><td>${fs(e.d)}</td><td>${what(e)}</td><td>${ROM[signHouse(e.lon)]}</td></tr>`;rows+=i===idx?now:strip(i)});
           return `<p class="lpstage">${idx<0?(es?'Su recorrido de este año aún no empieza.':'Its path this year has not started yet.'):(es?`Vas en la etapa ${idx+1} de ${evF.length} de su recorrido.`:`You are at stage ${idx+1} of ${evF.length} of its path.`)}</p><div class="lptw"><table class="lptab"><thead><tr><th>${es?'Fecha':'Date'}</th><th>${es?'Qué pasa':'What happens'}</th><th>${es?'Casa':'House'}</th></tr></thead><tbody>${rows}</tbody></table></div>`})()}<p>`:'')}
     o+=`<p>${sub(P[k])}${PBIO[es?'es':'en'][k]} ${rel}</p><p>${sub(es?`El paso de ${P[k]} durante tu año`:`${P[k]}'s path through your year`)}${path}</p>`});
   o+=`<p>${pt(es?`Por tanto, cada vez que ${ks.map(k=>P[k]).join(es?' o ':' or ')} se mueva en el cielo, tu año lo resiente: sus estaciones y cambios de signo son tus fechas para revisar y decidir.`:`So whenever ${ks.map(k=>P[k]).join(' or ')} moves in the sky, your year feels it: its stations and sign changes are your dates to review and decide.`)}</p>`;
@@ -357,8 +363,10 @@ function KexpLines(refs){const es=L=='es',P=PN[L],out=[];const PC={So:'Sol',Lu:'
   out.push((es?'Descargado el ':'Downloaded on ')+dFull(new Date().toLocaleDateString('en-CA')));
   const ks=Object.keys(DSEAS);
   if(refs&&refs.length){hd(es?'Notas por día':'Notes by day');refs.forEach(r=>{let a=null;try{a=mainAsp(dayIndex(r))}catch(e){}out.push(dLong(r)+(a?' · '+UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]):''));out.push(DNOTES[r]);out.push('')})}
-  const seas=ks.filter(r=>!/^[pcrtq]-/.test(r)).sort();
+  const seas=ks.filter(r=>!/^[pcrtql]-/.test(r)).sort();
   if(seas.length){hd(es?'Temporadas pasadas':'Past seasons');seas.forEach(r=>{const v=r.startsWith('v-'),m=r.startsWith('m-'),jj=r.startsWith('j-'),ss=r.startsWith('s-'),y=(v||m||jj||ss)?r.slice(2):r;const tr=v?(es?'Venus en Escorpio':'Venus in Scorpio'):m?(es?'Mercurio en Sagitario':'Mercury in Sagittarius'):jj?TCFG['Júpiter'].name[L]:ss?TCFG['Saturno'].name[L]:(es?'Marte en Virgo':'Mars in Virgo');out.push(tr+' · '+y.replace('-','–'));out.push(DSEAS[r]);out.push('')})}
+  const lp=ks.filter(r=>r.startsWith('l-')).sort((a,b)=>a.slice(-8)<b.slice(-8)?-1:1);
+  if(lp.length){hd(es?'Regente del año':'Ruler of the year');lp.forEach(r=>{const [,a,d]=r.split('-');out.push(`${P[PC[a]]||a} · ${es?'etapa del':'stage of'} ${dFull(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6))}`);out.push(DSEAS[r]);out.push('')})}
   const pg=ks.filter(r=>r.startsWith('p-')).sort((a,b)=>a.slice(-8)<b.slice(-8)?-1:1);
   if(pg.length){hd(es?'Progresiones':'Progressions');pg.forEach(r=>{const [,a,b,d]=r.split('-');const pa=PC[a],pb=PC[b];out.push((es?`${P[pa]} ${FEM.includes(pa)?'progresada':'progresado'} en conjunción con tu ${P[pb]} natal`:`Progressed ${P[pa]} conjunct your natal ${P[pb]}`)+' · '+dFull(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)));out.push(DSEAS[r]);out.push('')})}
   const sr=ks.filter(r=>r.startsWith('r-')).sort();
@@ -506,3 +514,10 @@ function lordNow(k,ref,es,H,P){try{const E=window.KEngine;const l=E.bodyLon(k,re
 
 function signHouse(lon){const sg=Math.floor(lon/30),c=D.cusps,hs=[];for(let i=0;i<12;i++)if(Math.floor(c[i]/30)===sg)hs.push(i+1);
   if(!hs.length)return houseOf(lon);let h=hs[0];hs.forEach(x=>{if(((lon-c[x-1]+360)%360)<30&&lon%30>=c[x-1]%30)h=x});return h}
+
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;const tab=t.closest('.lptab');if(!tab)return;
+  const show=i=>{const n=tab.querySelector(`tr.lpnow[data-i="${i}"]`);if(!n)return;tab.querySelectorAll('tr.lpnow').forEach(x=>x.hidden=x!==n);tab.querySelectorAll('tr.lprow').forEach(x=>x.classList.toggle('sel',x.dataset.i==String(i)));n.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  const cur=()=>{const n=[...tab.querySelectorAll('tr.lpnow')].find(x=>!x.hidden);return n?+n.dataset.i:0};
+  if(t.closest('.lpnav')){const max=tab.querySelectorAll('tr.lprow').length-1;show(Math.max(0,Math.min(max,cur()+ +t.closest('.lpnav').dataset.d)));return}
+  if(t.closest('.lpback')){const c=tab.querySelector('tr.lprow.cur');show(c?+c.dataset.i:-1);return}
+  const r=t.closest('tr.lprow');if(r)show(+r.dataset.i)});
