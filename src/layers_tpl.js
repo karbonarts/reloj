@@ -448,12 +448,12 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     const t=es?`Tu Sol progresado está en ${fmt(ps.Sol.lon)}, en tu casa ${ROM[ps.Sol.h]}, la de ${H[ps.Sol.h]}: es hacia donde madura tu identidad estos años. Tu Luna progresada recorre ${SG2[G.moonSign]} en tu casa ${ROM[mH]} y entra a ${SG2[G.moonNextSign]} hacia el ${dFull(G.moonNext)}.${asp.length?' Ahora mismo '+asp.join(', y ')+'.':''} ${pt(`Por tanto, tu necesidad emocional de esta etapa pasa por ${H[mH]}; ahí vale la pena poner atención y cuidado.`)}`
       :`Your progressed Sun is at ${fmt(ps.Sol.lon)}, in your house ${ROM[ps.Sol.h]}, ${H[ps.Sol.h]}: that is where your identity is maturing these years. Your progressed Moon is moving through ${SG2[G.moonSign]} in your house ${ROM[mH]} and enters ${SG2[G.moonNextSign]} around ${dFull(G.moonNext)}.${asp.length?' Right now '+asp.join(', and ')+'.':''} ${pt(`So your emotional need in this stage runs through ${H[mH]}; that is where attention and care pay off.`)}`;
     const pgB=(()=>{try{const t=new Date(ds+'T12:00:00Z'),c=window.KLY.progConj().find(c=>new Date(c.enter)<=t&&t<=new Date(c.exit));if(!c)return '';const ar=es?(FEM.includes(c.p)?`Tu ${P[c.p]} progresada sobre tu ${P[c.n]}`:`Tu ${P[c.p]} progresado sobre tu ${P[c.n]}`):`Your progressed ${P[c.p]} on your ${P[c.n]}`;return cyBat(Math.round((t-new Date(c.enter))/(new Date(c.exit)-new Date(c.enter))*100),PRC,(es?'Pila de la progresión activa: ':'Active progression battery: ')+ar,es)}catch(e){return ''}})();
-    out+=`<article class="lycard" style="--c:${PRC}"><span class="eye">${T.progEye}</span><h3>${T.progH}</h3>${pgB}${pgIntro(es)}<p>${t}</p></article>`}
+    out+=`<article class="lycard pgcard" style="--c:${PRC}"><span class="eye">${T.progEye}</span><h3>${T.progH}</h3>${pgB}${pgIntro(es)}<p>${t}</p></article>`}
   const trOn=LY.tr!==false,tc=!trOn?'':TK=='Venus'?venusCard(ds,es,T,H,P,SG2):TK=='Mercurio'?mercuryCard(ds,es,T,H,P,SG2):(window.TCFG&&window.TCFG[TK])?slowCard(ds,es,T,H,P,SG2):'';
-  if(LY.lr&&window.KMASTER)out=lrCard(es,T,H,P,SG2)+out+tc;else out=tc+out;
-  const tlrOn=LY.tlr&&window.KMASTER;if(tlrOn)out=tlrCard(ds,es,T,H,P,SG2)+out;
+  out=tc+out;if(LY.lr&&window.KMASTER)out+=lrCard(es,T,H,P,SG2);
+  const tlrOn=LY.tlr&&window.KMASTER;if(tlrOn)out+=tlrCard(ds,es,T,H,P,SG2);
   box.innerHTML=out;
-  if(LY.prog&&X){const n=progNode(es);if(n)box.appendChild(n)}
+  if(LY.prog&&X){const n=progNode(es);if(n){const pc=box.querySelector('.pgcard');if(pc)pc.after(n);else box.appendChild(n)}}
   if(tlrOn){const n=tlrNode(ds,es);if(n){const c=box.querySelector('.tlrcard');if(c)c.after(n);else box.appendChild(n)}}
   const sc=box.querySelector('.srcity');if(sc){const bx=sc.querySelector('.srbox'),inp=sc.querySelector('.srin'),sg=sc.querySelector('.srsug');
     sc.querySelector('.srchg').onclick=()=>{bx.hidden=!bx.hidden;if(!bx.hidden)inp.focus()};
