@@ -22,3 +22,38 @@
 .capas summary small .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .capas summary small .cnm{margin-left:4px;letter-spacing:.04em;text-transform:none;color:var(--ink)}
 @media (display-mode:standalone){body{padding-bottom:env(safe-area-inset-bottom)}}
+#capas{display:none!important}
+.uxmode{margin:2px 0 10px}
+.uxseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03)}
+.uxseg button{font:600 .9rem/1 var(--ui,system-ui);letter-spacing:.03em;color:var(--muted);background:transparent;border:0;border-radius:999px;padding:12px 8px;cursor:pointer;min-height:44px}
+.uxseg button.on{color:#07100d;background:var(--gold)}
+.uxsub{margin:6px 4px 0;font-size:.82rem;line-height:1.4;color:var(--muted);text-align:center}
+.uxtec .uxsub{text-align:left}
+.uxtc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.uxtc::-webkit-scrollbar{display:none}
+.uxtc button{flex:0 0 auto;display:flex;align-items:center;gap:6px;font:500 .8rem/1 var(--ui,system-ui);color:var(--muted);background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:999px;padding:9px 13px;cursor:pointer;min-height:38px}
+.uxtc button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.uxtc button.on{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 0 1px var(--c) inset}
+.uxtec{margin:0 0 10px}
+.uxhoy .uxrow{display:flex;align-items:center;gap:10px;margin:.55em 0 0}
+.uxhoy .uxrow i{flex:0 0 8px;height:8px;border-radius:50%;background:var(--c)}
+.uxhoy .uxrow span{flex:1}
+.uxhoy .uxver{flex:0 0 auto;font:600 .72rem/1 var(--ui,system-ui);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer}
+.uxcy{display:none;text-align:center;margin:10px 0 4px}
+.uxcyl{display:block;font:600 .66rem/1 var(--ui,system-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.uxcyr{display:flex;align-items:center;justify-content:center;gap:6px}
+.uxcyr b{min-width:120px;font-size:1.05rem;font-weight:500}
+.uxcyr button,.uxcyh{font:500 1rem/1 var(--ui,system-ui);color:var(--ink);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:999px;width:40px;height:40px;cursor:pointer}
+.uxcyh{width:auto;padding:0 16px;margin-top:8px;font-size:.8rem;color:var(--gold)}
+body.mode-ciclo .uxcy{display:block}
+body.mode-tr #uxtec{display:none}
+body.mode-ciclo #uxpl,body.mode-ciclo #live,body.mode-ciclo #v-reloj .side,body.mode-ciclo #v-reloj .infosec,body.mode-ciclo #v-reloj .months,body.mode-ciclo #dbox,body.mode-ciclo #v-reloj .toastrow,body.mode-ciclo #v-reloj .bar,body.mode-ciclo #chipHelp{display:none!important}
+
+#uxbrand{display:none}
+body.mode-ciclo .topbar .brand span[data-t=h1]{display:none}
+body.mode-ciclo #uxbrand{display:inline}
+.uxcy{margin:0 0 10px}
+
+.uxhoy .uxbat{display:flex;align-items:center;gap:8px;margin-top:5px;font:500 .72rem/1 var(--ui,system-ui);font-style:normal;color:var(--muted)}
+.uxhoy .uxbat u{display:block;flex:0 0 90px;height:8px;border-radius:4px;border:1px solid var(--line);overflow:hidden;text-decoration:none}
+.uxhoy .uxbat s{display:block;height:100%;background:var(--c);text-decoration:none}
