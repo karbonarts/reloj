@@ -77,7 +77,7 @@ function showDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}
 $('iNoTime').addEventListener('change',()=>{$('iTime').disabled=$('iNoTime').checked});
 
 window.KMASTER=(()=>{try{return localStorage.getItem('kb-master')==='1'}catch(e){return false}})();
-(()=>{const m=/^#m=(.+)$/.exec(location.hash||'');if(m){const c=decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9]/g,'');history.replaceState(null,'',location.pathname+location.search);if(typeof cyrb==='function'&&cyrb('km:'+c,31)==='1osikdwkhju'&&cyrb('kq:'+c,97)==='2cgbt6sk7wp'){window.KMASTER=true;UNL=true;try{localStorage.setItem('kb-master','1');localStorage.setItem('kb-cupon','1')}catch(e){}}}})();
+(()=>{const m=/^#m=(.+)$/.exec(location.hash||'');if(m){const c=decodeURIComponent(m[1]).toUpperCase().replace(/[^A-Z0-9]/g,'');history.replaceState(null,'',location.pathname+location.search);if(typeof cyrb==='function'&&cyrb('km:'+c,31)==='1osikdwkhju'&&cyrb('kq:'+c,97)==='2cgbt6sk7wp'){window.KMASTER=true;UNL=true;try{localStorage.setItem('kb-master','1');localStorage.setItem('kb-cupon','1')}catch(e){}try{if(!localStorage.getItem('kb-diario-tok'))fetch((window.KAPI||'https://karbonarts.com/reloj-api/api.php')+'?a=master',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})}).then(r=>r.json()).then(j=>{if(j&&j.token){localStorage.setItem('kb-diario-tok',j.token);localStorage.setItem('kb-diario-ai',j.consent_ai?'1':'0');location.reload()}}).catch(()=>{})}catch(e){}}}})();
 window.KTK=(()=>{try{const v=(sessionStorage.getItem('ktr')||localStorage.getItem('ktr'));return ['Venus','Mercurio','Júpiter','Saturno'].includes(v)?v:'Marte'}catch(e){return 'Marte'}})();
 function compute(inp){
   const r=C.c[inp.city];const tz=C.tz[r[4]];
