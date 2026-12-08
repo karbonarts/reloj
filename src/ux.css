@@ -72,3 +72,31 @@ body.mode-ciclo #uxbrand{display:inline}
 .proflist li.on{background:rgba(245,215,110,.06);border-radius:10px;padding-left:8px}
 .proflist li::before{display:none!important;content:none!important}
 .proflist li{padding-left:8px!important;margin-left:0!important}
+
+.lpstage{margin:.6em 0 .4em!important;font-size:.85rem;color:var(--muted)}
+.lptw{overflow-x:auto;margin:0 0 .6em}
+.lptab{width:100%;border-collapse:collapse;font-size:.85rem;line-height:1.35}
+.lptab th{text-align:left;font:600 .62rem/1 var(--ui,system-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.lptab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.lptab td:first-child{white-space:nowrap;color:var(--muted)}
+.lptab td:last-child{text-align:center;color:var(--c,#e8b6d0);font-weight:600}
+.lptab tr.past td{opacity:.45}
+.lptab tr.rx td:nth-child(2){color:#ff9b8a}
+.lptab tr.dx td:nth-child(2){color:#7fd8b4}
+.lptab tr.cur td{background:rgba(232,182,208,.12);opacity:1}
+.lptab tr.cur td:first-child{color:var(--ink)}
+.lptab tr.lpnow td{padding:0;border:0}
+.lptab tr.lpnow span{display:block;margin:4px 0;padding:6px 10px;border-radius:8px;background:#e8b6d0;color:#07100d;font:700 .72rem/1 var(--ui,system-ui);letter-spacing:.08em;text-transform:uppercase}
+
+.pgr.nobat{grid-template-columns:1fr;gap:0;margin-bottom:4px}
+.pgr.nobat b{grid-column:1}
+.lptab tr.cur td{background:rgba(232,182,208,.16)}
+
+.lptab .lpkw{margin:0 0 8px;padding:10px 12px;border:1px solid #e8b6d0;border-top:0;border-radius:0 0 10px 10px;background:rgba(232,182,208,.06)}
+.lptab .lpkw p{margin:0 0 .4em!important;font-size:.88rem;line-height:1.4}
+.lptab .lpkw p:last-child{margin:0!important}
+.lptab .lpkw b{color:#e8b6d0;font-weight:600}
+.lptab .lpkw .lpmo{color:var(--muted);font-size:.82rem}
+.lptab .lpkw .lpmo.R{color:#ff9b8a}.lptab .lpkw .lpmo.pre,.lptab .lpkw .lpmo.post{color:#d9c38a}
+.lptab tr.lpnow span{border-radius:8px 8px 0 0!important;margin-bottom:0!important}
+.lptab tr.lpnow td{white-space:normal!important;text-align:left!important;color:var(--ink)!important;font-weight:400!important}

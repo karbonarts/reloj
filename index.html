@@ -563,6 +563,34 @@ body.mode-ciclo #uxbrand{display:inline}
 .proflist li::before{display:none!important;content:none!important}
 .proflist li{padding-left:8px!important;margin-left:0!important}
 
+.lpstage{margin:.6em 0 .4em!important;font-size:.85rem;color:var(--muted)}
+.lptw{overflow-x:auto;margin:0 0 .6em}
+.lptab{width:100%;border-collapse:collapse;font-size:.85rem;line-height:1.35}
+.lptab th{text-align:left;font:600 .62rem/1 var(--ui,system-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.lptab td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.lptab td:first-child{white-space:nowrap;color:var(--muted)}
+.lptab td:last-child{text-align:center;color:var(--c,#e8b6d0);font-weight:600}
+.lptab tr.past td{opacity:.45}
+.lptab tr.rx td:nth-child(2){color:#ff9b8a}
+.lptab tr.dx td:nth-child(2){color:#7fd8b4}
+.lptab tr.cur td{background:rgba(232,182,208,.12);opacity:1}
+.lptab tr.cur td:first-child{color:var(--ink)}
+.lptab tr.lpnow td{padding:0;border:0}
+.lptab tr.lpnow span{display:block;margin:4px 0;padding:6px 10px;border-radius:8px;background:#e8b6d0;color:#07100d;font:700 .72rem/1 var(--ui,system-ui);letter-spacing:.08em;text-transform:uppercase}
+
+.pgr.nobat{grid-template-columns:1fr;gap:0;margin-bottom:4px}
+.pgr.nobat b{grid-column:1}
+.lptab tr.cur td{background:rgba(232,182,208,.16)}
+
+.lptab .lpkw{margin:0 0 8px;padding:10px 12px;border:1px solid #e8b6d0;border-top:0;border-radius:0 0 10px 10px;background:rgba(232,182,208,.06)}
+.lptab .lpkw p{margin:0 0 .4em!important;font-size:.88rem;line-height:1.4}
+.lptab .lpkw p:last-child{margin:0!important}
+.lptab .lpkw b{color:#e8b6d0;font-weight:600}
+.lptab .lpkw .lpmo{color:var(--muted);font-size:.82rem}
+.lptab .lpkw .lpmo.R{color:#ff9b8a}.lptab .lpkw .lpmo.pre,.lptab .lpkw .lpmo.post{color:#d9c38a}
+.lptab tr.lpnow span{border-radius:8px 8px 0 0!important;margin-bottom:0!important}
+.lptab tr.lpnow td{white-space:normal!important;text-align:left!important;color:var(--ink)!important;font-weight:400!important}
+
 </style>
 </head>
 <body>
@@ -999,7 +1027,14 @@ function lordCard(R,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`,su
       const nR=ev.filter(e=>e.t==='R').length;
       path=(k==='Sol'?(es?'El Sol recorre los doce signos a lo largo del año; tus meses clave son los que pasa por tu casa del retorno. ':'The Sun moves through all twelve signs over the year; your key months are when it crosses your return house. '):'')+
         (k!=='Sol'?(nR?(es?`Este año se pone retrógrad${fem(k)?'a':'o'} ${nR===1?'una vez':nR+' veces'}: momentos para revisar los temas que gobierna.`:`This year it turns retrograde ${nR===1?'once':nR+' times'}: moments to review the themes it rules.`):(es?'Este año no se pone retrógrad'+(fem(k)?'a':'o')+': su energía avanza sin pausas.':'This year it does not turn retrograde: its energy moves forward without pauses.')):'')+
-        (lines.length?`</p><ul class="lpath">${lines.map(x=>`<li>${x}</li>`).join('')}</ul><p>`:'')}
+        (lines.length?`</p>${(()=>{const evF=ev.filter(e=>k!=='Sol'||e.t!=='ing'),ref=(window.KCYD&&LY.tr===false)?new Date(window.KCYD+'T12:00:00Z'):new Date();
+          let idx=-1;evF.forEach((e,i)=>{if(new Date(e.d)<=ref)idx=i});
+          const what=e=>e.t==='ing'?(es?`${e.back?'Regresa a':'Entra a'} ${sgOf(e.lon)}`:`${e.back?'Goes back to':'Enters'} ${sgOf(e.lon)}`):e.t==='R'?(es?`Retrógrad${fem(k)?'a':'o'} en ${Math.floor(e.lon%30)}° de ${sgOf(e.lon)}`:`Retrograde at ${Math.floor(e.lon%30)}° ${sgOf(e.lon)}`):(es?`Directo en ${Math.floor(e.lon%30)}° de ${sgOf(e.lon)}`:`Direct at ${Math.floor(e.lon%30)}° ${sgOf(e.lon)}`);
+          const now=`<tr class="lpnow"><td colspan="3"><span>▶ ${es?'Estás aquí':'You are here'} · ${fm(ref)}</span>${lordNow(k,ref,es,H,P)}</td></tr>`;
+          let rows='';if(idx<0)rows+=now;
+          const MS=es?['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],fs=d=>{d=new Date(d);return `${d.getDate()} ${MS[d.getMonth()]} ${d.getFullYear()}`};
+          evF.forEach((e,i)=>{rows+=`<tr class="${i<idx?'past':i===idx?'cur':''} ${e.t==='R'?'rx':e.t==='D'?'dx':''}"><td>${fs(e.d)}</td><td>${what(e)}</td><td>${ROM[signHouse(e.lon)]}</td></tr>`;if(i===idx)rows+=now});
+          return `<p class="lpstage">${idx<0?(es?'Su recorrido de este año aún no empieza.':'Its path this year has not started yet.'):(es?`Vas en la etapa ${idx+1} de ${evF.length} de su recorrido.`:`You are at stage ${idx+1} of ${evF.length} of its path.`)}</p><div class="lptw"><table class="lptab"><thead><tr><th>${es?'Fecha':'Date'}</th><th>${es?'Qué pasa':'What happens'}</th><th>${es?'Casa':'House'}</th></tr></thead><tbody>${rows}</tbody></table></div>`})()}<p>`:'')}
     o+=`<p>${sub(P[k])}${PBIO[es?'es':'en'][k]} ${rel}</p><p>${sub(es?`El paso de ${P[k]} durante tu año`:`${P[k]}'s path through your year`)}${path}</p>`});
   o+=`<p>${pt(es?`Por tanto, cada vez que ${ks.map(k=>P[k]).join(es?' o ':' or ')} se mueva en el cielo, tu año lo resiente: sus estaciones y cambios de signo son tus fechas para revisar y decidir.`:`So whenever ${ks.map(k=>P[k]).join(' or ')} moves in the sky, your year feels it: its stations and sign changes are your dates to review and decide.`)}</p>`;
   return `<article class="lycard" style="--c:#e8b6d0"><span class="eye">${es?'Regente del año · retorno solar':'Ruler of the year · solar return'}</span><h3>${es?(ks.length>1?`${P[ks[0]]} y ${P[ks[1]]}, regentes de tu año`:`${P[ks[0]]}, ${fem(ks[0])?'regente':'regente'} de tu año`):(ks.length>1?`${P[ks[0]]} and ${P[ks[1]]}, rulers of your year`:`${P[ks[0]]}, ruler of your year`)}</h3>${o.replace(/<p><\/p>/g,'')}</article>`}
@@ -1058,7 +1093,7 @@ function tlrNode(ds,es){const K=window.KLY;if(!K||!K.tertConj)return null;const 
       const prevN=pa.filter(x=>DSEAS[x.ref]);if(prevN.length)rep+=`<div class="pgprev"><span class="lysub">${es?'Lo que escribiste las otras veces':'What you wrote the other times'}</span>${prevN.slice(-5).map(x=>`<p><b>${dFull(x.d)}:</b> ${esc(DSEAS[x.ref])}</p>`).join('')}<p class="pgcmp">${es?'Compáralo con lo que vives ahora: el tema suele repetirse con otra forma.':'Compare it with what you live now: the theme often repeats in a different form.'}</p></div>`}
     const ref=qref(e),lab2=es?'¿Qué te pasó en esos días?':'What happened to you in those days?';
     const ta=st==='next'?'':DTOK?`<div class="pgnote sjx"><span>${lab2}</span><textarea class="sj" data-ref="${ref}" rows="3" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="pgnote sjx"><span>${lab2}</span><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
-    return {st,h:`<details class="pgi pg-${st}"><summary><span class="pgy">${iso(e.exact[0]).slice(0,7).replace('-','·')}</span><span class="pgt"><b>${GL[e.p]+VS} ☌ ${GL[e.n]+VS}</b> ${ttl}</span><span class="pgs">${{past:es?'Ya sucedió':'Already happened',now:es?'Activa ahora':'Active now',next:es?'Por venir':'Coming up'}[st]}</span></summary><div class="pgtl">${rows.map(r=>`<div class="pgr"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><p>${mean}</p><p>${es?`Sucede sobre tu ${P[e.n]} natal, en tu casa ${ROM[e.h]}, la de ${H[e.h]}. `:`It happens on your natal ${P[e.n]}, in your house ${ROM[e.h]}, ${H[e.h]}. `}${dur}</p>${rep}${ta}</details>`}});
+    return {st,h:`<details class="pgi pg-${st}"><summary><span class="pgy">${iso(e.exact[0]).slice(0,7).replace('-','·')}</span><span class="pgt"><b>${GL[e.p]+VS} ☌ ${GL[e.n]+VS}</b> ${ttl}</span><span class="pgs">${{past:es?'Ya sucedió':'Already happened',now:es?'Activa ahora':'Active now',next:es?'Por venir':'Coming up'}[st]}</span></summary><div class="pgtl">${rows.map(r=>`<div class="pgr nobat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><p>${mean}</p><p>${es?`Sucede sobre tu ${P[e.n]} natal, en tu casa ${ROM[e.h]}, la de ${H[e.h]}. `:`It happens on your natal ${P[e.n]}, in your house ${ROM[e.h]}, ${H[e.h]}. `}${dur}</p>${rep}${ta}</details>`}});
   const past=items.filter(x=>x.st==='past'),nw=items.filter(x=>x.st==='now'),nx=items.filter(x=>x.st==='next');const vis=nw.concat(nx.slice(0,1)),fut=nx.slice(1);
   const bt=(c,k,lab)=>k?`<button type="button" class="pgtog" data-t="${c}" data-n="${k}">${lab} (${k})</button>`:'';
   const el2=document.createElement('article');el2.className='lycard pgcard tlrconj';el2.style.setProperty('--c',TLRC);
@@ -1246,6 +1281,29 @@ function KPROFHIST(){if(!D||!D.inp)return '';const es=L=='es',PF=PROFT[es?'es':'
   return `<section class="srhist profhist"><span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#f5d76e">${es?'Tus profecciones':'Your profections'}</span><h2 class="sec">${es?'Tus años por casa':'Your years by house'}</h2>
     <p class="lead">${es?`Cada cumpleaños se enciende una casa, en orden, igual para todas las personas. Tienes ${age} años: es tu año de casa ${ROM[cur]}. Aquí ves en qué años se encendió y se encenderá cada casa, empezando por la actual.`:`Each birthday one house lights up, in order, the same for everyone. You are ${age}: this is your house ${ROM[cur]} year. Here you see the years each house lit up and will light up, starting with the current one.`}</p>
     <ol class="proflist">${rows.join('')}</ol></section>`}
+
+const LKW={es:[['impulso','arrancar, tomar la iniciativa y moverte con valentía'],['estabilidad','cuidar tus recursos, tu cuerpo y lo que te da seguridad'],['curiosidad','conversar, aprender, escribir y conectar ideas'],['refugio','atender tu casa, tu familia y tus emociones'],['brillo','crear, mostrarte y disfrutar lo que te enciende'],['orden','organizar, mejorar tus rutinas y cuidar los detalles'],['equilibrio','negociar, embellecer y cuidar tus vínculos'],['profundidad','ir al fondo, soltar lo que ya no sirve y transformarte'],['horizonte','estudiar, viajar, ampliar tu visión y hablar con franqueza'],['estructura','planear a largo plazo, asumir compromisos y construir'],['libertad','innovar, convivir con tu comunidad y probar caminos distintos'],['intuición','descansar, imaginar, sentir y conectar con lo espiritual']],
+ en:[['drive','start things, take the initiative and move with courage'],['stability','care for your resources, your body and what makes you feel safe'],['curiosity','talk, learn, write and connect ideas'],['shelter','tend to your home, your family and your emotions'],['shine','create, show yourself and enjoy what lights you up'],['order','organize, improve your routines and mind the details'],['balance','negotiate, beautify and care for your bonds'],['depth','go deep, release what no longer serves and transform'],['horizon','study, travel, widen your view and speak frankly'],['structure','plan long term, take on commitments and build'],['freedom','innovate, share with your community and try new paths'],['intuition','rest, imagine, feel and connect with the spiritual']]};
+const LMOT={es:{D:'Va directo: buen momento para iniciar y concretar.',R:'Está retrógrado: revisa, retoma y corrige; evita lanzar algo nuevo de estos temas.',pre:'Está en sombra previa a su retrógrado: ya se asoma lo que vas a revisar; toma nota y no firmes a la carrera.',post:'Está en sombra posterior a su retrógrado: integra lo que revisaste y cierra pendientes antes de acelerar.'},
+ en:{D:'It moves direct: a good time to start and follow through.',R:'It is retrograde: review, revisit and correct; avoid launching anything new on these themes.',pre:'It is in its pre-retrograde shadow: what you will review is already showing; take notes and do not sign in a rush.',post:'It is in its post-retrograde shadow: integrate what you reviewed and close loose ends before speeding up.'}};
+function lordMotion(k,ref){const E=window.KEngine,day=864e5,T=ref.getTime();if(!E||k==='Sol'||k==='Luna')return 'D';
+  const st=[];let prev=E.bodyLon(k,new Date(T-200*day)),pd=null;
+  for(let t=T-199*day;t<=T+200*day;t+=day){const l=E.bodyLon(k,new Date(t));const d=((l-prev+540)%360)-180;if(pd!==null&&(pd<0)!==(d<0))st.push({t:d<0?'R':'D',d:t-day,lon:prev});pd=d;prev=l}
+  const f=(t,L0)=>((E.bodyLon(k,new Date(t))-L0+540)%360)-180;
+  for(let i=0;i<st.length-1;i++){const R=st[i],D=st[i+1];if(R.t!=='R'||D.t!=='D')continue;
+    if(T>=R.d&&T<D.d)return 'R';
+    if(T<R.d&&T>=R.d-120*day&&f(T,D.lon)>=0)return 'pre';
+    if(T>=D.d&&T<=D.d+120*day&&f(T,R.lon)<0)return 'post'}
+  return 'D'}
+function lordNow(k,ref,es,H,P){try{const E=window.KEngine;const l=E.bodyLon(k,ref),sg=Math.floor(l/30),h=signHouse(l),L2=es?'es':'en',[kw,use]=LKW[L2][sg],SGN=(es?['Aries','Tauro','Géminis','Cáncer','Leo','Virgo','Libra','Escorpio','Sagitario','Capricornio','Acuario','Piscis']:['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'])[sg];
+  const mo=lordMotion(k,ref);let mt=LMOT[L2][mo];if(es&&['Luna','Venus'].includes(k))mt=mt.replace('retrógrado','retrógrada');
+  const rh=[];for(let i=0;i<12;i++)if(Math.floor(D.cusps[i]/30)===sg)rh.push(i+1);const hs=[h,...rh.filter(x=>x!==h)];
+  const ruleT='';
+  const topics=hs.map(x=>H[x]).join(es?' y de ':' and ');
+  return `<div class="lpkw"><p><b>${es?'Palabra clave':'Keyword'}: ${kw}</b> · ${P[k]} ${es?'en':'in'} ${SGN}, ${es?'en tu casa':'in your house'} ${ROM[h]} (${H[h]}).${ruleT}</p><p>${es?'Ocupa este periodo para':'Use this period to'} ${use}, ${es?'sobre todo en temas de':'above all in matters of'} ${topics}.</p><p class="lpmo ${mo}">${mt}</p></div>`}catch(e){return ''}}
+
+function signHouse(lon){const sg=Math.floor(lon/30),c=D.cusps,hs=[];for(let i=0;i<12;i++)if(Math.floor(c[i]/30)===sg)hs.push(i+1);
+  if(!hs.length)return houseOf(lon);let h=hs[0];hs.forEach(x=>{if(((lon-c[x-1]+360)%360)<30&&lon%30>=c[x-1]%30)h=x});return h}
 
 const dObj=ds=>new Date(ds+'T12:00:00');
 const diff=(a,b)=>Math.round((dObj(a)-dObj(b))/864e5);
