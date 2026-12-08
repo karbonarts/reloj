@@ -86,7 +86,20 @@ function grpLine(g,T,es){const R=g.spd<0&&g.tp!=='Sol',deg=l=>`${Math.floor(l%30
   const ex=exactDay(g,g.its.find(i=>i.o===g.o).plon),dd=`${ex.getUTCDate()} ${T.mes[ex.getUTCMonth()].slice(0,3)}`;
   const mv=g.o<.15?(es?'exacto hoy':'exact today'):g.app?`↗ ${es?'exacto':'exact'} ${dd}`:(iso(ex)>iso(SEL)?`↘ ${es?'vuelve exacto':'exact again'} ${dd}`:`↘ ${es?'fue exacto':'was exact'} ${dd}`);
   return `<li class="tli${g.names>1?' cruce':''}"><p class="tln">${head} ${pts}</p><p class="tmeta"><span class="tbat"><i style="width:${Math.max(4,g.pc)}%"></i></span><b>${g.pc}%</b> · ${g.o.toFixed(1)}° · ${mv}</p></li>`}
-let MN=0;function lvl(h,mx){if(mx<=MN)return 0;const r=(h-MN)/(mx-MN);return r<.2?0:r<.4?1:r<.6?2:r<.8?3:4}
+let MN=0;function houseWheel(sd,T,es){const c=window.KD.cusps,asc=c[0],C=170,r1=150,r0=72,rT=162;
+  const ang=l=>Math.PI/180*(180+n360(l-asc)),P=(l,r)=>[C+r*Math.cos(ang(l)),C-r*Math.sin(ang(l))];
+  const hh=new Array(13).fill(0);sd.grp.forEach(g=>{const W=g.w*(1+.8*(g.nch-1));new Set(g.its.map(i=>sHouse(i.plon))).forEach(h=>hh[h]+=W);hh[sHouse(g.l)]+=W*.5});
+  const mx=Math.max(...hh.slice(1)),mn=Math.min(...hh.slice(1)),lv=h=>{if(mx<=0)return 0;const r=(hh[h]-mn)/((mx-mn)||1);return hh[h]<=0?0:r<.2?0:r<.4?1:r<.6?2:r<.8?3:4};
+  let o='';for(let i=0;i<12;i++){const a=c[i],b=c[(i+1)%12],span=n360(b-a),[x1,y1]=P(a,r1),[x2,y2]=P(b,r1),[x3,y3]=P(b,r0),[x4,y4]=P(a,r0),lg=span>180?1:0;
+    o+=`<path class="hw h${lv(i+1)}" d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r1},${r1} 0 ${lg} 0 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${r0},${r0} 0 ${lg} 1 ${x4.toFixed(1)},${y4.toFixed(1)} Z"/>`;
+    const [tx,ty]=P(a+span/2,(r1+r0)/2);o+=`<text class="hwn${lv(i+1)>=4?' dk':''}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${ROMN[i+1]}</text>`}
+  for(let i=0;i<12;i++){const [x,y]=P(c[i],r0),[x2,y2]=P(c[i],r1+(i%3===0?14:0));o+=`<line class="hwl${i%3===0?' ax':''}" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
+  const E=window.KEngine,used=[];TR.forEach(k=>{let l=E.bodyLon(k,sd.d),rr=rT;used.forEach(u=>{if(sepOf(u,l)<5)rr+=0});const [x,y]=P(l,rT+(used.filter(u=>sepOf(u,l)<6).length*-14));used.push(l);o+=`<text class="hwt" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${GLY[k]}${VS}</text>`});
+  const [ax,ay]=P(asc,r1+22);o+=`<text class="hwa" x="${ax.toFixed(1)}" y="${ay.toFixed(1)}">AC</text>`;
+  const top=hh.map((v,i)=>[v,i]).slice(1).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>0).slice(0,3).map(x=>ROMN[x[1]]);
+  o+=`<text class="hwc" x="${C}" y="${C-6}">${sd.d.getUTCDate()} ${T.mes[sd.d.getUTCMonth()].slice(0,3)}</text><text class="hwc2" x="${C}" y="${C+14}">${top.join(' · ')}</text>`;
+  return `<div class="twheel"><h3 class="tsub">${es?'Casas natales que se encienden':'Natal houses lighting up'}</h3><svg viewBox="-20 -20 380 380" role="img" aria-label="${es?'Casas activas':'Active houses'}">${o}</svg></div>`}
+function lvl(h,mx){if(mx<=MN)return 0;const r=(h-MN)/(mx-MN);return r<.2?0:r<.4?1:r<.6?2:r<.8?3:4}
 function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine)return;const l=lang(),es=l==='es',T=TX[l];
   const now=new Date();if(!MON)MON={y:now.getFullYear(),m:now.getMonth()};
   const days=month(MON.y,MON.m),mx=Math.max(...days.map(d=>d.heat));MN=Math.min(...days.map(d=>d.heat));
@@ -101,7 +114,7 @@ function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine
    <div class="tleg"><span class="tlh">${T.legend}</span>${Object.keys(CH).map(k=>`<span class="tch" style="--c:${CH[k].c}">${T.ch[k]}</span>`).join('')}</div>
    <div class="tmon"><button type="button" data-m="-1" aria-label="-1">‹</button><b>${T.mes[MON.m]} ${MON.y}</b><button type="button" data-m="1" aria-label="+1">›</button></div>
    <div class="tcal">${cal}</div>
-   <div class="theat">${T.heat.map((h,i)=>`<span><i class="h${i}"></i>${h}</span>`).join('')}</div><div class="tmoonleg"><span><b class="mk mnew">●</b>${es?'luna nueva':'new moon'}</span><span><b class="mk mfull">○</b>${es?'luna llena':'full moon'}</span><span><b class="mk ecl">◐</b>${es?'eclipse':'eclipse'}</span></div>
+   <div class="theat">${T.heat.map((h,i)=>`<span><i class="h${i}"></i>${h}</span>`).join('')}</div><div class="tmoonleg"><span><b class="mk mnew">●</b>${es?'luna nueva':'new moon'}</span><span><b class="mk mfull">○</b>${es?'luna llena':'full moon'}</span><span><b class="mk ecl">◐</b>${es?'eclipse':'eclipse'}</span></div><button type="button" class="ttoday">${es?'Volver a hoy':'Back to today'}</button>
    <p class="torb">${T.orb}</p>
    <div class="tdaybox"><h3>${T.day} ${SEL.getUTCDate()} ${es?'de ':''}${T.mes[SEL.getUTCMonth()]}</h3><p class="tlv h${slv}">${T.heat[slv]} · ${T.cnt(sd.grp.length)}</p>${sd.moon?`<p class="tmoonday">${sd.moon.ecl?(sd.moon.ph==='new'?(es?'◐ Eclipse solar (luna nueva)':'◐ Solar eclipse (new moon)'):(es?'◐ Eclipse lunar (luna llena)':'◐ Lunar eclipse (full moon)')):sd.moon.ph==='new'?(es?'● Luna nueva':'● New moon'):(es?'○ Luna llena':'○ Full moon')} ${(()=>{const l=n360(window.KEngine.bodyLon('Sol',sd.d)+(sd.moon.ph==='full'?180:0));return `${Math.floor(l%30)}°${SGG[Math.floor(l/30)]}${VS} ${ROMN[sHouse(l)]}`})()}</p>`:''}
     ${sd.grp.length?`<ul class="tlist">${sd.grp.slice(0,14).map(g=>grpLine(g,T,es)).join('')}</ul>`:`<p>${T.none}</p>`}</div>
@@ -109,6 +122,7 @@ function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine
    ${hot.length?`<h3 class="tsub">${T.hot}</h3><p class="tsmall">${T.hotL}</p><ul class="thot">${hot.map(c=>`<li><b>${Math.floor(c[0].lon%30)}°${SGG[Math.floor(c[0].lon/30)]}${VS}</b> ${c.map(p=>`<span class="tch" style="--c:${CH[p.cn].c}">${GLY[p.pt]}${VS} ${CHL[p.cn]}</span>`).join(' ')}</li>`).join('')}</ul>`:''}
    <p class="tnote">${T.nota}</p></section>`;
   box.querySelectorAll('.tday,.tday2').forEach(b=>b.onclick=()=>{SEL=new Date(b.dataset.d+'T18:00:00Z');render();const t=box.querySelector('.tdaybox');if(t&&b.classList.contains('tday2'))t.scrollIntoView({behavior:'smooth',block:'start'})});
+  const tb=box.querySelector('.ttoday');if(tb)tb.onclick=()=>{const n=new Date();MON={y:n.getFullYear(),m:n.getMonth()};SEL=new Date(n.toLocaleDateString('en-CA')+'T18:00:00Z');render()};
   box.querySelectorAll('.tmon button').forEach(b=>b.onclick=()=>{let m=MON.m+ +b.dataset.m,y=MON.y;if(m<0){m=11;y--}if(m>11){m=0;y++}MON={y,m};SEL=null;box.innerHTML='<p class="lead" style="padding:20px">…</p>';setTimeout(render,30)})}
 function setup(){const tabs=$('#tabs'),app=$('#app');if(!tabs||!app||$('#tabTaller'))return;
   if(!(window.KCY&&window.KCY.master()))return;

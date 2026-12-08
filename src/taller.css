@@ -62,3 +62,18 @@
 .taller .tmoonleg .mk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;margin-right:5px;font-size:.6rem;box-shadow:inset 0 0 0 2px #e9ecf2;color:var(--ink)}
 .taller .tmoonleg .mk.ecl{box-shadow:inset 0 0 0 3px #f5d76e}
 .taller .tmoonday{margin:-4px 0 10px;font:600 .82rem/1.3 var(--ui,system-ui);color:#e9ecf2}
+
+.taller .twheel{margin:18px 0 14px;text-align:center}
+.taller .twheel .tsub{text-align:left;margin-top:0}
+.taller .twheel svg{width:100%;max-width:400px}
+.taller .hw{stroke:#07100d;stroke-width:1.5}
+.taller path.h0{fill:#141c1a}.taller path.h1{fill:#12363d}.taller path.h2{fill:#145a66}.taller path.h3{fill:#1c8a99}.taller path.h4{fill:#3fc6d9}
+.taller .hwl{stroke:rgba(233,236,242,.25);stroke-width:1}.taller .hwl.ax{stroke:rgba(245,215,110,.7);stroke-width:1.5}
+.taller .hwn{font:700 13px var(--ui,system-ui);fill:#f3efe4;text-anchor:middle;dominant-baseline:central}
+.taller .hwn.dk{fill:#07100d}
+.taller .hwt{font:16px serif;fill:#5ad1e6;text-anchor:middle;dominant-baseline:central}
+.taller .hwa{font:700 11px var(--ui,system-ui);fill:#f5d76e;text-anchor:middle;dominant-baseline:central}
+.taller .hwc{font:600 15px var(--ui,system-ui);fill:#f3efe4;text-anchor:middle}
+.taller .hwc2{font:600 12px var(--ui,system-ui);fill:#5ad1e6;text-anchor:middle}
+
+.taller .ttoday{display:block;margin:12px auto 4px;font:600 .82rem/1 var(--ui,system-ui);color:#07100d;background:#5ad1e6;border:0;border-radius:999px;padding:11px 20px;cursor:pointer}
