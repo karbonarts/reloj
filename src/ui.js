@@ -86,7 +86,7 @@ function compute(inp){
   const N=KEngine.natal(utc,r[2],r[3],KTABS);
   const B=KApp.build(N.natal,N.cusps,KST,KTX);
   try{B.simM=KApp.similar(inp.date,KST.wins,N.natal,N.cusps,'Marte',{a:'2026-11-25',e:'2027-07-15',r:1,rl:160.43,dl:140.93},B.days.map(d=>d.p.Marte[0]))}catch(e){B.simM=null}
-  window.KLYctx={utc,r,N,city:inp.city};mkLY(inp.bcity);
+  window.KLYctx={utc,r,N,city:inp.city};try{window.KBIRTH={l:label(inp.city),tz:C.tz[r[4]]}}catch(e){}mkLY(inp.bcity);
   const D={natal:B.natal,cusps:B.cusps,days:B.days,events:B.events,months:B.months,tpl:KTX.tpl,inp,city:r,simM:B.simM};
   buildExtras(D);return D}
 function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[bc]:r;

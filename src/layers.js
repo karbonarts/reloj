@@ -93,9 +93,11 @@ function make(ctx){
   function srYear(y){const X=sr(y);return {year:y,utc:X.utc,asc:X.cusps[0],ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),sunH:X.natal.Sol.h,start:antiOf(y),end:antiOf(y+1)}}
   const RLC={};function rlAt(date){const t=date.getTime?date.getTime():date;let n=Math.max(1,Math.floor((t-B.getTime())/(LMo*864e5)));
     while(lrN(n).getTime()>t)n--;while(lrN(n+1).getTime()<=t)n++;if(RLC[n])return RLC[n];
-    const u=lrN(n),nx=lrN(n+1),y=u.getUTCFullYear(),loc=(ctx.srFor&&ctx.srFor(y))||[ctx.srLat!=null?ctx.srLat:ctx.lat,ctx.srLon!=null?ctx.srLon:ctx.lon];
-    const r=E.natal(u,loc[0],loc[1],ctx.tabs);return RLC[n]={n,utc:u,next:nx,natal:r.natal,cusps:r.cusps,ascSign:Math.floor(r.cusps[0]/30),moonH:houseOf(r.cusps,r.natal.Luna.lon),ascNatH:houseOf(ctx.cusps,r.cusps[0]),angular:angOf(r),year:y}}
-  return {at,houseIn:houseOf,firstLR,rlAt,progConj,srYear,tlr,tlrAt,tertConj,tertPos:(k,t)=>E.bodyLon(k,ephOf(t))}}
+    const u=lrN(n),nx=lrN(n+1),y=u.getUTCFullYear(),key='L'+u.toISOString().slice(0,10).replace(/-/g,''),loc=(ctx.srFor&&ctx.srFor(key))||[ctx.lat,ctx.lon];
+    const r=E.natal(u,loc[0],loc[1],ctx.tabs);return RLC[n]={n,key,utc:u,next:nx,natal:r.natal,cusps:r.cusps,ascSign:Math.floor(r.cusps[0]/30),moonH:houseOf(r.cusps,r.natal.Luna.lon),ascNatH:houseOf(ctx.cusps,r.cusps[0]),angular:angOf(r),year:y}}
+  let RLA=null;function rlArchive(){if(RLA)return RLA;const now=Date.now(),out=[];for(let n=1;n<2000;n++){const u=lrN(n);if(u.getTime()>now)break;const key='L'+u.toISOString().slice(0,10).replace(/-/g,''),loc=(ctx.srFor&&ctx.srFor(key))||[ctx.lat,ctx.lon];
+    let asc;try{asc=E.houses(root.Astronomy.MakeTime(u),loc[0],loc[1]).asc}catch(e){asc=E.natal(u,loc[0],loc[1],ctx.tabs).ASC.lon}out.push({n,utc:u,sg:Math.floor(asc/30)})}return RLA=out}
+  return {at,houseIn:houseOf,firstLR,rlAt,rlArchive,progConj,srYear,tlr,tlrAt,tertConj,tertPos:(k,t)=>E.bodyLon(k,ephOf(t))}}
 const api={make,RULER};
 if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);
