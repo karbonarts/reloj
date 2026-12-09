@@ -162,3 +162,15 @@ body.mode-ciclo #uxbrand{display:inline}
 .rlfut .mini{margin-top:6px}
 
 .srarch>summary{color:#f0a6c8}
+.missbox{margin-top:28px}
+.miss{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.miss>summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:.95rem}
+.miss>summary::-webkit-details-marker{display:none}
+.miss>summary b{color:var(--c)}.miss>summary span{color:var(--muted);font:500 .78rem/1.4 var(--ui,system-ui)}
+.missit{border-top:1px solid var(--line);padding:8px 0}
+.missit summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:.88rem}
+.missit summary::-webkit-details-marker{display:none}
+.missit summary span{color:var(--muted);font-size:.8rem;text-align:right}
+.missit .sjx{margin-top:8px}.missit label{display:block;font-size:.82rem;color:var(--c);margin-bottom:6px}.missit textarea{width:100%;box-sizing:border-box}
+
+.missmore{display:block;margin:10px auto 2px;font:600 .78rem/1 var(--ui,system-ui);color:var(--c);background:none;border:1px solid var(--c);border-radius:999px;padding:8px 14px;cursor:pointer}

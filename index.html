@@ -756,6 +756,18 @@ body.mode-ciclo #uxbrand{display:inline}
 .rlfut .mini{margin-top:6px}
 
 .srarch>summary{color:#f0a6c8}
+.missbox{margin-top:28px}
+.miss{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.miss>summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:.95rem}
+.miss>summary::-webkit-details-marker{display:none}
+.miss>summary b{color:var(--c)}.miss>summary span{color:var(--muted);font:500 .78rem/1.4 var(--ui,system-ui)}
+.missit{border-top:1px solid var(--line);padding:8px 0}
+.missit summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:.88rem}
+.missit summary::-webkit-details-marker{display:none}
+.missit summary span{color:var(--muted);font-size:.8rem;text-align:right}
+.missit .sjx{margin-top:8px}.missit label{display:block;font-size:.82rem;color:var(--c);margin-bottom:6px}.missit textarea{width:100%;box-sizing:border-box}
+
+.missmore{display:block;margin:10px auto 2px;font:600 .78rem/1 var(--ui,system-ui);color:var(--c);background:none;border:1px solid var(--c);border-radius:999px;padding:8px 14px;cursor:pointer}
 
 </style>
 </head>
@@ -1561,6 +1573,21 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;co
   if(t.closest('.lpback')){const c=tab.querySelector('tr.lprow.cur');show(c?+c.dataset.i:-1);return}
   const r=t.closest('tr.lprow');if(r)show(+r.dataset.i)});
 window.KDIARY=()=>({dia:DNOTES||{},temp:DSEAS||{},open:!!DTOK});
+
+// ---- Mi diario: "Lo que falta por llenar" (retornos solares, lunares y progresiones sin nota) ----
+function missingHTML(){if(!DTOK||!window.KLY||!window.KD)return '';const es=L=='es',K=window.KLY,SG2=SIGNS[L],now=new Date(),isoMX=x=>x.toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+  const ta=(ref,q)=>`<div class="sjx"><label>${q}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`;
+  const grp=(title,col,items)=>items.length?`<details class="miss" style="--c:${col}"><summary><b>${title}</b><span>${items.length} ${es?'sin llenar':'empty'}</span></summary>${items.map((x,i)=>i<5?x:x.replace('<details class="missit"','<details class="missit" hidden')).join('')}${items.length>5?`<button type="button" class="missmore">${es?'Ver más':'Show more'} (${items.length-5})</button>`:''}</details>`:'';
+  const sr=[];try{const by=+window.KD.inp.date.slice(0,4),cy=K.at(isoMX(now)).sr.year;for(let y=cy;y>by;y--){if(DSEAS['r-'+y])continue;const r=K.srYear(y),c=window.KSRCityOf?window.KSRCityOf(y):{};sr.push(`<details class="missit"><summary><b>${y}</b><span>Asc ${SG2[r.ascSign]} · ${esc(((c.l||'').split(',')[0]))}</span></summary>${ta('r-'+y,es?`¿Qué recuerdas de tu año ${y}?`:`What do you remember of your ${y} year?`)}</details>`)}}catch(e){}
+  const rl=[];try{let t=now.getTime();for(let i=0;i<24;i++){const R=K.rlAt(new Date(t));const o=window.KSRCityOf?window.KSRCityOf(R.key):{};const tz=(o&&o.own&&o.tz)||(window.KBIRTH||{}).tz||'America/Mexico_City';const ymd=R.utc.toLocaleDateString('en-CA',{timeZone:tz});const ref='n-'+ymd.replace(/-/g,'');t=R.utc.getTime()-2*864e5;if(DSEAS[ref])continue;
+    rl.push(`<details class="missit"><summary><b>${dLong(ymd)}</b><span>Asc ${SG2[R.ascSign]} · ${es?'Luna en casa':'Moon in house'} ${ROM[R.moonH]}${i===0?(es?' · ahora':' · now'):''}</span></summary>${ta(ref,i===0?(es?'¿Qué está pasando este mes?':'What is happening this month?'):(es?'¿Qué pasó ese mes?':'What happened that month?'))}</details>`)}}catch(e){}
+  const pg=[];try{const P=PN[L];K.progConj().filter(c=>new Date(c.enter)<=now).sort((a,b)=>new Date(b.enter)-new Date(a.enter)).forEach(c=>{const ex=c.exact&&c.exact[0]?new Date(c.exact[0]):new Date(c.enter);const ref='p-'+PCOD[c.p]+'-'+PCOD[c.n]+'-'+isoMX(ex).replace(/-/g,'');if(DSEAS[ref])return;
+    pg.push(`<details class="missit"><summary><b>${dLong(isoMX(ex))}</b><span>${es?`${P[c.p]} progresad${['Luna','Venus'].includes(c.p)?'a':'o'} ☌ ${P[c.n]} natal`:`Progressed ${P[c.p]} ☌ natal ${P[c.n]}`}</span></summary>${ta(ref,es?'¿Qué viviste en esa época?':'What did you live in that period?')}</details>`)})}catch(e){}
+  const out=grp(es?'Retornos solares':'Solar returns','#f0a6c8',sr)+grp(es?'Retornos lunares (últimos dos años)':'Lunar returns (last two years)','#e6c3a0',rl)+grp(es?'Progresiones':'Progressions','#b9a7ff',pg);
+  return out?`<section class="missbox"><h3 class="dsh">${es?'Lo que falta por llenar':'What is left to fill'}</h3><p class="lead">${es?'Periodos de tu vida que todavía no tienen nota. Ábrelos y escribe ahí mismo: se guarda en tu diario y alimenta tus predicciones.':'Periods of your life without a note yet. Open them and write right there.'}</p>${out}</section>`:''}
+const __rdl=renderDList;renderDList=function(){__rdl.apply(this,arguments);try{const box=document.getElementById('dlist');if(box&&DTOK){const old=box.querySelector('.missbox');if(old)old.remove();box.insertAdjacentHTML('beforeend',missingHTML())}}catch(e){}};
+
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.missmore');if(!b)return;const hid=[...b.parentElement.querySelectorAll('.missit[hidden]')];hid.slice(0,10).forEach(x=>x.hidden=false);const left=hid.length-10;if(left>0)b.textContent=(L=='es'?'Ver más':'Show more')+' ('+left+')';else b.remove()});
 
 const dObj=ds=>new Date(ds+'T12:00:00');
 const diff=(a,b)=>Math.round((dObj(a)-dObj(b))/864e5);
