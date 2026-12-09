@@ -90,3 +90,14 @@
 .taller .psrc{font-size:.9rem;line-height:1.45;margin:6px 0}
 .taller .psrc q{font-style:italic}
 .taller .pcard details summary{cursor:pointer;font:600 .78rem/1.2 var(--ui,system-ui);color:#5ad1e6;margin-top:6px}
+
+.taller .pmon{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;background:rgba(255,255,255,.02)}
+.taller .pmon h3{margin:0 0 6px;font-size:1.15rem;text-transform:capitalize}
+.taller .prow{list-style:none;margin:8px 0 0;padding:0}
+.taller .prow li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.taller .prow li b{font:600 .9rem/1.3 var(--ui,system-ui);color:#5ad1e6}
+.taller .prow li span:nth-of-type(1){grid-column:1;font-size:.82rem;color:var(--muted)}
+.taller .prow li .tbat{grid-column:2;grid-row:1}
+.taller .prow li small{grid-column:2;grid-row:2;text-align:right;color:var(--muted);font-size:.72rem}
+.taller .pglos{margin-top:10px}.taller .pglos summary{cursor:pointer;font:600 .8rem/1.2 var(--ui,system-ui);color:#5ad1e6}
+.taller .pgi{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
