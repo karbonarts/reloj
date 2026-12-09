@@ -126,3 +126,15 @@ body.mode-ciclo #uxbrand{display:inline}
 .rlit .sjx{margin-top:8px}
 .rlit label{display:block;font-size:.82rem;color:#e6c3a0;margin-bottom:6px}
 .rlit textarea{width:100%;box-sizing:border-box}
+
+.mini{margin:10px 0 14px;padding:12px 14px;border:1px solid var(--c,#e8b6d0);border-radius:12px;background:rgba(255,255,255,.025)}
+.mini .minih{display:block;font:600 .66rem/1 var(--ui,system-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--c);margin-bottom:8px}
+.mini ul{margin:0;padding-left:18px}.mini li{margin:.3em 0;font-size:.93rem;line-height:1.45}
+.mini .adv{margin:.6em 0 0}
+.minid{margin-top:10px}.minid summary{cursor:pointer;font:600 .78rem/1.2 var(--ui,system-ui);color:var(--c)}
+.minit{width:100%;border-collapse:collapse;margin-top:8px;font-size:.84rem}
+.minit th{text-align:left;font:600 .6rem/1 var(--ui,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:5px 6px;border-bottom:1px solid var(--line)}
+.minit td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.minit td:nth-child(3),.minit td:nth-child(4){text-align:center}
+.minit .minisep td{font:600 .62rem/1 var(--ui,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-top:12px}
+.minit td:first-child,.minit td:nth-child(2){white-space:nowrap}
