@@ -91,7 +91,11 @@ function make(ctx){
           if(ex.length||(i>0&&j<a.length))out.push({p,n,lon:L0,h:N[n].h,enter:en!=null?new Date(en):null,exact:(ex.length?ex:[xs[mi]]).map(x=>new Date(x)),exit:exi!=null?new Date(exi):null});i=j}})});
     out.sort((x,y)=>x.exact[0]-y.exact[0]);return TCJ[key]=out}
   function srYear(y){const X=sr(y);return {year:y,utc:X.utc,asc:X.cusps[0],ascSign:Math.floor(X.cusps[0]/30),ascNatH:houseOf(ctx.cusps,X.cusps[0]),sunH:X.natal.Sol.h,start:antiOf(y),end:antiOf(y+1)}}
-  return {at,houseIn:houseOf,firstLR,progConj,srYear,tlr,tlrAt,tertConj,tertPos:(k,t)=>E.bodyLon(k,ephOf(t))}}
+  const RLC={};function rlAt(date){const t=date.getTime?date.getTime():date;let n=Math.max(1,Math.floor((t-B.getTime())/(LMo*864e5)));
+    while(lrN(n).getTime()>t)n--;while(lrN(n+1).getTime()<=t)n++;if(RLC[n])return RLC[n];
+    const u=lrN(n),nx=lrN(n+1),y=u.getUTCFullYear(),loc=(ctx.srFor&&ctx.srFor(y))||[ctx.srLat!=null?ctx.srLat:ctx.lat,ctx.srLon!=null?ctx.srLon:ctx.lon];
+    const r=E.natal(u,loc[0],loc[1],ctx.tabs);return RLC[n]={n,utc:u,next:nx,natal:r.natal,cusps:r.cusps,ascSign:Math.floor(r.cusps[0]/30),moonH:houseOf(r.cusps,r.natal.Luna.lon),ascNatH:houseOf(ctx.cusps,r.cusps[0]),angular:angOf(r),year:y}}
+  return {at,houseIn:houseOf,firstLR,rlAt,progConj,srYear,tlr,tlrAt,tertConj,tertPos:(k,t)=>E.bodyLon(k,ephOf(t))}}
 const api={make,RULER};
 if(typeof module!=='undefined')module.exports=api;else root.KLayers=api;
 })(typeof window!=='undefined'?window:globalThis);

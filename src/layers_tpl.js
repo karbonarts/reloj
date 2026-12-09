@@ -251,6 +251,23 @@ function lordCard(R,es,T,H,P,SG2){const pt=t=>`<span class="adv">${t}</span>`,su
 const LRC='#e9ecf2',TLRC='#b8e36a';
 const LRASC={es:['iniciativa, valentía y arranques propios','constancia, cuerpo y construir algo que dure','curiosidad, palabra, aprendizaje y movimiento','cuidado, raíces, familia y emoción','brillo, creatividad, liderazgo y corazón','oficio, servicio, orden y salud','vínculos, acuerdos, estética y equilibrio','intensidad, transformación, poder y entrega','búsqueda, viajes, estudios y sentido','estructura, metas, responsabilidad y logro','libertad, comunidad, innovación y futuro','sensibilidad, intuición, arte y espiritualidad'],
  en:['initiative, courage and your own beginnings','steadiness, the body and building what lasts','curiosity, words, learning and movement','care, roots, family and emotion','radiance, creativity, leadership and heart','craft, service, order and health','bonds, agreements, beauty and balance','intensity, transformation, power and commitment','searching, travel, study and meaning','structure, goals, responsibility and achievement','freedom, community, innovation and the future','sensitivity, intuition, art and spirituality']};
+function rlCard(ds,es,T,H,P,SG2){const K=window.KLY;if(!K||!K.rlAt)return '';const t=new Date(ds+'T12:00:00Z'),Q=K.rlAt(t);
+  const sub=x=>`<span class="lysub">${x}</span>`,cy=(()=>{try{return window.KSRCityOf(Q.year)}catch(e){return {l:'',tz:null}}})(),tz=cy.tz||'UTC';
+  const fD=d=>{try{return d.toLocaleDateString(es?'es-MX':'en-US',{timeZone:tz,day:'numeric',month:'long',year:'numeric'})}catch(e){return d.toISOString().slice(0,10)}},fT=d=>{try{return d.toLocaleTimeString('es-MX',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}};
+  const fS=d=>{try{return d.toLocaleDateString(es?'es-MX':'en-US',{timeZone:tz,day:'numeric',month:'short'}).replace('.','')}catch(e){return ''}};
+  const ymd=d=>{try{return d.toLocaleDateString('en-CA',{timeZone:tz}).replace(/-/g,'')}catch(e){return d.toISOString().slice(0,10).replace(/-/g,'')}};
+  const pc=Math.max(0,Math.min(100,Math.round((t-Q.utc)/(Q.next-Q.utc)*100))),mo=es?['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']:['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let o=`<p class="lydata">${es?`Retorno del ${fD(Q.utc)}, ${fT(Q.utc)} h, trazado en ${esc((cy.l||'').split(',')[0])}. Ascendente ${SG2[Q.ascSign]} ${Math.floor(Q.cusps[0]%30)}°.`:`Return of ${fD(Q.utc)}, ${fT(Q.utc)}, cast in ${esc((cy.l||'').split(',')[0])}. Ascendant ${SG2[Q.ascSign]} ${Math.floor(Q.cusps[0]%30)}°.`}</p>`;
+  o+=`<p>${es?'Cada mes la Luna vuelve al grado exacto donde estaba cuando naciste. La carta de ese momento marca el tono de tu mes, hasta el siguiente retorno.':'Each month the Moon returns to the exact degree it held when you were born. The chart of that moment sets the tone of your month, until the next return.'}</p>`;
+  o+=cyBat(pc,'#e6c3a0',es?'Pila del mes lunar':'Lunar month battery',es);
+  o+=`<p>${sub(es?'El tono del mes':'The tone of the month')}${es?`Ascendente en ${SG2[Q.ascSign]}: un mes marcado por ${LRASC.es[Q.ascSign]}. Cae sobre tu casa ${ROM[Q.ascNatH]} natal, la de ${H[Q.ascNatH]}.`:`Ascendant in ${SG2[Q.ascSign]}: a month marked by ${LRASC.en[Q.ascSign]}. It falls on your natal house ${ROM[Q.ascNatH]}, ${H[Q.ascNatH]}.`}</p>`;
+  o+=`<p>${sub(es?'Dónde cae tu Luna':'Where your Moon falls')}${es?`En la casa ${ROM[Q.moonH]} del retorno: este mes tus emociones giran en torno a ${H[Q.moonH]}.`:`In house ${ROM[Q.moonH]} of the return: this month your feelings revolve around ${H[Q.moonH]}.`}${Q.angular.length?(es?' Planetas en ángulos: '+Q.angular.map(x=>`${P[x.k]} en el ${T.angN[x.a]}`).join(', ')+'.':' Planets on the angles: '+Q.angular.map(x=>`${P[x.k]} on the ${T.angN[x.a]}`).join(', ')+'.'):''}</p>`;
+  o+=`<p>${sub(es?'Siguiente retorno':'Next return')}${fD(Q.next)}, ${fT(Q.next)} h.</p>`;
+  const hist=[];let tt=Q.utc.getTime()+864e5;for(let i=0;i<6;i++){const R=K.rlAt(new Date(tt));hist.push(R);tt=R.utc.getTime()-2*864e5}
+  o+=`<p>${sub(es?'Tus últimos retornos lunares':'Your latest lunar returns')}</p><div class="rlhist">${hist.map(R=>{const ref='n-'+ymd(R.utc),cur=R.n===Q.n,dq=cur?(es?'¿Qué está pasando este mes?':'What is happening this month?'):(es?'¿Qué pasó ese mes?':'What happened that month?');
+    const box=DTOK?`<label>${dq}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span>`:`<button type="button" class="sjgo">${DT[L].sopen}</button>`;
+    return `<details class="rlit"${cur?' open':''}><summary><b>${fD(R.utc)}</b><span>${es?'Asc':'Asc'} ${SG2[R.ascSign]} · ${es?'Luna en casa':'Moon in house'} ${ROM[R.moonH]}${cur?(es?' · ahora':' · now'):''}</span></summary><div class="sjx">${box}</div></details>`}).join('')}</div>`;
+  return `<article class="lycard rlcard" style="--c:#e6c3a0"><span class="eye">${es?'Retorno lunar':'Lunar return'} · ${es?'del':'from'} ${fS(Q.utc)} ${es?'al':'to'} ${fS(Q.next)}</span><h3>${es?'Ascendente':'Ascendant'} ${SG2[Q.ascSign]}</h3>${o}</article>`}
 function lrCard(es,T,H,P,SG2){const Q=window.KLY&&window.KLY.firstLR&&window.KLY.firstLR();if(!Q)return '';
   const pt=t=>`<span class="adv">${t}</span>`,sub=t=>`<span class="lysub">${t}</span>`,L2=es?'es':'en';
   const b=new Date(D.inp.date+'T12:00:00Z'),now=new Date(),age=(now-b)/(365.2422*864e5),y27=b.getUTCFullYear()+27,y55=b.getUTCFullYear()+55;
@@ -363,8 +380,9 @@ function KexpLines(refs){const es=L=='es',P=PN[L],out=[];const PC={So:'Sol',Lu:'
   out.push((es?'Descargado el ':'Downloaded on ')+dFull(new Date().toLocaleDateString('en-CA')));
   const ks=Object.keys(DSEAS);
   if(refs&&refs.length){hd(es?'Notas por día':'Notes by day');refs.forEach(r=>{let a=null;try{a=mainAsp(dayIndex(r))}catch(e){}out.push(dLong(r)+(a?' · '+UI[L].live(PN[L][a.k],UI[L].asp[a.a],PN[L][a.n]):''));out.push(DNOTES[r]);out.push('')})}
-  const seas=ks.filter(r=>!/^[pcrtql]-/.test(r)).sort();
+  const seas=ks.filter(r=>!/^[pcrtqln]-/.test(r)).sort();
   if(seas.length){hd(es?'Temporadas pasadas':'Past seasons');seas.forEach(r=>{const v=r.startsWith('v-'),m=r.startsWith('m-'),jj=r.startsWith('j-'),ss=r.startsWith('s-'),y=(v||m||jj||ss)?r.slice(2):r;const tr=v?(es?'Venus en Escorpio':'Venus in Scorpio'):m?(es?'Mercurio en Sagitario':'Mercury in Sagittarius'):jj?TCFG['Júpiter'].name[L]:ss?TCFG['Saturno'].name[L]:(es?'Marte en Virgo':'Mars in Virgo');out.push(tr+' · '+y.replace('-','–'));out.push(DSEAS[r]);out.push('')})}
+  const np=ks.filter(r=>r.startsWith('n-')).sort();if(np.length){hd(es?'Retornos lunares':'Lunar returns');np.forEach(r=>{const d=r.slice(2);out.push(`${es?'Retorno lunar del':'Lunar return of'} ${dFull(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6))}`);out.push(DSEAS[r]);out.push('')})}
   const lp=ks.filter(r=>r.startsWith('l-')).sort((a,b)=>a.slice(-8)<b.slice(-8)?-1:1);
   if(lp.length){hd(es?'Regente del año':'Ruler of the year');lp.forEach(r=>{const [,a,d]=r.split('-');out.push(`${P[PC[a]]||a} · ${es?'etapa del':'stage of'} ${dFull(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6))}`);out.push(DSEAS[r]);out.push('')})}
   const pg=ks.filter(r=>r.startsWith('p-')).sort((a,b)=>a.slice(-8)<b.slice(-8)?-1:1);
@@ -436,7 +454,7 @@ window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';con
     <h3 class="sub">${es?'Tu ranking de Ascendentes de retorno':'Your ranking of return Ascendants'}</h3><p class="lead">${sum}</p><ol class="srrank">${rkH}</ol>
     <h3 class="sub">${es?'Año por año, del más reciente hacia atrás':'Year by year, from the most recent back'}</h3><div class="srlist">${rows}</div><button type="button" class="srmore"></button></section>`;
   SRHC={k:key,h};setTimeout(srShowApply,0);return h};
-function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.prog&&!(LY.lr&&window.KMASTER)&&!(LY.tlr&&window.KMASTER)&&(TK=='Marte'||LY.tr===false)){box.innerHTML='';return}
+function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(!box)return;if(!LY.sr&&!LY.rl&&!LY.prog&&!(LY.lr&&window.KMASTER)&&!(LY.tlr&&window.KMASTER)&&(TK=='Marte'||LY.tr===false)){box.innerHTML='';return}
   const T=LT[L],H=HT[L],P=PN[L],SG2=SIGNS[L],es=L=='es';let out='';
   const pt=(t)=>`<span class="adv">${t}</span>`;
   if(LY.sr&&X){const R=X.sr,pr=X.prof,CY=window.KSRCityOf?window.KSRCityOf(R.year):{l:window.KSRCITY||'',own:!window.KSRSAME},city=CY.l||'',cityS=city.split(',')[0];const ln=pr.lordNat,mh=window.KLY.houseIn(R.cusps,mlon);
@@ -459,6 +477,7 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
       :`You are ${pr.age}: this is your house ${ROM[pr.house]} year, ${PF[pr.house]}. Profections are the same for everyone: at age 0 house I is active and each birthday you move one house forward, so house ${ROM[pr.house]} activates at ages ${ages}. ${pt(`So ${PF[pr.house]} set the tone of this year.`)}`;
     out+=window.KCYF=='prof'?'':lordCard(R,es,T,H,P,SG2);
     out+=window.KCYF=='sr'?'':`<article class="lycard" style="--c:#f5d76e"><span class="eye">${T.profEye}</span><h3>${T.profH}</h3>${(()=>{const t=new Date(ds+'T12:00:00Z'),[,bm,bd]=D.inp.date.split('-').map(Number);let a=new Date(Date.UTC(t.getUTCFullYear(),bm-1,bd));if(a>t)a=new Date(Date.UTC(t.getUTCFullYear()-1,bm-1,bd));const b=new Date(Date.UTC(a.getUTCFullYear()+1,bm-1,bd));return cyBat(Math.round((t-a)/(b-a)*100),'#f5d76e',es?'Pila del año de casa '+ROM[pr.house]:'House '+ROM[pr.house]+' year battery',es)})()}${profWheel(pr)}<p>${profTxt}</p></article>`}
+  if(LY.rl)out+=rlCard(ds,es,T,H,P,SG2);
   if(LY.prog&&X){const G=X.prog,ps=G.p;const art=k=>es?(FEM.includes(k)?`tu ${P[k]} progresada`:`tu ${P[k]} progresado`):`your progressed ${P[k]}`;
     const asp=G.asp.filter(x=>x.k!=x.n).slice(0,2).map(x=>es?`${art(x.k)} hace ${UI[L].asp[x.a]} con tu ${P[x.n]} natal (a ${dm(x.o)})`:`${art(x.k)} makes a ${UI[L].asp[x.a]} to your natal ${P[x.n]} (${dm(x.o)} away)`);
     const mH=ps.Luna.h;

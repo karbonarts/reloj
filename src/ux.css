@@ -117,3 +117,12 @@ body.mode-ciclo #uxbrand{display:inline}
 
 .lptab .lphd em{font-size:.66rem;line-height:1.3}
 .lptab tr.lpnow td{opacity:1!important}
+
+.rlhist{margin:6px 0 0}
+.rlit{border-top:1px solid var(--line);padding:8px 0}
+.rlit summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:.9rem}
+.rlit summary::-webkit-details-marker{display:none}
+.rlit summary span{color:var(--muted);font-size:.8rem;text-align:right}
+.rlit .sjx{margin-top:8px}
+.rlit label{display:block;font-size:.82rem;color:#e6c3a0;margin-bottom:6px}
+.rlit textarea{width:100%;box-sizing:border-box}
