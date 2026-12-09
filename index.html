@@ -3300,13 +3300,13 @@ const PTS=['Sol','Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Urano',
 const SLOW=['Júpiter','Saturno','Urano','Neptuno','Plutón'];
 const PW={Sol:.8,Mercurio:.7,Venus:.8,Marte:1,'Júpiter':1.2,Saturno:1.4,Urano:1.2,Neptuno:1.1,'Plutón':1.2};
 const ASP={0:'conj',60:'sext',90:'cuad',120:'trig',180:'opos'};
-const CH={N:{c:'#f5d76e'},RS:{c:'#f0a6c8'},TR:{c:'#5ad1e6'},SLR:{c:'#e9ecf2'},TLR:{c:'#b8e36a'},PR:{c:'#b9a7ff'}},TRC='#5ad1e6';
+const CH={N:{c:'#f5d76e'},RS:{c:'#f0a6c8'},RL:{c:'#e6c3a0'},TR:{c:'#5ad1e6'},SLR:{c:'#e9ecf2'},TLR:{c:'#b8e36a'},PR:{c:'#b9a7ff'}},TRC='#5ad1e6';
 const GLY={Sol:'☉',Luna:'☽',Mercurio:'☿',Venus:'♀',Marte:'♂','Júpiter':'♃',Saturno:'♄',Urano:'♅',Neptuno:'♆','Plutón':'♇',ASC:'AC',MC:'MC'};
 const TX={es:{tab:'Taller',eye:'Taller · experimental y privado',h:'Tu calendario térmico',
-  lead:'Tránsitos sobre natal, revo, tránsito, SLR, TLR y progresiones. Cada cuadrito es un día: entre más brillante, más actividad. Toca un día para ver sus contactos.',
-  ch:{N:'natal',RS:'revo',TR:'tránsito',SLR:'SLR',TLR:'TLR',PR:'prog'},trn:'tránsito',
+  lead:'Tránsitos sobre natal, revo, retorno lunar, tránsito, SLR, TLR y progresiones. Cada cuadrito es un día: entre más brillante, más actividad. Toca un día para ver sus contactos.',
+  ch:{N:'natal',RS:'revo',RL:'retorno lunar',TR:'tránsito',SLR:'SLR',TLR:'TLR',PR:'prog'},trn:'tránsito',
   legend:'Colores de las cartas',heat:['tranquilo','se mueve','activo','muy activo','máximo'],
-  orb:'Orbes: ☉ ☿ ♀ ♂ ±3°; ♃ ♄ ♅ ♆ ♇ ±1°. Natal, revo y tránsito: ☌ ⚹ □ △ ☍. SLR, TLR y prog: solo ☌. Primero van los contactos que tocan más cartas a la vez. Los colores comparan los días del mes entre sí; la pila es qué tan cerca está de exacto. El número romano es la casa natal.',
+  orb:'Orbes: ☉ ☿ ♀ ♂ ±3°; ♃ ♄ ♅ ♆ ♇ ±1°. Natal, revo, retorno lunar (RL) y tránsito: ☌ ⚹ □ △ ☍. SLR, TLR y prog: solo ☌. Prioridad por carta: natal 1 · prog 0.85 · revo 0.7 · RL 0.55 · SLR 0.45 · TLR 0.4 · tránsito 0.3; cada contacto suma el peso de las cartas que toca, por su cercanía a exacto. Los colores comparan los días del mes entre sí; la pila es qué tan cerca está de exacto. El número romano es la casa natal.',
   hot:'Tus grados calientes',hotL:'Son los puntos donde dos o más de tus cartas coinciden. Cuando un tránsito pasa por ahí, se siente más fuerte.',
   top:'Los días más encendidos del mes',day:'Lo que se enciende el',none:'Este día está tranquilo: ningún tránsito toca tus cartas de cerca.',
   asp:{conj:'en conjunción',sext:'en sextil',cuad:'en cuadratura',trig:'en trígono',opos:'en oposición'},prep:{conj:'con',sext:'a',cuad:'a',trig:'a',opos:'a'},
@@ -3319,7 +3319,7 @@ const TX={es:{tab:'Taller',eye:'Taller · experimental y privado',h:'Tu calendar
   cnt:n=>n==1?'1 contacto':n+' contactos',cruce:'cruce de cartas',nota:'Este es un espacio de prueba: los cálculos y los textos pueden cambiar.'},
  en:{tab:'Lab',eye:'Lab · experimental and private',h:'Your heat calendar',
   lead:'Transits over natal, SR, SLR and TLR. Each square is a day: the brighter, the more activity. Tap a day to see its contacts.',
-  ch:{N:'natal',RS:'SR',TR:'transit',SLR:'SLR',TLR:'TLR',PR:'prog'},trn:'transit',
+  ch:{N:'natal',RS:'SR',RL:'lunar return',TR:'transit',SLR:'SLR',TLR:'TLR',PR:'prog'},trn:'transit',
   legend:'Chart colors',heat:['calm','stirring','active','very active','peak'],
   orb:'Orbs: ☉ ☿ ♀ ♂ ±3°; ♃ ♄ ♅ ♆ ♇ ±1°. Colors compare the days of the month with each other. The battery shows how close to exact.',
   hot:'Your hot degrees',hotL:'These are the points where two or more of your charts meet. When a transit crosses them, it feels stronger.',
@@ -3341,9 +3341,11 @@ function charts(d){const K=window.KLY,X=K.at(iso(d)),E=window.KEngine;const out=
   const strip=c=>{const o={};for(const k in c)if(!DUP.includes(k))o[k]=c[k];return o};
   try{const b=new Date(window.KD.inp.date+'T12:00:00Z'),age=(d-b)/31556926e3;if(age>=27&&age<=55)out.SLR=strip(K.firstLR().natal)}catch(e){}
   try{out.TLR=strip(K.tlr(K.tlrAt(d)).natal)}catch(e){}
+  try{const Q=K.rlAt(d),o={};for(const k in Q.natal)if(!['Luna','Júpiter','Saturno','Urano','Neptuno','Plutón'].includes(k))o[k]=Q.natal[k];out.RL=o}catch(e){}
   try{out.PR=X.prog.p}catch(e){}
   const tr={};TR.forEach(k=>tr[k]={lon:E.bodyLon(k,d)});out.TR=tr;return out}
-const FULL=['N','RS','TR'];
+const FULL=['N','RS','RL','TR'];
+const CW={N:1,PR:.85,RS:.7,RL:.55,SLR:.45,TLR:.4,TR:.3};
 function dayData(d){const E=window.KEngine,C=charts(d),raw=[];
   for(const tp of TR){const l=C.TR[tp].lon,l2=E.bodyLon(tp,new Date(d.getTime()+864e5)),spd=((l2-l+540)%360)-180;
     for(const cn in C)for(const pt in C[cn]){const P=C[cn][pt];if(!P||P.lon==null)continue;if(!PTS.includes(pt))continue;
@@ -3353,8 +3355,8 @@ function dayData(d){const E=window.KEngine,C=charts(d),raw=[];
       for(const a in ASP){if(!FULL.includes(cn)&&+a!==0)continue;const o=Math.abs(s-a);if(o<=orbOf(tp)){const s2=sepOf(l2,P.lon);raw.push({tp,l,spd,a:ASP[a],ang:+a,cn,pt,plon:P.lon,o,app:Math.abs(s2-a)<o})}}}}
   const grp=[];raw.sort((x,y)=>x.plon-y.plon).forEach(r=>{const g=grp.find(g=>g.tp===r.tp&&g.a===r.a&&g.its.some(i=>sepOf(i.plon,r.plon)<=1.5));if(g)g.its.push(r);else grp.push({tp:r.tp,a:r.a,ang:r.ang,l:r.l,spd:r.spd,its:[r]})});
   let heat=0;grp.forEach(g=>{g.o=Math.min(...g.its.map(i=>i.o));g.app=g.its.find(i=>i.o===g.o).app;g.names=new Set(g.its.map(i=>i.pt)).size;g.nch=new Set(g.its.map(i=>i.cn)).size;
-    g.pc=Math.round((1-g.o/orbOf(g.tp))*100);g.w=PW[g.tp]*Math.pow(1-g.o/orbOf(g.tp),2);heat+=g.w*(1+.8*(g.nch-1))});
-  grp.sort((a,b)=>b.nch-a.nch||b.w-a.w);return {d,heat,grp,moon:lunation(d)}}
+    g.pc=Math.round((1-g.o/orbOf(g.tp))*100);g.cw=[...new Set(g.its.map(i=>i.cn))].reduce((a,c)=>a+CW[c],0);g.w=PW[g.tp]*Math.pow(1-g.o/orbOf(g.tp),2);g.sc=g.w*g.cw;heat+=g.sc});
+  grp.sort((a,b)=>b.sc-a.sc);return {d,heat,grp,moon:lunation(d)}}
 function lunation(d){const E=window.KEngine,a=new Date(d.getTime()-12*36e5),b=new Date(d.getTime()+12*36e5);
   const el=t=>n360(E.bodyLon('Luna',t)-E.bodyLon('Sol',t)),e1=el(a),e2=el(b);let ph=null;
   if(e1>300&&e2<60)ph='new';else if(e1<180&&e2>=180)ph='full';if(!ph)return null;
@@ -3369,7 +3371,7 @@ function hotDegrees(d){const C=charts(d),it=[];for(const cn in C)for(const pt of
   return cl.filter(c=>new Set(c.map(p=>p.cn)).size>1&&new Set(c.map(p=>p.pt)).size>1||(new Set(c.map(p=>p.cn)).size>1&&!trivial.includes(c[0].pt)&&new Set(c.map(p=>p.pt)).size>1))}
 function ptName(i,T,es){const nm=T.pn[i.pt];if(es)return i.cn==='N'?`tu ${nm} natal`:`tu ${nm} ${i.cn==='RS'?'de la revolución solar':'del '+T.ch[i.cn]}`;return i.cn==='N'?`your natal ${nm}`:`your ${T.ch[i.cn]} ${nm}`}
 function degTxt(lon,T,es){return `${Math.floor(lon%30)}° ${es?'de ':''}${T.sg[Math.floor(lon/30)]}`}
-const SGG=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'],AG={conj:'☌',sext:'⚹',cuad:'□',trig:'△',opos:'☍'},CHL={N:'natal',RS:'revo',TR:'tránsito',SLR:'SLR',TLR:'TLR',PR:'prog'},VS='︎';
+const SGG=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'],AG={conj:'☌',sext:'⚹',cuad:'□',trig:'△',opos:'☍'},CHL={N:'natal',RS:'revo',RL:'RL',TR:'tránsito',SLR:'SLR',TLR:'TLR',PR:'prog'},VS='︎';
 const ROMN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 function sHouse(lon){const c=window.KD.cusps,sg=Math.floor(lon/30),hs=[];for(let i=0;i<12;i++)if(Math.floor(c[i]/30)===sg)hs.push(i+1);if(!hs.length){for(let i=0;i<12;i++){const a=c[i],b=c[(i+1)%12];if(n360(lon-a)<n360(b-a))return i+1}return 12}let h=hs[0];hs.forEach(x=>{if(lon%30>=c[x-1]%30)h=x});return h}
 function grpLine(g,T,es){const R=g.spd<0&&g.tp!=='Sol',deg=l=>`${Math.floor(l%30)}°${SGG[Math.floor(l/30)]}${VS}`;
