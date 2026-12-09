@@ -102,6 +102,43 @@ let MN=0;function houseWheel(sd,T,es){const c=window.KD.cusps,asc=c[0],C=170,r1=
   o+=`<text class="hwc" x="${C}" y="${C-6}">${sd.d.getUTCDate()} ${T.mes[sd.d.getUTCMonth()].slice(0,3)}</text><text class="hwc2" x="${C}" y="${C+14}">${top.join(' · ')}</text>`;
   return `<div class="twheel"><h3 class="tsub">${es?'Casas natales que se encienden':'Natal houses lighting up'}</h3><svg viewBox="-20 -20 380 380" role="img" aria-label="${es?'Casas activas':'Active houses'}">${o}</svg></div>`}
 function lvl(h,mx){if(mx<=MN)return 0;const r=(h-MN)/(mx-MN);return r<.2?0:r<.4?1:r<.6?2:r<.8?3:4}
+/* Predicciones: cruza lo que escribiste en tu diario con las activaciones de esos días y busca fechas futuras con activaciones parecidas */
+const THEMES={es:[['mudanza',/mud(o|é|ar|anza)|casa nueva|depa|departamento|cambio de casa|renta/],['trabajo',/trabaj|chamba|jefe|emple|cliente|oficina|contrat|junta|proyecto/],['dinero',/diner|pago|pagu|deuda|ingres|cobr|factur|venta|vend|gast|invers/],['pareja y afectos',/pareja|novi|amor|cita|ruptura|romp|beso|enamor|ex |mi ex/],['familia',/mam[aá]|pap[aá]|famil|herman|hij|abuel|t[ií][ao]s? /],['salud',/salud|enferm|doctor|m[eé]dic|hospital|dolor|operaci|gripa|cirug/],['viajes',/viaj|vuelo|aeropuerto|hotel|playa|maleta/],['estudio y escritura',/curso|clase|estudi|examen|aprend|libro|escrib|public/],['vida social',/amig|fiesta|evento|reuni|boda|cumple/],['conflictos',/pelea|pele[eé]|discus|conflict|enoj|problema|choque|grit/],['pérdidas y cierres',/muri|falleci|p[eé]rdida|duelo|despedi|cierre|termin/],['creatividad',/cre[eé]|crear|arte|dise[nñ]|podcast|lanz|grab/],['trámites',/tr[aá]mite|abogad|legal|sat\b|notar|firm/],['logros',/premio|logr|ascen|reconoc|[eé]xito|gan[eé]/],['vida interior',/medit|terapia|so[nñ][eé]|ritual|tarot|intuici/]],
+ en:[['moving',/mov(e|ed|ing)|new home|apartment|rent/],['work',/work|job|boss|client|office|contract|meeting|project/],['money',/money|pay|debt|income|invoice|sale|sold|spend|invest/],['love',/partner|date|love|breakup|kiss|ex /],['family',/mom|dad|family|brother|sister|son|daughter|grand/],['health',/health|sick|doctor|hospital|pain|surgery/],['travel',/travel|trip|flight|airport|hotel|beach/],['study and writing',/course|class|study|exam|learn|book|writ|publish/],['social life',/friend|party|event|wedding|birthday/],['conflict',/fight|argu|conflict|angry|problem/],['endings',/died|death|loss|grief|goodbye|ended/],['creativity',/creat|art|design|podcast|launch|record/],['paperwork',/paperwork|lawyer|legal|notary|sign/],['achievements',/award|achiev|promot|recogni|success|won/],['inner life',/meditat|therapy|dream|ritual|tarot|intuit/]]};
+const SRCL={es:{dia:'Mi diario',n:'Retorno lunar',l:'Regente del año',q:'Terciaria',p:'Progresión'},en:{dia:'My journal',n:'Lunar return',l:'Year ruler',q:'Tertiary',p:'Progression'}};
+let PRED=null,PREDRUN=false,TAB='cal';
+function noteList(){const K=window.KDIARY&&window.KDIARY();if(!K)return null;const out=[];
+  for(const r in K.dia){const t=K.dia[r];if(t&&/^\d{4}-\d{2}-\d{2}$/.test(r))out.push({d:r,src:'dia',t})}
+  for(const r in K.temp){const t=K.temp[r],m=r.match(/^([nlqp])-.*?(\d{8})$/);if(t&&m)out.push({d:m[2].slice(0,4)+'-'+m[2].slice(4,6)+'-'+m[2].slice(6),src:m[1],t})}
+  const td=new Date().toLocaleDateString('en-CA');return out.filter(n=>n.d<=td).sort((a,b)=>a.d<b.d?1:-1).slice(0,25)}
+function themesOf(t,l){const x=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const raw=t.toLowerCase();return THEMES[l].filter(([n,re])=>re.test(raw)||re.test(x)).map(x=>x[0])}
+function sigOf(dd){const m=new Map();dd.grp.forEach(g=>g.its.forEach(i=>{const w=CW[i.cn]*PW[g.tp]*(1-i.o/orbOf(g.tp)+.25);const k1=g.tp+'|'+g.a+'|'+i.cn+'|'+i.pt,k2=g.tp+'|'+i.cn+'|'+i.pt,k3=i.cn+'|'+i.pt;
+  m.set(k1,Math.max(m.get(k1)||0,w));m.set('~'+k2,Math.max(m.get('~'+k2)||0,w));m.set('^'+k3,Math.max(m.get('^'+k3)||0,w))}));return m}
+function simil(a,b){let tot=0,hit=0;for(const [k,w] of a){if(k[0]==='~'||k[0]==='^')continue;tot+=w;const [tp,as,cn,pt]=k.split('|');
+  if(b.has(k))hit+=w;else if(b.has('~'+tp+'|'+cn+'|'+pt))hit+=.6*w;else if(b.has('^'+cn+'|'+pt))hit+=.3*w}return tot?hit/tot:0}
+function sharedLines(a,b,dd,T,es){const keep=SEL;SEL=dd.d;try{return dd.grp.map(g=>({g,sc:g.its.reduce((m,i)=>Math.max(m,a.has(g.tp+'|'+g.a+'|'+i.cn+'|'+i.pt)?3:a.has('~'+g.tp+'|'+i.cn+'|'+i.pt)?2:a.has('^'+i.cn+'|'+i.pt)?1:0),0)})).filter(x=>x.sc).sort((x,y)=>y.sc-x.sc||y.g.sc-x.g.sc).map(x=>x.g).slice(0,3).map(g=>grpLine(g,T,es)).join('')}finally{SEL=keep}}
+function runPred(T,es,done,prog){const notes=noteList();if(!notes||!notes.length){done({notes:notes||[]});return}
+  const S=notes.map(n=>{const dd=dayData(new Date(n.d+'T18:00:00Z'));return Object.assign({},n,{sig:sigOf(dd)})});
+  const start=new Date();start.setUTCHours(18,0,0,0);const N=180,best=[];let i=0;
+  const step=()=>{const end=Math.min(N,i+6);for(;i<end;i++){const d=new Date(start.getTime()+(i+1)*864e5),dd=dayData(d),sg=sigOf(dd);best.push({d,dd,sg,v:S.map(n=>(d-new Date(n.d+'T18:00:00Z'))<45*864e5?0:simil(n.sig,sg))})}
+    prog(i,N);if(i<N)setTimeout(step,0);else{const all=[];
+      S.forEach((n,j)=>{const vs=best.map(b=>b.v[j]).sort((a,b)=>b-a),thr=Math.max(.25,vs[Math.floor(vs.length*.1)]||0),win=[];
+        best.forEach(b=>{const v=b.v[j];if(v<thr)return;const w=win[win.length-1];if(w&&(b.d-w.end)<=1.5*864e5){w.end=b.d;if(v>w.v){w.v=v;w.peak=b}}else win.push({j,start:b.d,end:b.d,v,peak:b})});
+        win.sort((a,b)=>b.v-a.v).slice(0,2).forEach(w=>all.push(w))});
+      done({notes:S,win:all.sort((a,b)=>a.start-b.start)})}};
+  step()}
+function predHTML(R,T,es){const l=es?'es':'en';if(!(window.KDIARY&&window.KDIARY().open))return `<p class="lead">${es?'Abre tu diario para que pueda leer lo que escribiste.':'Open your journal so I can read what you wrote.'}</p>`;
+  if(!R)return `<p class="lead tprog">${es?'Analizando…':'Analyzing…'}</p>`;
+  if(!R.notes.length)return `<p class="lead">${es?'Todavía no hay notas con fecha en tu diario. Escribe en Mi diario, en el retorno lunar o en las etapas del regente, y aquí aparecerán tus predicciones.':'There are no dated notes in your journal yet.'}</p>`;
+  const fd=d=>`${d.getUTCDate()} ${T.mes[d.getUTCMonth()].slice(0,3)} ${d.getUTCFullYear()}`,fdi=s=>fd(new Date(s+'T12:00:00Z'));
+  const card=w=>{const n=R.notes[w.j],th=themesOf(n.t,l),sn=n.t.length>160?n.t.slice(0,157)+'…':n.t;
+    return `<article class="pcard"><div class="pdates"><b>${fd(w.start)}${+w.end!==+w.start?' – '+fd(w.end):''}</b><span class="tbat"><i style="width:${Math.round(w.v*100)}%"></i></span><small>${Math.round(w.v*100)}% ${es?'parecido':'similar'}</small></div>
+      ${th.length?`<p class="pth">${es?'Temas posibles':'Possible themes'}: ${th.map(x=>`<span class="pchip">${x}</span>`).join('')}</p>`:`<p class="pth">${es?'Tema posible: lo que viviste en esa fecha':'Possible theme: what you lived on that date'}</p>`}
+      <p class="psrc">${es?'Se parece a':'Resembles'} ${fdi(n.d)} · ${SRCL[l][n.src]}: <q>${esc2(sn)}</q></p>
+      <details><summary>${es?'Activaciones que se repiten':'Repeating activations'}</summary><ul class="tlist">${sharedLines(n.sig,w.peak.sg,w.peak.dd,T,es)}</ul></details></article>`};
+  return `<p class="lead">${es?`Tomé ${R.notes.length} notas con fecha de tu diario, calculé las activaciones de cada día y busqué en los próximos 6 meses los días con activaciones más parecidas. Son hipótesis: no repiten los hechos, señalan temas que podrían volver.`:`I took ${R.notes.length} dated notes from your journal, computed each day's activations and searched the next 6 months for the most similar days. These are hypotheses: they point to themes that could return.`}</p>${R.win&&R.win.length?R.win.map(card).join(''):`<p>${es?'No encontré fechas suficientemente parecidas en los próximos 6 meses.':'No similar enough dates in the next 6 months.'}</p>`}<p class="tnote">${es?'Todo se calcula en tu teléfono con tus notas; nada se manda a otro lado.':'Everything is computed on your device with your notes.'}</p>`}
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function wireSubs(box){box.querySelectorAll('.tsubs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;render();window.scrollTo(0,0)})}
 function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine)return;const l=lang(),es=l==='es',T=TX[l];
   const now=new Date();if(!MON)MON={y:now.getFullYear(),m:now.getMonth()};
   const days=month(MON.y,MON.m),mx=Math.max(...days.map(d=>d.heat));MN=Math.min(...days.map(d=>d.heat));
@@ -112,7 +149,10 @@ function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine
   const sd=days.find(d=>iso(d.d)===iso(SEL)),slv=lvl(sd.heat,mx);
   const top=[...days].sort((a,b)=>b.heat-a.heat).slice(0,5);
   const hot=hotDegrees(noon(MON.y,MON.m,15));
-  box.innerHTML=`<section class="taller"><span class="teye">${T.eye}</span><h2 class="sec">${T.h}</h2><p class="lead">${T.lead}</p>
+  const sub=`<div class="tsubs"><button type="button" data-tab="cal" class="${TAB==='cal'?'on':''}">${es?'Calendario térmico':'Heat calendar'}</button><button type="button" data-tab="pred" class="${TAB==='pred'?'on':''}">${es?'Predicciones':'Predictions'}</button></div>`;
+  if(TAB==='pred'){box.innerHTML=`<section class="taller"><span class="teye">${T.eye}</span>${sub}<h2 class="sec">${es?'Predicciones desde tu diario':'Predictions from your journal'}</h2><div id="predbox">${predHTML(PRED,T,es)}</div></section>`;wireSubs(box);
+    if(!PRED&&!PREDRUN&&window.KDIARY&&window.KDIARY().open){PREDRUN=true;runPred(T,es,r=>{PRED=r;PREDRUN=false;if(TAB==='pred')render()},(i,n)=>{const e=box.querySelector('.tprog');if(e)e.textContent=(es?'Analizando día ':'Analyzing day ')+i+' / '+n+'…'})}return}
+  box.innerHTML=`<section class="taller"><span class="teye">${T.eye}</span>${sub}<h2 class="sec">${T.h}</h2><p class="lead">${T.lead}</p>
    <div class="tleg"><span class="tlh">${T.legend}</span>${Object.keys(CH).map(k=>`<span class="tch" style="--c:${CH[k].c}">${T.ch[k]}</span>`).join('')}</div>
    <div class="tmon"><button type="button" data-m="-1" aria-label="-1">‹</button><b>${T.mes[MON.m]} ${MON.y}</b><button type="button" data-m="1" aria-label="+1">›</button></div>
    <div class="tcal">${cal}</div>
@@ -124,6 +164,7 @@ function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine
    ${hot.length?`<h3 class="tsub">${T.hot}</h3><p class="tsmall">${T.hotL}</p><ul class="thot">${hot.map(c=>`<li><b>${Math.floor(c[0].lon%30)}°${SGG[Math.floor(c[0].lon/30)]}${VS}</b> ${c.map(p=>`<span class="tch" style="--c:${CH[p.cn].c}">${GLY[p.pt]}${VS} ${CHL[p.cn]}</span>`).join(' ')}</li>`).join('')}</ul>`:''}
    <p class="tnote">${T.nota}</p></section>`;
   box.querySelectorAll('.tday,.tday2').forEach(b=>b.onclick=()=>{SEL=new Date(b.dataset.d+'T18:00:00Z');render();const t=box.querySelector('.tdaybox');if(t&&b.classList.contains('tday2'))t.scrollIntoView({behavior:'smooth',block:'start'})});
+  wireSubs(box);
   const tb=box.querySelector('.ttoday');if(tb)tb.onclick=()=>{const n=new Date();MON={y:n.getFullYear(),m:n.getMonth()};SEL=new Date(n.toLocaleDateString('en-CA')+'T18:00:00Z');render()};
   box.querySelectorAll('.tmon button').forEach(b=>b.onclick=()=>{let m=MON.m+ +b.dataset.m,y=MON.y;if(m<0){m=11;y--}if(m>11){m=0;y++}MON={y,m};SEL=null;box.innerHTML='<p class="lead" style="padding:20px">…</p>';setTimeout(render,30)})}
 function setup(){const tabs=$('#tabs'),app=$('#app');if(!tabs||!app||$('#tabTaller'))return;

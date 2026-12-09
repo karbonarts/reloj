@@ -561,3 +561,4 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;co
   if(t.closest('.lpnav')){const max=tab.querySelectorAll('tr.lprow').length-1;show(Math.max(0,Math.min(max,cur()+ +t.closest('.lpnav').dataset.d)));return}
   if(t.closest('.lpback')){const c=tab.querySelector('tr.lprow.cur');show(c?+c.dataset.i:-1);return}
   const r=t.closest('tr.lprow');if(r)show(+r.dataset.i)});
+window.KDIARY=()=>({dia:DNOTES||{},temp:DSEAS||{},open:!!DTOK});

@@ -77,3 +77,16 @@
 .taller .hwc2{font:600 12px var(--ui,system-ui);fill:#5ad1e6;text-anchor:middle}
 
 .taller .ttoday{display:block;margin:12px auto 4px;font:600 .82rem/1 var(--ui,system-ui);color:#07100d;background:#5ad1e6;border:0;border-radius:999px;padding:11px 20px;cursor:pointer}
+
+.taller .tsubs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:4px 0 14px}
+.taller .tsubs button{font:600 .82rem/1 var(--ui,system-ui);color:var(--muted);background:none;border:0;border-radius:999px;padding:11px 6px;cursor:pointer}
+.taller .tsubs button.on{background:#5ad1e6;color:#07100d}
+.taller .pcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;background:rgba(255,255,255,.02)}
+.taller .pdates{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.taller .pdates b{font:600 .95rem/1.2 var(--ui,system-ui)}
+.taller .pdates small{color:var(--muted);font-size:.75rem}
+.taller .pth{margin:10px 0 6px;font-size:.88rem;color:var(--muted)}
+.taller .pchip{display:inline-block;margin:2px 4px 2px 0;padding:5px 10px;border-radius:999px;background:rgba(90,209,230,.14);color:#5ad1e6;font:600 .78rem/1 var(--ui,system-ui)}
+.taller .psrc{font-size:.9rem;line-height:1.45;margin:6px 0}
+.taller .psrc q{font-style:italic}
+.taller .pcard details summary{cursor:pointer;font:600 .78rem/1.2 var(--ui,system-ui);color:#5ad1e6;margin-top:6px}
