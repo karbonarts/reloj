@@ -181,3 +181,5 @@ body.mode-ciclo #uxbrand{display:inline}
 #dlist details.miss{margin:8px 0 26px}
 
 #dlist .dedit textarea{width:100%;box-sizing:border-box;margin-top:6px}
+
+#dlist .drng{display:block;font-family:"Roboto Flex",sans-serif;font-size:.8rem;opacity:.7;margin-top:4px;font-weight:400}

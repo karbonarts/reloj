@@ -633,6 +633,15 @@ const __rdl=renderDList;renderDList=function(){const ae=document.activeElement,b
 function dlistGroup(box){const es=L=='es',M=window.KMISS||{};
   const dOf=r=>{let m;if(m=r.match(/^r-(\d{4})$/))return m[1]+'0000';if(m=r.match(/^t-(\d+)$/))return String(1e6+ +m[1]);if(m=r.match(/(\d{8})$/))return m[1];if(m=r.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[1]+m[2]+m[3];return r};
   const kindOf=r=>r?(r.match(/^([rntlqp])-/)||[])[1]||'x':'x';
+  const K=window.KLY,MS=es?['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fd=d=>{const p=new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'}).split('-');return `${+p[2]} ${MS[+p[1]-1]} ${p[0]}`};
+  let PCL=null;const rngOf=r=>{try{let m;
+    if(m=r.match(/^r-(\d{4})$/)){const q=K.srYear(+m[1]);return [q.start,q.end]}
+    if(m=r.match(/^t-(\d+)$/)){return [K.tlr(+m[1]).life,K.tlr(+m[1]+1).life]}
+    if(m=r.match(/^n-(\d{4})(\d{2})(\d{2})$/)){const R=K.rlAt(new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+1,5,59)));return [R.utc,R.next]}
+    if(m=r.match(/^p-(\w\w)-(\w\w)-(\d{8})$/)){PCL=PCL||K.progConj();const iso=m[3].slice(0,4)+'-'+m[3].slice(4,6)+'-'+m[3].slice(6);const c=PCL.find(c=>PCOD[c.p]===m[1]&&PCOD[c.n]===m[2]&&new Date(c.enter)<=new Date(iso+'T23:59:59Z')&&new Date(c.exit)>=new Date(iso+'T00:00:00Z'));return c?[c.enter,c.exit]:null}
+  }catch(e){}return null};
+  box.querySelectorAll('article.dent[data-ref]').forEach(a=>{const R=rngOf(a.dataset.ref),mt=a.querySelector('.dmeta');if(R&&mt&&!mt.querySelector('.drng'))mt.insertAdjacentHTML('beforeend',`<small class="drng">${es?'del':'from'} ${fd(R[0])} ${es?'al':'to'} ${fd(R[1])}</small>`)});
   box.querySelectorAll('article.dent[data-ref]').forEach(a=>{const r=a.dataset.ref,p=a.querySelector(':scope > p');if(!p||!DSEAS[r]||/^c-/.test(r))return;const v=DSEAS[r];
     p.outerHTML=`<div class="sjx dedit"><textarea class="sj" data-ref="${esc(r)}" rows="${Math.min(8,Math.max(2,Math.ceil(v.length/70)))}">${esc(v)}</textarea><span class="sjst" data-ref="${esc(r)}"></span></div>`});
   const set=box.querySelector('.dset');const secs=[];
