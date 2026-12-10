@@ -179,3 +179,5 @@ body.mode-ciclo #uxbrand{display:inline}
 
 .dmore{display:block;margin:6px 0 14px;background:none;border:1px solid rgba(201,162,126,.45);border-radius:999px;color:var(--gold);font-family:"Roboto Flex",sans-serif;font-size:.85rem;padding:7px 16px;cursor:pointer}
 #dlist details.miss{margin:8px 0 26px}
+
+#dlist .dedit textarea{width:100%;box-sizing:border-box;margin-top:6px}
