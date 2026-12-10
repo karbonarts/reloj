@@ -101,3 +101,5 @@
 .taller .prow li small{grid-column:2;grid-row:2;text-align:right;color:var(--muted);font-size:.72rem}
 .taller .pglos{margin-top:10px}.taller .pglos summary{cursor:pointer;font:600 .8rem/1.2 var(--ui,system-ui);color:#5ad1e6}
 .taller .pgi{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+
+.pfact{font-weight:400;font-style:italic;opacity:.85}.pmore{font-size:.85rem;opacity:.7;margin-left:4px}
