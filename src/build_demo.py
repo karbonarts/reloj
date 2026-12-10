@@ -98,5 +98,7 @@ s = rep('</style>', open('/home/claude/demo/taller.css').read() + '\n</style>', 
 s = rep('</style>', open('/home/claude/demo/ux.css').read() + '\n</style>', s)
 s = s.replace('</title>', '</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07100d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Reloj">', 1)
 assert '—' not in s.replace(LIB, '')
+import re as _re
+s = _re.sub(r'<article class="dent" style="--c:(#[0-9a-f]{6}|var\(--gold\))">', lambda m: '<article class="dent" style="--c:%s" data-ref="${r}">' % m.group(1), s)
 open('/home/claude/demo/index.html', 'w').write(s)
 print(len(s) // 1024, 'KB')

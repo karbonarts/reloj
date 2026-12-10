@@ -176,3 +176,6 @@ body.mode-ciclo #uxbrand{display:inline}
 .missmore{display:block;margin:10px auto 2px;font:600 .78rem/1 var(--ui,system-ui);color:var(--c);background:none;border:1px solid var(--c);border-radius:999px;padding:8px 14px;cursor:pointer}
 
 .missit summary b small{display:block;font:500 .74rem/1.3 var(--ui,system-ui);color:var(--muted);margin-top:2px}
+
+.dmore{display:block;margin:6px 0 14px;background:none;border:1px solid rgba(201,162,126,.45);border-radius:999px;color:var(--gold);font-family:"Roboto Flex",sans-serif;font-size:.85rem;padding:7px 16px;cursor:pointer}
+#dlist details.miss{margin:8px 0 26px}
