@@ -97,7 +97,7 @@ function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[b
 window.KSRCityOf=y=>{const i=window.KSRMAP&&window.KSRMAP[y];if(i!=null&&C.c[i])return {l:label(i),own:true,tz:C.tz[C.c[i][4]]};return {l:window.KSRCITY,own:false,tz:window.KSRTZ}};
 window.KsetSRYearCity=(y,i,quiet)=>{const D=window.KD;if(!D)return;const M=window.KSRMAP=window.KSRMAP||{};if(i==null)delete M[y];else M[y]=i;
   try{localStorage.setItem('kb-srmap:'+window.KPERSON,JSON.stringify(M))}catch(e){}
-  if(!quiet&&window.KsrSave)window.KsrSave(y,i);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY()};
+  if(!quiet&&window.KsrSave)window.KsrSave(y,i);const A=quiet?null:window.KkeepPlace&&window.KkeepPlace(y);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY();if(A)A()};
 window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
 window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{localStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
   chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};

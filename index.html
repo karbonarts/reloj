@@ -1440,15 +1440,15 @@ function KTLRHIST(){const K=window.KLY;if(!K||!K.tlrAt)return '';const es=L=='es
   const cnt=Array(12).fill(0);list.forEach(q=>{if(q.n<=cur)cnt[q.ascSign]++});const last={};list.forEach(q=>{if(q.n<=cur)last[q.ascSign]=q.n});
   const rk=[...Array(12).keys()].sort((a,c)=>cnt[c]-cnt[a]||(last[c]||0)-(last[a]||0)||a-c);
   const rows=list.slice().reverse().map(q=>{const nx=K.tlr(q.n+1);const st=q.n>cur?'next':q.n===cur?'cur':'past';const a0=((q.life-b)/Y).toFixed(1),a1=((nx.life-b)/Y).toFixed(1);
-    const ref='t-'+q.n,dq=es?'¿Qué viviste en estos dos años?':'What did you live in these two years?';
-    const dbox=st!=='past'?'':DTOK?`<div class="sjx srnote"><label>${dq}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="sjx srnote"><label>${dq}</label><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
+    const ref='t-'+q.n,dq=st==='cur'?(es?'¿Qué estás viviendo en este capítulo?':'What are you living in this chapter?'):(es?'¿Qué viviste en estos dos años?':'What did you live in these two years?');
+    const dbox=st==='next'?'':DTOK?`<div class="sjx srnote"><label>${dq}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="sjx srnote"><label>${dq}</label><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
     return `<div class="srh srh-${st}"><b>${q.n}</b><span><em>${es?'Ascendente':'Ascendant'} ${SG2[q.ascSign]} ${Math.floor(q.cusps[0]%30)}°</em> · ${es?`sobre tu casa ${ROM[q.ascNatH]} natal`:`over your natal house ${ROM[q.ascNatH]}`}<small>${es?`de los ${a0} a los ${a1} años · del ${dFull(iso(q.life))} al ${dFull(iso(nx.life))}`:`ages ${a0} to ${a1} · ${dFull(iso(q.life))} to ${dFull(iso(nx.life))}`}${st==='cur'?` · <i>${es?'Vigente':'Active now'}</i>`:st==='next'?` · <i>${es?'Por venir':'Coming up'}</i>`:''}</small>${dbox}</span></div>`}).join('');
   const top=rk[0];const rkH=rk.map((k,i)=>`<li class="${cnt[k]?'':'zero'}"><span class="rkn">${i+1}</span><span class="rkg">${SG[k]+VS}</span><span class="rks">${SG2[k]}</span><span class="rkc">(${cnt[k]})</span><span class="rkb"><i style="width:${cnt[top]?Math.round(cnt[k]/cnt[top]*100):0}%;background:${TLRC}"></i></span></li>`).join('');
   setTimeout(srShowApply,0);
-  return `<section class="srhist tlrhist"><span class="eye ui" style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:${TLRC}">TLR · ${es?'privado':'private'}</span><h2 class="sec">${es?'Tus capítulos terciarios':'Your tertiary chapters'}</h2>
+  return `<section class="srhist tlrhist"><article class="lycard tlrcard" style="--c:${TLRC}"><span class="eye">TLR · ${es?'privado':'private'}</span><h2 class="sec">${es?'Tus capítulos terciarios':'Your tertiary chapters'}</h2>
     <p class="lead">${es?`Cada retorno lunar después de tu nacimiento abre un capítulo de unos dos años. Hoy vas en el ${cur}.º.`:`Each lunar return after your birth opens a chapter of about two years. Today you are in number ${cur}.`}</p>
     <h3 class="sub">${es?'Ranking de Ascendentes terciarios':'Ranking of tertiary Ascendants'}</h3><ol class="srrank">${rkH}</ol>
-    <h3 class="sub">${es?'Capítulo por capítulo, del más reciente hacia atrás':'Chapter by chapter, from the most recent back'}</h3><div class="srlist">${rows}</div><button type="button" class="srmore"></button></section>`}
+    <h3 class="sub">${es?'Capítulo por capítulo, del más reciente hacia atrás':'Chapter by chapter, from the most recent back'}</h3><div class="srlist">${rows}</div><button type="button" class="srmore"></button></article></section>`}
 function renderLifeL(){const box=document.getElementById('life');if(!box)return;const t=document.createElement('div');t.className='lifetr';while(box.firstChild)t.appendChild(box.firstChild);
   const trOn=LY.tr!==false,F=window.KCYF;if(LY.sr&&F!='prof')box.insertAdjacentHTML('beforeend',window.KSRHIST());if(LY.sr&&F!='sr')box.insertAdjacentHTML('beforeend',KPROFHIST());
   if(LY.prog){const n=progNode(L=='es','t');if(n){n.classList.add('pglife');box.appendChild(n)}}
@@ -1471,8 +1471,8 @@ window.KSRHIST=()=>{if(!window.KLY||!window.KLY.srYear||!D||!D.inp)return '';con
     const tag={next:es?'Por venir':'Coming up',cur:es?'Vigente':'Active now',cast:es?'Ya trazado, entra en vigor en tu anticumpleaños':'Already cast, takes effect at your anti-birthday',past:''}[s];
     const cy2=window.KSRCityOf?window.KSRCityOf(R.year):{l:window.KSRCITY||'',own:false};
     const cityRow=`<span class="srhcity">${es?'Cumpleaños en':'Birthday in'} <b>${esc(cy2.l.split(',')[0])}</b>${cy2.own?'':` <small>(${es?'por defecto':'default'})</small>`} <button type="button" class="srhc">${es?'Cambiar':'Change'}</button><span class="srhbox" data-y="${R.year}" hidden><input type="text" class="srhin" placeholder="${es?'Escribe y elige de la lista':'Type and pick from the list'}" autocomplete="off"><span class="srhsug"></span>${cy2.own?`<button type="button" class="srhreset">${es?'Volver a la ciudad por defecto':'Back to the default city'}</button>`:''}</span></span>`;
-    const ref='r-'+R.year,dq=es?'¿Qué recuerdas de este año? ¿Qué fue lo más significativo?':'What do you remember from this year? What was most meaningful?';
-    const dbox=s!=='past'?'':DTOK?`<div class="sjx srnote"><label>${dq}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="sjx srnote"><label>${dq}</label><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
+    const ref='r-'+R.year,dq=s==='cur'?(es?'¿Qué está pasando en este año? ¿Qué está siendo lo más significativo?':'What is happening this year? What stands out so far?'):(es?'¿Qué recuerdas de este año? ¿Qué fue lo más significativo?':'What do you remember from this year? What was most meaningful?');
+    const dbox=(s==='next'||s==='cast')?'':DTOK?`<div class="sjx srnote"><label>${dq}</label><textarea class="sj" data-ref="${ref}" rows="2" placeholder="${DT[L].sph}">${esc(DSEAS[ref]||'')}</textarea><span class="sjst" data-ref="${ref}"></span></div>`:`<div class="sjx srnote"><label>${dq}</label><button type="button" class="sjgo">${DT[L].sopen}</button></div>`;
     return `<div class="srh srh-${s}"><b>${R.year}</b><span>${cityRow}<em>${es?'Ascendente':'Ascendant'} ${SG2[R.ascSign]} ${dg}°</em> · ${es?`sobre tu casa ${ROM[R.ascNatH]} natal`:`over your natal house ${ROM[R.ascNatH]}`}<small>${es?`${age} años · año de casa ${ROM[age%12+1]} · activo del ${dFull(iso(R.start))} al ${dFull(iso(R.end))}`:`age ${age} · house ${ROM[age%12+1]} year · active from ${dFull(iso(R.start))} to ${dFull(iso(R.end))}`}${tag?` · <i>${tag}</i>`:''}</small>${dbox}</span></div>`}).join('');
   const rkH=rk.map((k,i)=>`<li class="${cnt[k]?'':'zero'}"><span class="rkn">${i+1}</span><span class="rkg">${SG[k]+VS}</span><span class="rks">${SG2[k]}</span><span class="rkc">(${cnt[k]})</span><span class="rkb"><i style="width:${tot?Math.round(cnt[k]/cnt[top]*100):0}%"></i></span></li>`).join('');
   const zeros=rk.filter(k=>!cnt[k]).map(k=>SG2[k]);
@@ -1531,6 +1531,21 @@ function renderLayers(ds,X,mlon){const box=document.getElementById('lyinfo');if(
     const RY=X.sr.year;sg.onclick=e=>{const b=e.target.closest('button');if(b)window.KsetSRYearCity(RY,+b.dataset.i)};
     const bb=sc.querySelector('.srbirth');if(bb)bb.onclick=()=>window.KsetSRYearCity(RY,null)}}
 window.KredrawLayers=()=>update();
+// ---- conservar el lugar de trabajo al cambiar una ciudad ----
+window.KkeepPlace=y=>{const vis=e=>e&&e.offsetParent!==null;const sels=[`.srhbox[data-y="${y}"]`,`.rlcity[data-k="${y}"]`,'.srcity:not(.rlcity)'];
+  let sel=null,el=null;for(const s of sels){const c=[...document.querySelectorAll(s)].find(vis);if(c){sel=s;el=c.closest('.srh,.rlrow,.rlf,li,article,section')||c;break}}
+  const top=el?el.getBoundingClientRect().top:null,y0=scrollY;
+  const shows=[...document.querySelectorAll('.srlist')].map(l=>l.dataset.show||'');const opens=[...document.querySelectorAll('details')].map(d=>d.open);
+  return ()=>{const fix=()=>{const L=[...document.querySelectorAll('.srlist')];if(L.length==shows.length)L.forEach((l,i)=>{if(shows[i])l.dataset.show=shows[i]});
+      const Dd=[...document.querySelectorAll('details')];if(Dd.length==opens.length)Dd.forEach((d,i)=>{if(opens[i]&&!d.open)d.open=true});try{srShowApply()}catch(e){}
+      const c=sel&&[...document.querySelectorAll(sel)].find(vis);const e2=c&&(c.closest('.srh,.rlrow,.rlf,li,article,section')||c);
+      if(e2&&top!=null)scrollTo({top:scrollY+e2.getBoundingClientRect().top-top,behavior:'instant'});else scrollTo({top:y0,behavior:'instant'})};
+    fix();setTimeout(fix,0);setTimeout(fix,250)}};
+// ---- recordar dónde te quedaste (pestaña y posición) ----
+(()=>{const K='kb-lugar';let t=null;addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify({h:location.hash,y:Math.round(scrollY)}))}catch(e){}},300)},{passive:true});
+  let s=null;try{s=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!s||!s.y||s.h!==location.hash)return;
+  let n=0;const go=()=>{if(++n>25)return;const app=document.getElementById('app');if(!app||app.hidden||document.documentElement.scrollHeight<s.y+innerHeight*.5){setTimeout(go,300);return}scrollTo({top:s.y,behavior:'instant'})};setTimeout(go,600)})();
+
 
 // ---- Capas: se cierra al hacer clic fuera del cuadro ----
 document.addEventListener('click',e=>{const c=document.getElementById('capas');if(!c||!c.open)return;if(e.composedPath().includes(c))return;c.open=false},true);
@@ -3028,7 +3043,7 @@ function mkLY(bc){const {utc,r,N}=window.KLYctx;const sc=bc!=null&&C.c[bc]?C.c[b
 window.KSRCityOf=y=>{const i=window.KSRMAP&&window.KSRMAP[y];if(i!=null&&C.c[i])return {l:label(i),own:true,tz:C.tz[C.c[i][4]]};return {l:window.KSRCITY,own:false,tz:window.KSRTZ}};
 window.KsetSRYearCity=(y,i,quiet)=>{const D=window.KD;if(!D)return;const M=window.KSRMAP=window.KSRMAP||{};if(i==null)delete M[y];else M[y]=i;
   try{localStorage.setItem('kb-srmap:'+window.KPERSON,JSON.stringify(M))}catch(e){}
-  if(!quiet&&window.KsrSave)window.KsrSave(y,i);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY()};
+  if(!quiet&&window.KsrSave)window.KsrSave(y,i);const A=quiet?null:window.KkeepPlace&&window.KkeepPlace(y);mkLY(D.inp.bcity);if(window.KresetLY)window.KresetLY();if(A)A()};
 window.KcitySearch=q=>search(q).map(i=>({i,l:label(i)}));
 window.KsetSRCity=i=>{const D=window.KD;if(!D)return;D.inp.bcity=i;try{localStorage.setItem('kin',JSON.stringify(D.inp))}catch(e){}
   chosen2=i;$('iBCity').value=i==null?'':label(i);mkLY(i);if(window.KredrawLayers)window.KredrawLayers()};
