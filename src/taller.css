@@ -81,6 +81,7 @@
 .taller .tsubs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:4px 0 14px}
 .taller .tsubs button{font:600 .82rem/1 var(--ui,system-ui);color:var(--muted);background:none;border:0;border-radius:999px;padding:11px 6px;cursor:pointer}
 .taller .tsubs button.on{background:#5ad1e6;color:#07100d}
+.tsubs a{font:600 .82rem/1 var(--ui,system-ui);color:var(--muted);text-decoration:none;text-align:center;border-radius:999px;padding:11px 6px}
 .taller .pcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;background:rgba(255,255,255,.02)}
 .taller .pdates{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
 .taller .pdates b{font:600 .95rem/1.2 var(--ui,system-ui)}

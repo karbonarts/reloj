@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Viñedos y festivales | Taller Karbonarts</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#07100d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unna:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vinos/leaflet.css">
+<style>
+@font-face{font-family:"LEDS Text";src:url(/fonts/LEDS-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"LEDS Text";src:url(/fonts/LEDS-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"LEM Pro";src:url(/fonts/LEMProRegular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"LEM Pro";src:url(/fonts/LEMProMedium.woff) format("woff");font-weight:500;font-display:swap}
+:root{--bg:#07100d;--bg2:#0b1814;--bg3:#102119;--ink:#e8e5da;--muted:#a9b3a8;--gold:#c9a45c;--line:rgba(201,164,92,.28);--line2:rgba(232,229,218,.12)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"LEDS Text",Georgia,serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(120% 60% at 50% 0%,#12281f 0%,#0a1612 45%,#050b09 100%);background-attachment:fixed;min-height:100vh}
+h1,h2,h3{font-family:"Unna",Georgia,serif;font-weight:400;color:var(--gold);line-height:1.12;text-wrap:balance}
+p,li{text-wrap:pretty}
+.ui,button,select,input,textarea,.pill,.tag,.cnt{font-family:"LEM Pro",system-ui,sans-serif}
+a{color:var(--gold)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px;font-size:14px}
+.top a{text-decoration:none;color:var(--muted)}
+.eye{font-family:"LEM Pro",sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(34px,8vw,50px);margin:6px 0 10px}
+.lead{color:var(--muted);font-size:16px;margin-bottom:6px}
+section{margin-top:34px}
+h2{font-size:clamp(26px,6vw,34px);margin-bottom:6px}
+.sub{color:var(--muted);font-size:15px;margin-bottom:14px}
+.card{background:rgba(11,24,20,.78);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;margin-top:10px}
+/* candado */
+#lock{max-width:440px;margin:12vh auto 0;text-align:left}
+#lock input{width:100%;margin:14px 0 10px}
+input,select,textarea{background:#0b1814;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+textarea{min-height:84px;resize:vertical;font-family:"LEDS Text",Georgia,serif;line-height:1.5}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+label.f{display:block;margin-top:12px;font-family:"LEM Pro",sans-serif;font-size:13px;color:var(--muted)}
+label.f>input,label.f>select,label.f>textarea{margin-top:5px}
+.btn{background:var(--gold);color:#07100d;border:0;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--line)}
+.btn.sm{padding:7px 13px;font-size:13px}
+.msg{font-size:14px;color:var(--muted);min-height:1.4em;margin-top:8px}
+.msg.err{color:#ffb86b}
+/* resumen */
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(11,24,20,.8);border-radius:999px;padding:6px 12px;font-family:"LEM Pro",sans-serif;font-size:13px;color:var(--ink);cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.chip b{font-weight:500}
+.chip.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.big{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 4px}
+.big div{font-family:"LEM Pro",sans-serif;font-size:13px;color:var(--muted)}
+.big b{display:block;font-family:"Unna",serif;font-size:34px;color:var(--ink);font-weight:400;line-height:1}
+/* filtros */
+.filters{margin-top:30px;padding-top:4px}
+.filters .row{display:flex;flex-direction:column;gap:8px}
+.togs{display:flex;flex-wrap:wrap;gap:6px}
+.tog{font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;background:transparent;color:var(--muted);cursor:pointer}
+.tog.on{color:#07100d;background:var(--gold);border-color:var(--gold)}
+.cnt{font-size:13px;color:var(--muted);margin-top:2px}
+/* mapa */
+#map{height:min(68vh,560px);border-radius:14px;border:1px solid var(--line);margin-top:12px;background:#0a1612}
+.leaflet-top,.leaflet-bottom{z-index:450}
+.leaflet-container{font-family:"LEM Pro",sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0b1814;color:var(--ink);border:1px solid var(--line)}
+.leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.45}
+.leaflet-popup-content h4{font-family:"Unna",serif;font-weight:400;font-size:20px;color:var(--gold);margin-bottom:2px}
+.leaflet-popup-content .z{color:var(--muted);font-size:13px}
+.leaflet-popup-content select{margin-top:8px;font-size:14px;padding:7px 30px 7px 10px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
+.leaflet-control-attribution{background:rgba(7,16,13,.75)!important;color:#7d877f!important}
+.leaflet-control-attribution a{color:#a9b3a8!important}
+.leaflet-bar a{background:#0b1814;color:var(--gold);border-color:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-family:"LEM Pro",sans-serif;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+/* lista */
+details.st{border-top:1px solid var(--line2);padding:4px 0}
+details.st>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 0}
+details.st>summary::-webkit-details-marker{display:none}
+details.st>summary h3{font-size:24px}
+details.st>summary .cnt{white-space:nowrap}
+.it{border:1px solid var(--line2);border-radius:12px;margin:8px 0;background:rgba(11,24,20,.7)}
+.it>.hd{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;cursor:pointer;background:none;border:0;color:inherit;width:100%;text-align:left;font:inherit}
+.it .dot{width:11px;height:11px;border-radius:50%;background:var(--c);margin-top:7px;flex:none}
+.it .nm{font-family:"Unna",serif;font-size:20px;line-height:1.2;color:var(--ink)}
+.it .z{font-family:"LEM Pro",sans-serif;font-size:13px;color:var(--muted)}
+.it .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tag{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:2px 8px;color:var(--muted)}
+.pill{font-size:12px;border-radius:999px;padding:2px 9px;color:#07100d;background:var(--c);white-space:nowrap}
+.pill.dim{color:var(--ink)}
+.it .nx{font-size:13.5px;color:var(--ink);margin-top:5px;font-family:"LEM Pro",sans-serif}
+.it .nx b{color:var(--gold);font-weight:500}
+.ed{padding:0 13px 14px;border-top:1px solid var(--line2)}
+.ed .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ed .links a{font-family:"LEM Pro",sans-serif;font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.ed .addr{font-size:14px;color:var(--muted);margin-top:10px}
+.ed .nt{font-size:14px;color:#ffe9a8;margin-top:8px}
+.sv{font-family:"LEM Pro",sans-serif;font-size:12.5px;color:var(--muted);margin-top:8px;min-height:1.2em}
+.two{display:flex;flex-direction:column;gap:0}
+/* seguimiento */
+.fu{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line2)}
+.fu:first-child{border-top:0}
+.fu .when{font-family:"LEM Pro",sans-serif;font-size:13px;min-width:76px;color:var(--muted)}
+.fu .when.late{color:#ffb86b}
+.fu .when.soon{color:var(--gold)}
+.fu button{background:none;border:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer;padding:0}
+.fu small{display:block;color:var(--muted);font-family:"LEM Pro",sans-serif;font-size:13px}
+/* festivales */
+.mes{margin-top:22px}
+.mes h3{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.fest .when2{font-family:"LEM Pro",sans-serif;font-size:13.5px;color:var(--gold);margin-top:3px}
+.tag.conf{color:#07100d;background:#5fd4a8;border-color:#5fd4a8}
+.vend li{margin:6px 0 6px 18px;font-size:15px}
+.vend li b{color:var(--gold);font-weight:400;font-family:"Unna",serif;font-size:18px}
+.foot{margin-top:44px;font-size:13px;color:var(--muted);font-family:"LEM Pro",sans-serif;line-height:1.5}
+.banner{border:1px solid var(--gold);border-radius:14px;padding:14px 16px;margin-top:16px;background:rgba(201,164,92,.08)}
+.banner p{font-size:15px}
+.banner .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.banner input{max-width:260px}
+#addbox .row2{display:flex;flex-direction:column}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><a href="/">← Volver al reloj</a><span class="eye">Taller · privado</span></div>
+
+ <div id="lock" class="hidden">
+  <span class="eye">Taller · privado</span>
+  <h1>Viñedos y festivales</h1>
+  <p class="lead" id="lockTxt">Esta sección es solo para ti. Escribe tu código maestro para abrirla y conectar tu servidor.</p>
+  <input id="code" type="password" autocomplete="off" placeholder="Código maestro">
+  <button class="btn" id="codeGo" type="button">Abrir</button>
+  <p class="msg" id="codeMsg"></p>
+ </div>
+
+ <main id="app" class="hidden">
+  <span class="eye">Taller · privado</span>
+  <h1>Viñedos y festivales</h1>
+  <p class="lead">Todas las vinícolas de México por estado, a quién ya le escribiste y en qué va cada relación. Lo que anotas se guarda cifrado en tu servidor.</p>
+  <p class="msg" id="conn"></p>
+  <div id="prefBanner" class="banner hidden"></div>
+
+  <section id="resumen" style="margin-top:20px">
+   <div class="big" id="big"></div>
+   <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="segSec">
+   <h2>Seguimiento</h2>
+   <p class="sub">Próximos pasos con fecha, del más cercano al más lejano.</p>
+   <div class="card" id="seg"></div>
+  </section>
+
+  <div class="filters" id="filters">
+   <div class="row">
+    <input id="q" type="search" placeholder="Buscar viñedo, valle o municipio" autocomplete="off">
+    <select id="fSt"></select>
+    <select id="fS"></select>
+    <div class="togs" id="togs"></div>
+    <p class="cnt" id="cnt"></p>
+   </div>
+  </div>
+
+  <section style="margin-top:14px">
+   <h2>Mapa</h2>
+   <p class="sub">Cada punto es una vinícola, ubicada por su valle o municipio; el color dice en qué va tu relación. Para la dirección exacta, abre su ficha y toca «Google Maps».</p>
+   <div id="map"></div>
+   <div class="legend" id="legend"></div>
+  </section>
+
+  <section>
+   <h2>Lista por estado</h2>
+   <p class="sub">Toca una vinícola para anotar el estatus, el contacto, la fecha en que le escribiste y el siguiente paso.</p>
+   <div id="list"></div>
+   <div class="card" id="addbox">
+    <h3 style="font-size:22px">¿Falta alguna?</h3>
+    <p class="sub" style="margin:4px 0 0">Agrégala y aparece en el mapa, en su estado.</p>
+    <label class="f">Nombre<input id="aN" type="text"></label>
+    <label class="f">Estado<select id="aSt"></select></label>
+    <label class="f">Municipio o valle<input id="aZ" type="text"></label>
+    <div style="margin-top:12px"><button class="btn sm" id="aGo" type="button">Agregar</button> <span class="sv" id="aMsg"></span></div>
+   </div>
+  </section>
+
+  <section id="festSec">
+   <h2>Festivales y vendimias 2027</h2>
+   <p class="sub">En orden cronológico. «Fecha confirmada» quiere decir que el organizador ya la publicó; las demás son la época habitual, con la última fecha conocida entre paréntesis.</p>
+   <div id="vend" class="card vend"></div>
+   <div id="fest"></div>
+  </section>
+
+  <section>
+   <h2>Exportar</h2>
+   <p class="sub">Descarga todo, con tus notas, en una hoja de cálculo.</p>
+   <button class="btn ghost" id="csv" type="button">Descargar CSV</button>
+  </section>
+
+  <p class="foot">Directorio base: Ciudades y Vinos (diciembre de 2026), más las vinícolas que tú agregues. Las ubicaciones del mapa son aproximadas, por valle o municipio. Mapa © OpenStreetMap y CARTO.</p>
+ </main>
+</div>
+
+<script src="/vinos/leaflet.js"></script>
+<script>
+window.VIN=__VIN__;
+window.FES=__FES__;
+window.PREF=__PREF__;
+</script>
+<script>
+(()=>{
+const API='https://karbonarts.com/reloj-api/api.php',CLOCK='vinos-crm';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const cyrb=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const isMaster=c=>cyrb('km:'+c,31)==='1osikdwkhju'&&cyrb('kq:'+c,97)==='2cgbt6sk7wp';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+
+const ST=[
+ ['sin','Sin contacto','#5d6b63'],
+ ['prio','Prioridad, por escribir','#c9a45c'],
+ ['escrito','Ya les escribí','#6fb6ff'],
+ ['conv','En conversación','#5fd4a8'],
+ ['lista','Propuesta lista, sin enviar','#b9a2e8'],
+ ['enviada','Propuesta enviada','#4dd0e1'],
+ ['agendado','Evento agendado','#ffe9a8'],
+ ['cliente','Ya trabajamos juntos','#9be15d'],
+ ['no','No por ahora','#8a8f8c']];
+const SC=Object.fromEntries(ST.map(s=>[s[0],s[2]])),SL=Object.fromEntries(ST.map(s=>[s[0],s[1]]));
+const FL={visitas:'Recibe visitas',eventos:'Eventos',restaurante:'Restaurante',hospedaje:'Hospedaje',vendimia:'Vendimia'};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const STATES={'Aguascalientes':[21.95,-102.3],'Baja California':[32.0,-116.5],'Baja California Sur':[24.1,-110.3],'Campeche':[19.8,-90.5],'Chiapas':[16.75,-93.1],'Chihuahua':[28.64,-106.09],'Ciudad de México':[19.43,-99.13],'Coahuila':[25.42,-101.0],'Colima':[19.24,-103.72],'Durango':[24.03,-104.65],'Estado de México':[19.29,-99.65],'Guanajuato':[21.0,-101.0],'Guerrero':[17.55,-99.5],'Hidalgo':[20.1,-98.75],'Jalisco':[20.67,-103.35],'Michoacán':[19.7,-101.19],'Morelos':[18.92,-99.23],'Nayarit':[21.5,-104.9],'Nuevo León':[25.67,-100.31],'Oaxaca':[17.06,-96.72],'Puebla':[19.04,-98.2],'Querétaro':[20.59,-100.39],'Quintana Roo':[21.16,-86.85],'San Luis Potosí':[22.15,-100.98],'Sinaloa':[24.8,-107.39],'Sonora':[29.07,-110.96],'Tabasco':[17.99,-92.93],'Tamaulipas':[23.74,-99.15],'Tlaxcala':[19.32,-98.24],'Veracruz':[19.18,-96.14],'Yucatán':[20.97,-89.62],'Zacatecas':[22.77,-102.58]};
+
+let TOK=ls.get('kb-diario-tok'),CODE=null,DB={},LOADED=false;
+const VIN=window.VIN.slice(),FES=window.FES;
+const byId={};VIN.forEach(v=>byId[v.id]=v);FES.forEach(f=>byId[f.id]=f);
+
+/* ---------- acceso ---------- */
+function showLock(t){$('#app').classList.add('hidden');$('#lock').classList.remove('hidden');if(t)$('#lockTxt').textContent=t;setTimeout(()=>$('#code').focus(),50)}
+async function getToken(c){try{const r=await fetch(API+'?a=master',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});const j=await r.json();if(j&&j.token){TOK=j.token;ls.set('kb-diario-tok',j.token);ls.set('kb-diario-ai',j.consent_ai?'1':'0');return true}}catch(e){}return false}
+async function tryCode(raw){const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c||!isMaster(c))return false;
+ CODE=c;ls.set('kb-master','1');ls.set('kb-cupon','1');if(!TOK)await getToken(c);return true}
+$('#codeGo').onclick=async()=>{const m=$('#codeMsg');m.className='msg';m.textContent='Revisando…';
+ if(await tryCode($('#code').value)){m.textContent='';start()}else{m.className='msg err';m.textContent='Ese código no abre esta sección.'}};
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click()});
+
+/* ---------- servidor ---------- */
+async function load(){const r=await fetch(API+'?a=notes&clock='+CLOCK,{headers:{'Authorization':'Bearer '+TOK}});
+ if(r.status===401){TOK=null;ls.del('kb-diario-tok');throw {auth:1}}
+ const j=await r.json();DB={};(j.notes||[]).forEach(n=>{try{DB[n.ref]=JSON.parse(n.text)}catch(e){}});
+ Object.keys(DB).filter(k=>/^x/.test(k)&&DB[k].custom).forEach(k=>addCustom(k,DB[k].custom))}
+const PEND={};let TIMER={};
+async function saveNow(ref){const o=DB[ref];const text=o&&Object.keys(o).some(k=>k!=='t'&&o[k])?JSON.stringify(o):'';
+ try{const r=await fetch(API+'?a=save',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOK},body:JSON.stringify({clock:CLOCK,kind:'temporada',ref,text})});
+  if(r.status===401){TOK=null;ls.del('kb-diario-tok');showLock('Tu sesión venció. Escribe tu código maestro para seguir guardando.');return false}
+  const j=await r.json();return !!j.ok}catch(e){return false}}
+function save(ref,el){clearTimeout(TIMER[ref]);const sv=el&&el.closest('.it')?el.closest('.it').querySelector('.sv'):null;if(sv)sv.textContent='Guardando…';
+ TIMER[ref]=setTimeout(async()=>{const ok=await saveNow(ref);const sv2=document.querySelector(`.it[data-id="${ref}"] .sv`);
+  if(sv2)sv2.textContent=ok?'Guardado ✓':'No se pudo guardar; revisa tu conexión y vuelve a intentar.';
+  if(!ok){PEND[ref]=1}else delete PEND[ref]},700)}
+function rec(id){return DB[id]||{}}
+function stOf(id){return rec(id).s||'sin'}
+function setField(id,k,v,el){const o=DB[id]=DB[id]||{};o[k]=v;o.t=Date.now();save(id,el)}
+
+/* ---------- vinícolas propias ---------- */
+function addCustom(ref,c){if(byId[ref])return;const base=STATES[c.st]||[23.6,-102.5];const h=parseInt(ref.slice(1,7),36)||1;
+ const v={id:ref,n:c.n,st:c.st,z:c.z||'',a:'',f:[],ll:[base[0]+((h%97)-48)/4000,base[1]+((h%89)-44)/4000],own:1};VIN.push(v);byId[ref]=v}
+
+/* ---------- filtros ---------- */
+const F={q:'',st:'',s:'',tg:new Set()};
+const STATE_LIST=()=>[...new Set(VIN.map(v=>v.st))].sort((a,b)=>a.localeCompare(b,'es'));
+function fillSelects(){const sts=STATE_LIST();
+ $('#fSt').innerHTML='<option value="">Todos los estados</option>'+sts.map(s=>`<option>${esc(s)}</option>`).join('');$('#fSt').value=F.st;
+ $('#fS').innerHTML='<option value="">Cualquier estatus</option>'+ST.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('');$('#fS').value=F.s;
+ $('#aSt').innerHTML=Object.keys(STATES).map(s=>`<option>${esc(s)}</option>`).join('');$('#aSt').value='Querétaro';
+ $('#togs').innerHTML=Object.entries(FL).map(([k,l])=>`<button type="button" class="tog${F.tg.has(k)?' on':''}" data-k="${k}">${l}</button>`).join('')+`<button type="button" class="tog${F.tg.has('nota')?' on':''}" data-k="nota">Con notas</button>`;
+ $$('#togs .tog').forEach(b=>b.onclick=()=>{const k=b.dataset.k;F.tg.has(k)?F.tg.delete(k):F.tg.add(k);b.classList.toggle('on');refresh()})}
+function pass(v){if(F.st&&v.st!==F.st)return false;if(F.s&&stOf(v.id)!==F.s)return false;
+ for(const k of F.tg){if(k==='nota'){const r=rec(v.id);if(!(r.n||r.c||r.p))return false}else if(!v.f.includes(k))return false}
+ if(F.q){const t=norm(F.q);const r=rec(v.id);if(!norm(v.n+' '+v.z+' '+v.st+' '+v.a+' '+(r.c||'')+' '+(r.n||'')).includes(t))return false}return true}
+$('#q').addEventListener('input',e=>{F.q=e.target.value;refresh()});
+$('#fSt').addEventListener('change',e=>{F.st=e.target.value;refresh(true)});
+$('#fS').addEventListener('change',e=>{F.s=e.target.value;refresh()});
+
+/* ---------- mapa ---------- */
+let MAP,LAYER,MK={};
+function initMap(){MAP=L.map('map',{zoomControl:true,attributionControl:true,preferCanvas:true}).setView([23.8,-102.5],5);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(MAP);
+ LAYER=L.layerGroup().addTo(MAP);
+ $('#legend').innerHTML=ST.map(s=>`<span style="--c:${s[2]}"><i></i>${esc(s[1])}</span>`).join('')}
+function popHTML(v){const s=stOf(v.id),r=rec(v.id);
+ return `<h4>${esc(v.n)}</h4><div class="z">${esc([v.z,v.st].filter(Boolean).join(', '))}${v.q?' · ubicación por confirmar':''}</div>${r.p?`<div style="margin-top:6px"><b style="color:var(--gold);font-weight:500">Siguiente:</b> ${esc(r.p)}${r.pd?' · '+fmt(r.pd):''}</div>`:''}
+ <select data-pop="${v.id}">${ST.map(x=>`<option value="${x[0]}"${x[0]===s?' selected':''}>${esc(x[1])}</option>`).join('')}</select>
+ <div style="margin-top:8px"><a href="#" data-goto="${v.id}">Abrir su ficha en la lista ↓</a></div>`}
+function drawMap(fit){LAYER.clearLayers();MK={};const pts=[];
+ VIN.filter(pass).forEach(v=>{const s=stOf(v.id),c=SC[s];const m=L.circleMarker(v.ll,{radius:s==='sin'?5:7,color:s==='sin'?'#0b1814':'#07100d',weight:1.2,fillColor:c,fillOpacity:s==='sin'?.75:.95});
+  m.bindPopup(()=>popHTML(v),{maxWidth:280});m.addTo(LAYER);MK[v.id]=m;pts.push(v.ll)});
+ if(fit&&pts.length){MAP.fitBounds(L.latLngBounds(pts).pad(.25),{maxZoom:11})}}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pop){const id=t.dataset.pop;setField(id,'s',t.value,null);const m=MK[id];if(m)m.setStyle({fillColor:SC[t.value],radius:t.value==='sin'?5:7});
+ const it=document.querySelector(`.it[data-id="${id}"]`);if(it)it.outerHTML=itemHTML(byId[id],!!it.querySelector('.ed'));wireItems();renderStats();renderSeg()}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-goto]');if(!a)return;e.preventDefault();openItem(a.dataset.goto)});
+function openItem(id){const v=byId[id];if(!v)return;if(MAP)MAP.closePopup();const isF=id.startsWith('f-');
+ const find=()=>isF?document.querySelector(`#fest .it[data-id="${id}"]`):document.querySelector(`#list details[data-st="${CSS.escape(v.st)}"]`);
+ let host=find();
+ if(!host||(!isF&&!pass(v))){F.q='';$('#q').value='';F.s='';$('#fS').value='';F.st='';$('#fSt').value='';F.tg.clear();$$('#togs .tog').forEach(b=>b.classList.remove('on'));refresh(false);host=find()}
+ if(!host)return;
+ if(!isF){host.open=true;if(host._fill)host._fill()}
+ let it=document.querySelector(`.it[data-id="${id}"]`);if(!it)return;
+ if(!it.querySelector('.ed')){it.insertAdjacentHTML('beforeend',editorHTML(v,isF));wireEd(it)}
+ const y=it.getBoundingClientRect().top+window.scrollY-16;window.scrollTo({top:y,behavior:'smooth'})}
+/* ---------- lista ---------- */
+function fmt(d){if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return dd+' '+MES[m-1].slice(0,3)+(y!==new Date().getFullYear()?' '+y:'')}
+function linksHTML(v){const q=encodeURIComponent(v.n+(v.a?', '+v.a:', '+[v.z,v.st].filter(Boolean).join(', '))+', México');
+ return `<div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a><a href="https://www.google.com/search?q=${encodeURIComponent(v.n+' '+(v.st||'')+' instagram')}" target="_blank" rel="noopener">Buscar su Instagram</a>${v.cv?`<a href="https://ciudadesyvinos.com/vinicolas/${encodeURIComponent(v.cv)}" target="_blank" rel="noopener">Ficha en Ciudades y Vinos</a>`:''}</div>`}
+function editorHTML(x,isFest){const r=rec(x.id),s=stOf(x.id);
+ return `<div class="ed">
+ ${isFest?'':(x.a?`<p class="addr">${esc(x.a)}</p>`:'')}${x.nt?`<p class="nt">${esc(x.nt)}</p>`:''}
+ <label class="f">Estatus<select data-k="s">${ST.map(o=>`<option value="${o[0]}"${o[0]===s?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>
+ <label class="f">Contacto (nombre, correo, Instagram, teléfono)<input data-k="c" type="text" value="${esc(r.c||'')}"></label>
+ <label class="f">Les escribiste o hablaron por última vez el<input data-k="u" type="date" value="${esc(r.u||'')}"></label>
+ <label class="f">Siguiente paso<input data-k="p" type="text" value="${esc(r.p||'')}" placeholder="Ej. Mandar deck, llamar, dar seguimiento"></label>
+ <label class="f">Fecha del siguiente paso<input data-k="pd" type="date" value="${esc(r.pd||'')}"></label>
+ <label class="f">Notas<textarea data-k="n">${esc(r.n||'')}</textarea></label>
+ ${isFest?'':linksHTML(x)}
+ <p class="sv"></p></div>`}
+function itemHTML(v,open){const s=stOf(v.id),r=rec(v.id);
+ return `<div class="it" data-id="${v.id}" style="--c:${SC[s]}"><button type="button" class="hd"><span class="dot"></span><span style="flex:1">
+ <span class="nm">${esc(v.n)}</span><br><span class="z">${esc(v.z||'Municipio por confirmar')}${v.own?' · agregada por ti':''}</span>
+ <span class="meta"><span class="pill${s==='sin'||s==='no'?' dim':''}" style="--c:${SC[s]}">${esc(SL[s])}</span>${v.f.map(k=>`<span class="tag">${FL[k]}</span>`).join('')}</span>
+ ${r.p?`<span class="nx" style="display:block"><b>Siguiente:</b> ${esc(r.p)}${r.pd?' · '+fmt(r.pd):''}</span>`:''}</span></button>${open?editorHTML(v,false):''}</div>`}
+function wireItems(root){(root||document).querySelectorAll('.it>.hd').forEach(b=>{if(b._w)return;b._w=1;b.onclick=()=>{const it=b.parentElement,id=it.dataset.id,x=byId[id];
+  const ed=it.querySelector('.ed');if(ed){ed.remove();return}it.insertAdjacentHTML('beforeend',editorHTML(x,!!x.m));wireEd(it)}});
+ (root||document).querySelectorAll('.it').forEach(it=>{if(it.querySelector('.ed'))wireEd(it)})}
+function wireEd(it){const id=it.dataset.id;it.querySelectorAll('.ed [data-k]').forEach(el=>{if(el._w)return;el._w=1;
+ const ev=el.tagName==='SELECT'||el.type==='date'?'change':'input';
+ el.addEventListener(ev,()=>{setField(id,el.dataset.k,el.value.trim?el.value.trim():el.value,el);
+  if(el.dataset.k==='s'){it.style.setProperty('--c',SC[el.value]);const p=it.querySelector('.pill');p.textContent=SL[el.value];p.classList.toggle('dim',el.value==='sin'||el.value==='no');p.style.setProperty('--c',SC[el.value]);const m=MK[id];if(m)m.setStyle({fillColor:SC[el.value],radius:el.value==='sin'?5:7});renderStats()}
+  if(el.dataset.k==='p'||el.dataset.k==='pd'||el.dataset.k==='s'){clearTimeout(it._rs);it._rs=setTimeout(renderSeg,900)}})})}
+function renderList(){const vs=VIN.filter(pass);const g={};vs.forEach(v=>(g[v.st]=g[v.st]||[]).push(v));
+ const sts=Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b,'es'));
+ const openAll=!!(F.q||F.st||F.s||F.tg.size);
+ $('#list').innerHTML=sts.map(st=>{const l=g[st].sort((a,b)=>{const ra=ST.findIndex(x=>x[0]===stOf(a.id)),rb=ST.findIndex(x=>x[0]===stOf(b.id));const ka=ra===0?99:ra,kb=rb===0?99:rb;return ka-kb||a.n.localeCompare(b.n,'es')});
+  const touched=l.filter(v=>stOf(v.id)!=='sin').length;
+  return `<details class="st"${openAll||sts.length===1?' open':''} data-st="${esc(st)}"><summary><h3>${esc(st)}</h3><span class="cnt">${l.length} vinícolas${touched?' · '+touched+' con seguimiento':''}</span></summary><div class="body"></div></details>`}).join('')||'<p class="sub">Nada coincide con estos filtros.</p>';
+ $$('#list details.st').forEach(d=>{const fill=()=>{const b=d.querySelector('.body');if(b.dataset.ok)return;b.dataset.ok=1;b.innerHTML=g[d.dataset.st].map(v=>itemHTML(v,false)).join('');wireItems(b)};d._fill=fill;if(d.open)fill();d.addEventListener('toggle',()=>{if(d.open)fill()})});
+ $('#cnt').textContent=`${vs.length} de ${VIN.length} vinícolas`}
+
+/* ---------- resumen y seguimiento ---------- */
+function renderStats(){const all=VIN;const n={};all.forEach(v=>{const s=stOf(v.id);n[s]=(n[s]||0)+1});
+ const fs={};FES.forEach(f=>{const s=stOf(f.id);if(s!=='sin')fs[s]=(fs[s]||0)+1});
+ const touched=all.length-(n.sin||0);const sts=new Set(all.map(v=>v.st)).size;
+ $('#big').innerHTML=`<div><b>${all.length}</b>vinícolas</div><div><b>${sts}</b>estados</div><div><b>${touched}</b>con seguimiento</div><div><b>${FES.length}</b>festivales y vendimias</div>`;
+ $('#stats').innerHTML=ST.filter(s=>n[s[0]]).map(s=>`<button type="button" class="chip${F.s===s[0]?' on':''}" data-s="${s[0]}" style="--c:${s[2]}"><i></i>${esc(s[1])} <b>${n[s[0]]}</b></button>`).join('');
+ $$('#stats .chip').forEach(b=>b.onclick=()=>{F.s=F.s===b.dataset.s?'':b.dataset.s;$('#fS').value=F.s;refresh(true);$('#filters').scrollIntoView({behavior:'smooth'})})}
+function renderSeg(){const today=new Date().toLocaleDateString('en-CA');const wk=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA');
+ const rows=Object.keys(DB).filter(k=>byId[k]&&DB[k].pd).map(k=>({id:k,x:byId[k],r:DB[k]})).sort((a,b)=>a.r.pd.localeCompare(b.r.pd));
+ const sinEnviar=VIN.filter(v=>stOf(v.id)==='lista').length+FES.filter(f=>stOf(f.id)==='lista').length;
+ $('#seg').innerHTML=(rows.length?rows.slice(0,25).map(o=>{const cl=o.r.pd<today?'late':o.r.pd<=wk?'soon':'';
+  return `<div class="fu"><span class="when ${cl}">${o.r.pd<today?'Pendiente · ':''}${fmt(o.r.pd)}</span><button type="button" data-goto="${o.id}">${esc(o.x.n)}<small>${esc(o.r.p||'Seguimiento')} · ${esc(SL[stOf(o.id)])}</small></button></div>`}).join(''):'<p class="sub" style="margin:0">Cuando anotes un siguiente paso con fecha, aparece aquí.</p>')
+  +(sinEnviar?`<p class="sub" style="margin:12px 0 0">${sinEnviar} propuesta${sinEnviar>1?'s':''} lista${sinEnviar>1?'s':''} sin enviar. <a href="#" id="verListas">Verlas</a></p>`:'');
+ const vl=$('#verListas');if(vl)vl.onclick=e=>{e.preventDefault();F.s='lista';$('#fS').value='lista';refresh(true);$('#filters').scrollIntoView({behavior:'smooth'})}}
+
+/* ---------- festivales ---------- */
+function renderFest(){const show=FES.filter(f=>!F.st||f.st===F.st).filter(f=>!F.q||norm(f.n+' '+f.lg+' '+f.st).includes(norm(F.q))).filter(f=>!F.s||stOf(f.id)===F.s);
+ const vend={};FES.filter(f=>f.t==='vendimia').forEach(f=>(vend[f.st]=vend[f.st]||[]).push(f));
+ $('#vend').innerHTML=`<h3 style="font-size:22px">Épocas de vendimia por estado</h3><ul style="margin-top:8px">${Object.keys(vend).sort((a,b)=>Math.min(...vend[a].map(f=>f.m))-Math.min(...vend[b].map(f=>f.m))).map(st=>`<li><b>${esc(st)}</b>: ${vend[st].map(f=>esc(f.w.replace(/ \(.*\)$/,''))).filter((x,i,a)=>a.indexOf(x)===i).join('; ')}</li>`).join('')}</ul>`;
+ const g={};show.forEach(f=>(g[f.m]=g[f.m]||[]).push(f));
+ $('#fest').innerHTML=Object.keys(g).map(Number).sort((a,b)=>a-b).map(m=>`<div class="mes"><h3>${MES[m-1][0].toUpperCase()+MES[m-1].slice(1)}</h3>${g[m].sort((a,b)=>(a.dt||'9')<(b.dt||'9')?-1:1).map(f=>festHTML(f)).join('')}</div>`).join('')||'<p class="sub">Ningún festival coincide con estos filtros.</p>';
+ wireItems($('#fest'))}
+function festHTML(f){const s=stOf(f.id),r=rec(f.id);
+ return `<div class="it fest" data-id="${f.id}" style="--c:${SC[s]}"><button type="button" class="hd"><span class="dot"></span><span style="flex:1">
+ <span class="nm">${esc(f.n)}</span><br><span class="z">${esc(f.lg)}${f.lg.includes(f.st)?'':', '+esc(f.st)}</span>
+ <span class="when2" style="display:block">${esc(f.w)}</span>
+ <span class="meta"><span class="pill${s==='sin'||s==='no'?' dim':''}" style="--c:${SC[s]}">${esc(SL[s])}</span>${f.c==='conf'?'<span class="tag conf">Fecha confirmada</span>':'<span class="tag">Fecha habitual, por confirmar</span>'}<span class="tag">${f.t==='vendimia'?'Vendimia':f.t==='feria'?'Feria':'Festival'}</span></span>
+ ${r.p?`<span class="nx" style="display:block"><b>Siguiente:</b> ${esc(r.p)}${r.pd?' · '+fmt(r.pd):''}</span>`:''}</span></button></div>`}
+FES.forEach(f=>{f.m=f.m||1;f.f=[];});
+/* itemHTML for festival when re-rendered from popup handler */
+const _itemHTML=itemHTML;itemHTML=function(v,open){if(v&&v.id&&v.id.startsWith('f-')){const h=festHTML(v);return open?h.replace(/<\/div>$/,editorHTML(v,true)+'</div>'):h}return _itemHTML(v,open)};
+
+/* ---------- agregar ---------- */
+$('#aGo').onclick=async()=>{const n=$('#aN').value.trim(),st=$('#aSt').value,z=$('#aZ').value.trim(),m=$('#aMsg');if(!n){m.textContent='Escribe el nombre.';return}
+ const ref='x'+Math.random().toString(36).slice(2,10);DB[ref]={custom:{n,st,z},s:'sin',t:Date.now()};addCustom(ref,{n,st,z});m.textContent='Guardando…';
+ const ok=await saveNow(ref);m.textContent=ok?'Agregada ✓':'No se pudo guardar; revisa tu conexión.';if(ok){$('#aN').value='';$('#aZ').value='';fillSelects();refresh();openItem(ref)}};
+
+/* ---------- exportar ---------- */
+$('#csv').onclick=()=>{const H=['Tipo','Nombre','Estado','Municipio o lugar','Fecha','Estatus','Contacto','Último contacto','Siguiente paso','Fecha siguiente paso','Notas','Dirección'];
+ const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+ const rows=[...VIN.map(v=>{const r=rec(v.id);return ['Vinícola',v.n,v.st,v.z,'',SL[stOf(v.id)],r.c,r.u,r.p,r.pd,r.n,v.a]}),...FES.map(f=>{const r=rec(f.id);return [f.t==='vendimia'?'Vendimia':'Festival',f.n,f.st,f.lg,f.w,SL[stOf(f.id)],r.c,r.u,r.p,r.pd,r.n,'']})];
+ const csv='﻿'+[H,...rows].map(r=>r.map(q).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='vinedos-y-festivales-karbonarts.csv';a.click()};
+
+/* ---------- historial previo (cifrado) ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decPref(code){const P=window.PREF;const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},k,b64(P.c));return JSON.parse(new TextDecoder().decode(pt))}
+function prefBanner(){if(ls.get('kb-vinos-pref')==='1')return;const b=$('#prefBanner');
+ b.innerHTML=`<p>Puedo cargar lo que ya sé de tu trabajo con viñedos y festivales: 15 vinícolas y 7 festivales con su estatus y notas (decks preparados, clientes, contactos). Solo llena lo que esté vacío.</p><div class="acts">${CODE?'':'<input id="pCode" type="password" placeholder="Código maestro" autocomplete="off">'}<button class="btn sm" id="pGo" type="button">Cargar</button><button class="btn ghost sm" id="pNo" type="button">Ahora no</button><span class="sv" id="pMsg"></span></div>`;
+ b.classList.remove('hidden');
+ $('#pNo').onclick=()=>{ls.set('kb-vinos-pref','1');b.classList.add('hidden')};
+ $('#pGo').onclick=async()=>{const m=$('#pMsg');const c=CODE||String(($('#pCode')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!isMaster(c)){m.textContent='Ese código no coincide.';return}m.textContent='Cargando…';
+  let P;try{P=await decPref(c)}catch(e){m.textContent='No pude abrir el historial.';return}
+  let n=0;for(const [id,o] of Object.entries(P)){if(DB[id]&&DB[id].s&&DB[id].s!=='sin')continue;DB[id]=Object.assign({},o,DB[id]||{},{s:o.s,t:Date.now()});if(!DB[id].n&&o.n)DB[id].n=o.n;if(await saveNow(id))n++}
+  ls.set('kb-vinos-pref','1');m.textContent=`Listo: ${n} registros cargados.`;refresh();renderFest();setTimeout(()=>b.classList.add('hidden'),2500)}}
+
+/* ---------- arranque ---------- */
+function refresh(fit){renderList();if(MAP)drawMap(fit);renderStats();renderSeg();renderFest()}
+async function start(){$('#lock').classList.add('hidden');$('#app').classList.remove('hidden');
+ const conn=$('#conn');
+ if(!TOK){conn.className='msg err';conn.textContent='Sin conexión con tu servidor: puedes ver todo, pero lo que anotes no se guardará. Escribe tu código maestro arriba de nuevo para conectar.';}
+ else{conn.textContent='Conectando con tu servidor…';try{await load();LOADED=true;conn.textContent=''}catch(e){if(e&&e.auth){showLock('Tu sesión del servidor venció. Escribe tu código maestro para reconectar.');return}conn.className='msg err';conn.textContent='No pude leer tus notas del servidor. Revisa tu conexión y recarga la página.'}}
+ fillSelects();if(!MAP)initMap();refresh(false);
+ if(LOADED&&Object.keys(DB).length===0)prefBanner()}
+(async()=>{const m=/^#m=(.+)$/.exec(location.hash||'');if(m){history.replaceState(null,'',location.pathname);await tryCode(decodeURIComponent(m[1]))}
+ if(ls.get('kb-master')==='1'&&TOK)start();else if(ls.get('kb-master')==='1')showLock('Escribe tu código maestro para conectar tu servidor y guardar tu seguimiento.');else showLock()})();
+})();
+</script>
+</body>
+</html>

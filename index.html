@@ -571,6 +571,7 @@ h3,.date,details.inf summary,details.hc summary b,.match h3,.life h3.sub,.lrow b
 .taller .tsubs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin:4px 0 14px}
 .taller .tsubs button{font:600 .82rem/1 var(--ui,system-ui);color:var(--muted);background:none;border:0;border-radius:999px;padding:11px 6px;cursor:pointer}
 .taller .tsubs button.on{background:#5ad1e6;color:#07100d}
+.tsubs a{font:600 .82rem/1 var(--ui,system-ui);color:var(--muted);text-decoration:none;text-align:center;border-radius:999px;padding:11px 6px}
 .taller .pcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;background:rgba(255,255,255,.02)}
 .taller .pdates{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
 .taller .pdates b{font:600 .95rem/1.2 var(--ui,system-ui)}
@@ -3662,7 +3663,7 @@ function render(){const box=$('#v-taller');if(!box||!window.KLY||!window.KEngine
   const sd=days.find(d=>iso(d.d)===iso(SEL)),slv=lvl(sd.heat,mx);
   const top=[...days].sort((a,b)=>b.heat-a.heat).slice(0,5);
   const hot=hotDegrees(noon(MON.y,MON.m,15));
-  const sub=`<div class="tsubs"><button type="button" data-tab="cal" class="${TAB==='cal'?'on':''}">${es?'Calendario térmico':'Heat calendar'}</button><button type="button" data-tab="pred" class="${TAB==='pred'?'on':''}">${es?'Predicciones':'Predictions'}</button><button type="button" data-tab="voc" class="${TAB==='voc'?'on':''}">${es?'Luna fuera de curso 2027':'Void Moon 2027'}</button></div>`;
+  const sub=`<div class="tsubs"><button type="button" data-tab="cal" class="${TAB==='cal'?'on':''}">${es?'Calendario térmico':'Heat calendar'}</button><button type="button" data-tab="pred" class="${TAB==='pred'?'on':''}">${es?'Predicciones':'Predictions'}</button><button type="button" data-tab="voc" class="${TAB==='voc'?'on':''}">${es?'Luna fuera de curso 2027':'Void Moon 2027'}</button><a href="/vinos/">${es?'Viñedos y festivales':'Wineries & festivals'}</a></div>`;
   if(TAB==='voc'){box.innerHTML=`<section class="taller"><span class="teye">${T.eye}</span>${sub}${vocHTML(es)}</section>`;wireSubs(box);wireVoc(box);return}
   if(TAB==='pred'){box.innerHTML=`<section class="taller"><span class="teye">${T.eye}</span>${sub}<h2 class="sec">${es?'Predicciones desde tu diario':'Predictions from your journal'}</h2><div id="predbox">${predHTML(PRED,T,es)}</div></section>`;wireSubs(box);
     if(!PRED&&!PREDRUN&&window.KDIARY&&window.KDIARY().open){PREDRUN=true;runPred(T,es,r=>{PRED=r;PREDRUN=false;if(TAB==='pred')render()},(i,n)=>{const e=box.querySelector('.tprog');if(e)e.textContent=(es?'Analizando día ':'Analyzing day ')+i+' / '+n+'…'})}return}
